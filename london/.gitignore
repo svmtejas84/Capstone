@@ -1,0 +1,4 @@
+data/raw/
+logs/runs/
+__pycache__/
+!results/gate_l0/inventory_summary.json
