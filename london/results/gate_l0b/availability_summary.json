@@ -1,0 +1,13 @@
+{
+  "utc_hours": 35064,
+  "stations": 35,
+  "observed_station_hours": 916633,
+  "simultaneous_mean": 26.14171229751312,
+  "simultaneous_median": 27.0,
+  "simultaneous_min": 16,
+  "simultaneous_max": 33,
+  "hours_at_least_20": 34645,
+  "hours_at_least_30": 6039,
+  "sum_complete_12h_origins": 859336,
+  "numpy_version": "1.26.4"
+}

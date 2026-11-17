@@ -1,0 +1,16 @@
+source_name,url,status,sha256,bytes,retrieved_utc
+laqn_2022_summary.pdf,https://www.londonair.org.uk/london/reports/2022_LAQN_Report.pdf,SAVED,69ac573a677479df08e7af54420a3e78eaaa067aec4c7ab95185d678895cee1d,803290,2026-11-17T04:03:45.300382+00:00
+laqn_api_landing.html,https://www.londonair.org.uk/LondonAir/API/Default.aspx,SAVED,d488dffecd4568a06dcd2bb8f0af411a69f967bb42d2e46d4ebd2c945c0c7cb0,41106,2026-11-17T04:03:46.220364+00:00
+laqn_api_terms_v1_1.pdf,https://api.erg.ic.ac.uk/AirQuality/Information/Terms/pdf,SAVED,12ecc1cead5a4ff7ba9134b4b582cbc203a026ebbb9e13a54c7d8ba7b6bcbe2d,79660,2026-11-17T04:03:48.488318+00:00
+laqn_copyright.html,https://www.londonair.org.uk/london/asp/copyright.asp,SAVED,66863c2adbd1e91b637fb4785b95eb25070ff4f6d27bc4e8ded7b1a081f18a58,32499,2026-11-17T04:13:18.384664+00:00
+laqn_ratification.html,https://www.londonair.org.uk/london/asp/datasite.asp?site=BQ9&cbxspecies1=PM25m&day1=1&month1=jan&year1=2022&day2=1&month2=jan&year2=2023&res=6&period=hourly&info=rati,SAVED,9f9843a184a94bbfc7fbd97fccbe1c8e42d9bc3cddabf937fbb2621d006f34e2,31249,2026-11-17T04:10:03.288680+00:00
+laqn_download_help.html,https://www.londonair.org.uk/london/asp/datasite.asp?site=BQ9&cbxspecies1=PM25m&day1=1&month1=jan&year1=2022&day2=1&month2=jan&year2=2023&res=6&period=hourly&info=help,SAVED,5da335762fd06e6ca3c00b3a3c75aacdfd9f785fdc98dcc7cf10494d9302587b,32687,2026-11-17T04:10:04.232661+00:00
+defra_mcerts.html,https://uk-air.defra.gov.uk/networks/monitoring-methods?view=mcerts-scheme,SAVED,6a730f6aeb1d639eb79229f221b4724912dfd253a0ae62f7614ec5463c8df8dd,25495,2026-11-17T04:03:50.936269+00:00
+defra_aln.html,https://uk-air.defra.gov.uk/networks/network-info?view=aln,SAVED,ba9497e22059115b9f4c383387c74ae1eca7d09feed8abd9616795fb62927ddd,24567,2026-11-17T04:03:51.528257+00:00
+defra_licensing.html,https://uk-air.defra.gov.uk/about-these-pages,SAVED,8dab9a0733ec2376ffc25004b16836d18d6dfdf91342e755381fb18a805defe9,22127,2026-11-17T04:03:52.116245+00:00
+defra_ratified_changes.html,https://uk-air.defra.gov.uk/data/changes-to-ratified-data,SAVED,518be5a6b1e4b00cc5ba544e7c9e0db220ec7227810b398fe94f52ebd372dcfc,24180,2026-11-17T04:03:52.708233+00:00
+defra_site_BL0.html,https://uk-air.defra.gov.uk/networks/site-info?site_id=CLL2,SAVED,8874a68cf7af4eb7fcfdaf2a327e2f5d7007e84a571a0910def1206373270c20,32099,2026-11-17T04:03:53.364220+00:00
+defra_site_BQ9.html,https://uk-air.defra.gov.uk/networks/site-info?site_id=BEX,SAVED,af16cdc35f60251afd42260cdb7bb8917d06d115772f7fd9d8f39f5fb439ed40,29970,2026-11-17T04:03:54.068205+00:00
+defra_site_CD1.html,https://uk-air.defra.gov.uk/networks/site-info?site_id=CA1,SAVED,7d53504104b2075281c64599b04ca55ab87476330f4869ff6e5bc6010ac55ba7,31424,2026-11-17T04:03:54.748192+00:00
+defra_site_HP1.html,https://uk-air.defra.gov.uk/networks/site-info?site_id=HP1,SAVED,116ebb6ee745e3177564993718cd9d7dadc316040793c1de06adb508537d0641,74443,2026-11-17T04:03:55.552176+00:00
+defra_aurn_2024_qaqc.pdf,https://uk-air.defra.gov.uk/assets/documents/reports/cat05/2509300426_2024_AURN_QAQC_Annual_Technical_Report_Issue_1.pdf,SAVED,b7b2c31f88c4a5e623e28896e3afb4628e72f3d87a9e41f6c900b881e5d392a1,1072025,2026-11-17T04:04:01.180062+00:00
