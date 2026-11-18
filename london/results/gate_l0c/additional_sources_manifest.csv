@@ -1,0 +1,4 @@
+source_name,url,status,sha256,bytes,retrieved_utc
+defra_qaqc_procedures_2023.pdf,https://uk-air.defra.gov.uk/assets/documents/reports/cat09/2309281140_All_Networks_QAQC_Document_2023.pdf,SAVED,0ea10345927e058108cbb736b925f15fb926c7b5c6966aef21c80895a412c8c5,1023543,2026-11-18T15:34:23.762811+00:00
+defra_aqeg_pm25_2012.pdf,https://uk-air.defra.gov.uk/assets/documents/reports/aqeg/pb13837-aqeg-fine-particle-matter-20121220.pdf,SAVED,2e105af957123ab5e89c31a6f3fc4f8aca73e9fb8c9afaf49a7a7127b23b2ec8,10945824,2026-11-18T15:35:17.901621+00:00
+defra_pm_equivalence_2024.pdf,https://uk-air.defra.gov.uk/assets/documents/reports/cat05/2509300425_2024_Ongoing_Particulate_Matter_Equivalence_Report.pdf,SAVED,7bfd34a973797710809bde513a3b8751a2f95a951ee84fc2192198c30195d9e6,1992315,2026-11-18T15:35:28.349391+00:00

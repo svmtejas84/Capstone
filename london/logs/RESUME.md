@@ -1,3 +1,28 @@
+# London L0C continuation, 2026-11-18
+
+**Current gate: L0C complete; supervisor decision pending.** Recovered branch `research/controlled-validation-v5` at `39d48be8ffb5e845e651e2f7b6958c9c25ecaf30`; London was clean, and unrelated untracked Bengaluru files were preserved. The authoritative current report is `london/results/gate_l0c/GATE_L0C_REPORT.md`. All 394 L0, 140 L0B quality and 15 L0B official-source hashes verified; three additional official PDFs are archived under ignored `london/data/raw/l0c_sources/` and hashed in `additional_sources_manifest.csv`. No required source is missing. No worker or tmux session is needed or assumed to survive a restart.
+
+**Proposed measurement tiers (not inclusion approval): A 0, B 27, C 8.** Among the 35 original two-year nonnegative coverage candidates, 31 have at least 17,520 ratified nonnegative hours; 25 of those are Tier A+B. All 35 pass with R+P, of which 27 are Tier A+B. The original 916,633 candidate hours split into 835,395 R and 81,238 P, with no unknown quality flags. The 5,527 negative readings (5,511 R) were kept out of the historical screen, with signed-value sensitivity separately reported; no station count changes. The 25 Tier A+B R-qualified stations average 18.85 and median 20 simultaneously observed stations; 70.82% of their station-origin pairs have a complete 12-hour R-only history. The reported 6,039 hours with >=30 among all 35 R+P correspond to **17.22%**, correcting the 16.4% in the assignment.
+
+**No Tier A certification was fabricated.** Tier B is network-supported with incomplete model/replacement/correction timelines. Tier C is insufficient documentation, not proof of unsuitable data. LAQN/Defra QA documentation supports interpretation of R/P flags but cannot certify all station instruments. LAQN raw redistribution terms remain unclear; raw JSON/CSV were neither modified nor committed. No L1 protocol, training, test partition, forecast score, architecture or Bengaluru result was touched.
+
+**Next action:** Supervisor adjudicates whether to accept a qualified Tier A+B R-only primary standard, whether provisional observations are sensitivity only, whether the effective 25-station R-qualified network supports density and held-out-station questions, whether the unchanged two-year screen is retained, and whether L1 may begin. If full historical reference equivalence is required, request the dated provider instrument/correction register listed in `unresolved_evidence.md`. Obtain written LAQN licensing clarification before any raw public release. Do not begin L1 automatically.
+
+Recovery from repository root (diagnostics use archived sources only):
+
+```sh
+git branch --show-current
+git rev-parse HEAD
+git status --short
+python london/scripts/l0c_fetch_sources.py     # cache check; network only for missing PDFs
+python london/scripts/l0c_diagnostics.py self-test
+python london/scripts/l0c_diagnostics.py report
+```
+
+Environment: Python 3.9.7, NumPy 1.26.4, requests 2.32.5, Beautiful Soup 4.10.0. Persistent ignored source-fetch log: `london/logs/runs/l0c_sources.log`. Source URLs, sizes, times and SHA-256 are in the manifests. The completed audit commit is recorded below after review. See `ACTIONS.md` and `DECISIONS.md` for decisions and execution history.
+
+---
+
 # London L0B continuation, 2026-11-17
 
 **Current gate: L0 OPEN, supervisor adjudication pending.** This L0B audit began on branch `research/controlled-validation-v5` at commit `cd42f7fcd295e6dcfea69120cea1ce86ef9ea2a7`; the reviewed L0B deliverables were committed as `b5a30b6487ecf19b77bbad913f315729fb4deeeb`. The report at `london/results/gate_l0b/GATE_L0B_REPORT.md` is the current evidence summary. The historical two-year observed-hour coverage count remains 35/85 LAQN PM25 codes and 916,633 candidate nonnegative station-hours. **Fully verified eligible: 0; potentially eligible pending evidence: 35; actual eligible count: UNKNOWN.** The 30-station target is not a hard stop. No London training, test scoring, partition choice or L1 work is authorised.

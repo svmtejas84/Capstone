@@ -1,0 +1,27 @@
+# Unresolved evidence and bounded provider questions
+
+No record found in the bounded official-source review provides a complete dated 2022–2025 PM2.5 model/configuration/serial-number timeline for any of the 35 L0 coverage candidates. Tier A is therefore empty. The [station evidence register](measurement_evidence_register.csv) records each candidate's 2022 family evidence, present labels, R/P counts and unknown fields. **UNKNOWN documentation is not evidence of an unsuitable instrument.** No 2022–2025 PM25 candidate is rejected here on a demonstrated non-equivalent method.
+
+## Station-specific gaps
+
+| Codes | Why Tier C | Evidence needed |
+|---|---|---|
+| BL0 | [LAQN 2022 Table 8](https://www.londonair.org.uk/london/reports/2022_LAQN_Report.pdf) says FDMS; present [Defra Bloomsbury page](https://uk-air.defra.gov.uk/networks/site-info?site_id=CLL2) says FIDAS, while present LAQN page says FDMS. | Dated actual PM25 analyser and series handoff; explain the 2022 annual-table/Defra-page relationship and any corrected hourly values. |
+| GN6 | 2022 LAQN table says FDMS; present [LAQN site page](https://www.londonair.org.uk/london/asp/publicdetails.asp?site=GN6) says FDAS/Fidas. | Exact replacement date, installed model and Method 11/correction status for post-change hours. |
+| CD1 | No 2022 PM25 candidate hours/table row; present [Defra Camden Kerbside page](https://uk-air.defra.gov.uk/networks/site-info?site_id=CA1) says BAM while present LAQN page says FDMS. | Dated 2023–2025 instrument identity and explanation of different current labels. |
+| BT5, BT6, BT8 | PM25 observations begin after 2022; no matching PM25 family in the 2022 table. BT8's separate starred **FINE TEOM** 2022 row is not evidence about its later PM25 series. | Dated 2023–2025 PM25 model, equivalence and corrections. |
+| CE3, TL6 | 2022 PM25 hours exist but these sites do not appear in the 2022 PM25 annual table. | Provider record for the actual 2022–2025 PM25 family/model and treatment of those hours. |
+
+The **27 Tier B** stations have a 2022 reported PM25 family, at least one ratified hour, and no *known* contradictory family label after normalising FDAS/FIDAS and BAMH/BAM. This is positive network-supported evidence but does not prove later model continuity, exact equivalence certificate, or that the API hourly series has the required correction. Current webpage labels are not historical operating intervals. The [Defra 2023 QA procedure](https://uk-air.defra.gov.uk/assets/documents/reports/cat09/2309281140_All_Networks_QAQC_Document_2023.pdf) and [2024 ongoing PM equivalence report](https://uk-air.defra.gov.uk/assets/documents/reports/cat05/2509300425_2024_Ongoing_Particulate_Matter_Equivalence_Report.pdf) support network procedures and tested *instrument types* at designated sites; they do not certify each LAQN candidate's installed model over 2022–2025.
+
+## Quality and identity questions
+
+- Why do BL0, BQ9 and BT4 retain many provisional hours in **2023–2024**, well beyond the [LAQN ratification page's](https://www.londonair.org.uk/london/asp/datasite.asp?site=BQ9&cbxspecies1=PM25m&day1=1&month1=jan&year1=2022&day2=1&month2=jan&year2=2023&res=6&period=hourly&info=rati) usual six-to-twelve-month lag? Are these hours awaiting ratification, known to have failed it, or held provisional for another reason? How and when can an immutable final-quality snapshot be obtained?
+- What limit-of-detection and sign convention applies to each PM25 method and provider? LAQN CSVs contain **5,511 ratified negative hours** among the 35; [Defra's 2023 AURN procedure](https://uk-air.defra.gov.uk/assets/documents/reports/cat09/2309281140_All_Networks_QAQC_Document_2023.pdf) permits some negative values above the method's negative detection limit, but this rule cannot be transferred automatically to all local LAQN sites. Do not clip, impute or silently discard these values in later engineering.
+- Confirm the historical replacement-site pairs BX9/BQ9 and KC1/KF1 and their physical site periods. Only BQ9 among those pairs passes the present coverage screen. The L0 API labels CW3 local authority **Hackney**, while its LAQN station name is **Tower Hamlets - Jubilee Park**; confirm the site identity/authority for geographic reporting. Four AURN-labelled candidates BL0/BQ9/CD1/HP1 have Defra identity crosswalks, but their individual instrumentation histories are still needed.
+- The four stations below 17,520 **ratified nonnegative** hours are BL0, BQ9, BT4 and CD1. Their combined R+P counts exceed the unchanged observed-hour screen. The supervisor must choose the primary quality policy; the audit does not declare their provisional hours invalid.
+- Source terms remain ambiguous; see [licensing adjudication](licensing_adjudication.md). No raw record may be publicly redistributed until the provider clarifies the applicable conditions.
+
+## Exact records to request
+
+For each candidate and every interval in 2022–2025: station code and physical location, PM2.5 analyser manufacturer/model/serial, start/end and replacement dates, reference/equivalence certificate or designation, Fidas Method 11 state where applicable, method-specific correction factor and whether it was applied to the released *hourly* API/CSV values, QA flags and any retrospective amendments, and the valid-hour policy for negative readings. Ask LAQN/ERG for all candidates and Defra for BL0/BQ9/CD1/HP1. This is a bounded evidence request; final study inclusion remains the supervisor's decision.
