@@ -19,7 +19,7 @@ python london/scripts/l0c_diagnostics.py self-test
 python london/scripts/l0c_diagnostics.py report
 ```
 
-Environment: Python 3.9.7, NumPy 1.26.4, requests 2.32.5, Beautiful Soup 4.10.0. Persistent ignored source-fetch log: `london/logs/runs/l0c_sources.log`. Source URLs, sizes, times and SHA-256 are in the manifests. The completed audit commit is recorded below after review. See `ACTIONS.md` and `DECISIONS.md` for decisions and execution history.
+Environment: Python 3.9.7, NumPy 1.26.4, requests 2.32.5, Beautiful Soup 4.10.0. Persistent ignored source-fetch log: `london/logs/runs/l0c_sources.log`. Source URLs, sizes, times and SHA-256 are in the manifests. The reviewed L0C audit deliverables were committed as `4d1bf4aac30ff0d68989eeeb927d41dbcedb042d`. See `ACTIONS.md` and `DECISIONS.md` for decisions and execution history.
 
 ---
 
