@@ -1,3 +1,46 @@
+# London L1-DATA acquisition continuation — 2026-11-19
+
+**Current gate: L1-DATA acquisition complete; STOP for supervisor review.** Starting state was branch research/controlled-validation-v5 at commit a9da65e8cbc0accf2a721eebe794ef06cc6342f5 with a clean London subtree. All 394 Gate L0 source hashes were verified before new work. Final verification checked 6,253 raw/source/derived/report artifacts with no hash or manifest problems; 9 focused tests and archive self-test pass. `git diff --check` is clean. Unrelated untracked Bengaluru results were preserved. The final London-only commit is reported in the session response.
+
+**Acquired archive:** official LAQN site forms for 158 site codes, exposing 20 distinct source species codes (13 pollutant/particulate and 7 meteorology) and 856 site/species pairs. The ten-year 2016-01-01 through 2026-01-01-exclusive hourly archive has 541 accepted, SHA-256 verified partitions, 2,218,438,270 raw bytes, and 33,310,678 numeric values from 157 site codes across 12 species codes. QA: 30,249,648 R, 3,061,030 P, zero unknown; 140,618 negatives retained. All 35 prior two-year PM2.5 candidates reappear in the 2022–2025 PM25m data. Ten-year Parquet has 4,535 files / 33,310,678 rows. The separate Jan-Oct 2026 extract has 106 requests, 83 sites, 1,929,829 numeric values and 356 Parquet files. The completed Copernicus GLO-30 DSM clip samples all 254 site coordinates in existing LAQN metadata.
+
+**Integrity and limitations:** eight ten-year server responses that exceeded LAQN's ASP response buffer are preserved and hashed but excluded; bounded partitions replaced them. One partial-2026 connection reset was retried successfully. LAQN raw redistribution terms remain ambiguous; raw data are local and ignored by Git. The returned LAQN units reflect a provider mass-unit export choice, not proven instrument-native units. The source-code inventory includes seven meteorological codes, but no meteorology records were downloaded. DUSTm has only 2016–2019 numeric rows; BENZm returns no numeric values. Black carbon was not exposed in inspected LAQN site forms. Co-located station codes were not merged. See results/historical_acquisition/ACQUISITION_REPORT.md and its linked tables.
+
+No training, baseline fitting, forecast scoring, test-period selection, model tensor construction, or Bengaluru modification occurred. The acquisition authorization is complete; it does not authorize L1 protocol freezing or modeling.
+
+Recovery commands from repository root (all fetch commands are idempotent; raw files are immutable):
+
+    git branch --show-current
+    git rev-parse HEAD
+    git status --short
+    python london/scripts/historical_inventory.py report
+    python london/scripts/historical_archive.py self-test
+    python london/scripts/historical_archive.py plan
+    python london/scripts/historical_archive.py fetch --workers 4
+    python london/scripts/historical_archive.py audit
+    python london/scripts/historical_2026.py plan
+    python london/scripts/historical_2026.py fetch --workers 3
+    python london/scripts/historical_2026.py report
+    python london/scripts/historical_coverage.py summarize
+    python london/scripts/historical_coverage.py reconcile
+    python london/scripts/historical_coverage.py joint
+    python london/scripts/historical_identity.py
+    PYTHONPATH=london/.deps python -m unittest discover -s london/tests -p 'test_historical_*.py' -v
+    PYTHONPATH=london/.deps python london/scripts/historical_dem.py self-test
+    PYTHONPATH=london/.deps python london/scripts/historical_dem.py build
+    python london/scripts/historical_parquet.py all
+    python london/scripts/historical_summary.py
+    python london/scripts/historical_report.py
+    python london/scripts/historical_verify.py
+
+Raw LAQN CSVs and the rejected buffer-error responses are in ignored london/data/raw/historical_laqn/. Persistent fetch logs are in ignored london/logs/runs/historical_archive.jsonl and historical_2026.jsonl. DEM source files are in ignored london/data/raw/dem/; the raster clip is ignored under london/data/interim/dem/. Analytical Parquet is ignored under london/data/processed/. SHA-256 digests, source URLs, bytes and retrieval times are in the small acquisition manifests.
+
+Environment: Python 3.9.7; requests 2.32.5; Beautiful Soup 4.10.0; pandas 2.3.3; PyArrow 21.0.0; base NumPy 1.26.4. An isolated ignored london/.deps environment supplies rasterio 1.4.3, NumPy 2.0.2, Shapely 2.0.7 and pyproj 3.6.1. Pins are in london/requirements_historical.txt.
+
+**Next action:** supervisor reviews data coverage, provider unit interpretation, station co-location, raw redistribution terms, and whether/when to authorize L1 experimental protocol design. Do not automatically proceed.
+
+---
+
 # London L0C continuation, 2026-11-18
 
 **Current gate: L0C complete; supervisor decision pending.** Recovered branch `research/controlled-validation-v5` at `39d48be8ffb5e845e651e2f7b6958c9c25ecaf30`; London was clean, and unrelated untracked Bengaluru files were preserved. The authoritative current report is `london/results/gate_l0c/GATE_L0C_REPORT.md`. All 394 L0, 140 L0B quality and 15 L0B official-source hashes verified; three additional official PDFs are archived under ignored `london/data/raw/l0c_sources/` and hashed in `additional_sources_manifest.csv`. No required source is missing. No worker or tmux session is needed or assumed to survive a restart.

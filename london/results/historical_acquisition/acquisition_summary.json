@@ -1,0 +1,209 @@
+{
+  "source_commit": "a9da65e8cbc0accf2a721eebe794ef06cc6342f5",
+  "ten_year_window_utc": "[2016-01-01T00:00:00Z, 2026-01-01T00:00:00Z)",
+  "ten_year_requests_saved": 541,
+  "ten_year_source_bytes": 2218438270,
+  "site_codes_with_form": 158,
+  "site_codes_with_numeric_pollutant_observations": 157,
+  "exact_coordinate_points_in_form": 148,
+  "source_species_codes_in_form": [
+    "BENZm",
+    "BP",
+    "COm",
+    "DUSTm",
+    "FINE",
+    "NO2m",
+    "NOXm",
+    "NOm",
+    "O3m",
+    "PM10m",
+    "PM1m",
+    "PM25m",
+    "RAIN",
+    "RHUM",
+    "SO2m",
+    "SOLR",
+    "TMP",
+    "TSPm",
+    "WDIR",
+    "WSPD"
+  ],
+  "source_species_codes_with_numeric_observations": [
+    "COm",
+    "DUSTm",
+    "FINE",
+    "NO2m",
+    "NOXm",
+    "NOm",
+    "O3m",
+    "PM10m",
+    "PM1m",
+    "PM25m",
+    "SO2m",
+    "TSPm"
+  ],
+  "ten_year_observed_pollutant_rows": 33310678,
+  "ten_year_ratified_pollutant_rows": 30249648,
+  "ten_year_provisional_pollutant_rows": 3061030,
+  "ten_year_unknown_qa_pollutant_rows": 0,
+  "ten_year_negative_pollutant_rows": 140618,
+  "annual_pm25": [
+    {
+      "year": 2016,
+      "source_site_codes_with_observations": 26,
+      "distinct_exact_coordinate_points": 26,
+      "observed_hours": 172428,
+      "ratified_hours": 164330,
+      "provisional_hours": 8098
+    },
+    {
+      "year": 2017,
+      "source_site_codes_with_observations": 24,
+      "distinct_exact_coordinate_points": 23,
+      "observed_hours": 175538,
+      "ratified_hours": 166646,
+      "provisional_hours": 8892
+    },
+    {
+      "year": 2018,
+      "source_site_codes_with_observations": 25,
+      "distinct_exact_coordinate_points": 24,
+      "observed_hours": 177391,
+      "ratified_hours": 160406,
+      "provisional_hours": 16985
+    },
+    {
+      "year": 2019,
+      "source_site_codes_with_observations": 27,
+      "distinct_exact_coordinate_points": 26,
+      "observed_hours": 196774,
+      "ratified_hours": 172395,
+      "provisional_hours": 24379
+    },
+    {
+      "year": 2020,
+      "source_site_codes_with_observations": 34,
+      "distinct_exact_coordinate_points": 32,
+      "observed_hours": 231425,
+      "ratified_hours": 202780,
+      "provisional_hours": 28645
+    },
+    {
+      "year": 2021,
+      "source_site_codes_with_observations": 40,
+      "distinct_exact_coordinate_points": 39,
+      "observed_hours": 268468,
+      "ratified_hours": 242607,
+      "provisional_hours": 25861
+    },
+    {
+      "year": 2022,
+      "source_site_codes_with_observations": 46,
+      "distinct_exact_coordinate_points": 45,
+      "observed_hours": 294882,
+      "ratified_hours": 258808,
+      "provisional_hours": 36074
+    },
+    {
+      "year": 2023,
+      "source_site_codes_with_observations": 50,
+      "distinct_exact_coordinate_points": 50,
+      "observed_hours": 302109,
+      "ratified_hours": 270160,
+      "provisional_hours": 31949
+    },
+    {
+      "year": 2024,
+      "source_site_codes_with_observations": 47,
+      "distinct_exact_coordinate_points": 47,
+      "observed_hours": 286263,
+      "ratified_hours": 263336,
+      "provisional_hours": 22927
+    },
+    {
+      "year": 2025,
+      "source_site_codes_with_observations": 55,
+      "distinct_exact_coordinate_points": 55,
+      "observed_hours": 348332,
+      "ratified_hours": 230435,
+      "provisional_hours": 117897
+    }
+  ],
+  "joint_feature_source_station_hours": [
+    {
+      "quality_policy": "R_ONLY",
+      "feature_combination": "Bengaluru pollutant channels",
+      "joint_observed_hours": 7466,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 0.0035020355053677395
+    },
+    {
+      "quality_policy": "R_ONLY",
+      "feature_combination": "PM2.5",
+      "joint_observed_hours": 2131903,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 1.0
+    },
+    {
+      "quality_policy": "R_ONLY",
+      "feature_combination": "PM2.5+NO2",
+      "joint_observed_hours": 1685251,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 0.79049140603489
+    },
+    {
+      "quality_policy": "R_ONLY",
+      "feature_combination": "PM2.5+PM10",
+      "joint_observed_hours": 1550685,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 0.7273712734585016
+    },
+    {
+      "quality_policy": "R_ONLY",
+      "feature_combination": "PM2.5+PM10+NO2",
+      "joint_observed_hours": 1388706,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 0.6513926759331921
+    },
+    {
+      "quality_policy": "R_PLUS_P",
+      "feature_combination": "Bengaluru pollutant channels",
+      "joint_observed_hours": 7466,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 0.0030428633727446496
+    },
+    {
+      "quality_policy": "R_PLUS_P",
+      "feature_combination": "PM2.5",
+      "joint_observed_hours": 2453610,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 1.0
+    },
+    {
+      "quality_policy": "R_PLUS_P",
+      "feature_combination": "PM2.5+NO2",
+      "joint_observed_hours": 1883641,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 0.767701876011265
+    },
+    {
+      "quality_policy": "R_PLUS_P",
+      "feature_combination": "PM2.5+PM10",
+      "joint_observed_hours": 1794161,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 0.7312331625645477
+    },
+    {
+      "quality_policy": "R_PLUS_P",
+      "feature_combination": "PM2.5+PM10+NO2",
+      "joint_observed_hours": 1520549,
+      "hours_in_year": 13852176,
+      "fraction_of_pm25_observed_site_hours": 0.6197191077636626
+    }
+  ],
+  "dem_stations_sampled": 254,
+  "dem_stations_in_metadata": 254,
+  "partial_2026_requests_saved": 106,
+  "partial_2026_requests_planned": 106,
+  "partial_2026_observed_rows": 1929829
+}

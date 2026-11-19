@@ -1,7 +1,7 @@
 # London independent replication
 
-This workspace contains only London Gate L0 eligibility work. No forecasting protocol, model fitting, or test evaluation is authorized here.
+This workspace contains the London environmental-data inventory and historical archive. Gate L0/L0B/L0C eligibility reports remain unchanged. The L1-DATA acquisition report documents the 2016–2025 LAQN multi-pollutant archive, separate 2026 partial-year extract, station coverage, source QA, and Copernicus elevation mosaic.
 
-Run `python london/scripts/l0_laqn_inventory.py fetch` and `python london/scripts/l0_laqn_inventory.py fetch-details` to resume official LAQN acquisition, then `python london/scripts/l0_laqn_inventory.py report` to rebuild the station-hour inventory from saved immutable responses. Raw API responses are local evidence and excluded from Git.
+Raw LAQN observations and DEM source rasters are local, immutable acquisition evidence under ignored `data/raw/`. Observed-only analytical Parquet files and the clipped DEM are under ignored `data/processed/` and `data/interim/`. Their small manifests, source inventories, scripts, tests, and reports are versioned here.
 
-The historical screen is observed hourly PM2.5 during 2022–2025, with at least 17,520 distinct valid hours (two years of hourly observations), confirmed reference/equivalent instrumentation, stable identity and no duplicate provider count. Thirty stations is a historical target, not a stopping threshold. Unknown metadata never implies eligibility.
+Current research authorization after acquisition: **stop for supervisor review**. Dataset acquisition does not authorize L1 experimental-protocol freezing, model training, baseline fitting, test partition selection, or forecasting evaluation. Read `logs/RESUME.md` first to recover the latest state and exact commands.
