@@ -4,5 +4,6 @@ data/processed/
 logs/runs/
 __pycache__/
 .deps/
+results/l1a/concurrent_station_availability.csv
 !results/gate_l0/inventory_summary.json
 !results/gate_l0b/availability_summary.json

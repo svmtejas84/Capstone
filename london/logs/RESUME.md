@@ -1,3 +1,17 @@
+# London L1A continuation — 2026-11-20
+
+**Current gate: L1A data-only feasibility complete; STOP for supervisor review.** Recovered `research/controlled-validation-v5` at `1f7e974a3411e5dfe40306c76eef05a2f9597617`. Unrelated untracked Bengaluru outputs and `Untitled1.ipynb` were preserved. No acquisition or model job was active. Rechecked the acquisition hashes: 6,253/6,253 files OK, no problems. Resource check was ~91 GiB free and ~121 GiB available memory.
+
+**L1A evidence:** 158 LAQN site codes; 78 PM2.5 codes, 76 exact-coordinate groups, actual physical-location count UNKNOWN. L0C tiers unchanged: A=0/B=27/C=8 on 35 old candidates. Expanded 2022–2025 historical nonnegative screen: 31 R-only and 36 R+P across archive codes; old L0C set stays 31 R / 35 R+P, with 25 Tier A+B R and 27 Tier A+B R+P. The one added combined-screen code KC1 is outside L0C and remains UNKNOWN. All hourly location concurrency, year coverage, pollutant intersections, temporal candidates, spatial options and density feasibility are in `results/l1a/`. All are descriptive; no final split or station set was selected.
+
+Full report: `london/results/l1a/L1A_REPORT.md`. Reproduce with `PYTHONPATH=london/.deps python london/scripts/l1a_diagnostics.py` and run `PYTHONPATH=london/.deps python -m unittest discover -s london/tests -p 'test_l1a_*.py' -v`. The hourly concurrency CSV is regenerated locally and ignored due its size. Raw observations, Parquet, DSM and historical gate reports remain untouched. The DEM's five independent nearest-cell checks passed; all 254 station coordinates have saved samples. Four L1A tests pass.
+
+LAQN licensing still needs written interpretation: local educational analysis/storage, manual CSV versus API terms, aggregate/model-parameter publication and raw third-party sharing. Tier B sufficiency, provisional observations, KC1, feature policy, weather, temporal design, geographic holdout and density design also need supervisor decisions. **Do not begin L1B, L2, or L3.**
+
+---
+
+---
+
 # London L1-DATA acquisition continuation — 2026-11-19
 
 **Current gate: L1-DATA acquisition complete; STOP for supervisor review.** Starting state was branch research/controlled-validation-v5 at commit a9da65e8cbc0accf2a721eebe794ef06cc6342f5 with a clean London subtree. All 394 Gate L0 source hashes were verified before new work. Final verification checked 6,253 raw/source/derived/report artifacts with no hash or manifest problems; 9 focused tests and archive self-test pass. `git diff --check` is clean. Unrelated untracked Bengaluru results were preserved. The final London-only commit is reported in the session response.
