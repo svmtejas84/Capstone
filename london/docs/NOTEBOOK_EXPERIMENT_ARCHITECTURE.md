@@ -1,5 +1,7 @@
 # Notebook-first experiment architecture — design only
 
+**L1C operational amendment (2026-11-21):** Every future notebook must resolve dynamic input versions through the [forecast-origin information contract](../results/l1c/operational_information_contract.md), record first-publication/forecast-cycle evidence, and reject retrospective-only or unknown inputs in the strict operational primary track. The [L1C report](../results/l1c/L1C_REPORT.md) documents a current blocker; no notebook implementation or run is authorized by this amendment.
+
 **L1B status:** no executable training notebooks, model code, split files, or checkpoints are created in this phase. `london/notebooks/` will be the canonical human-readable entry point when training is authorized; reusable implementations belong under `london/src/`, `london/scripts/`, and versioned `london/configs/` after L2 approval.
 
 ## Workflow contract

@@ -1,5 +1,7 @@
 # London-Full feature registry candidate
 
+**L1C availability amendment (2026-11-21):** The archived final R/P values have no per-value first-publication or revision history. All 12 numeric pollutant codes remain archived, but none is currently certified as a strict operational **input** at historical forecast origins. PM25m R may remain a later-scored target. The [L1C pollutant audit](../results/l1c/pollutant_availability_audit.csv), [information contract](../results/l1c/operational_information_contract.md), and [feature resolution](../results/l1c/feature_registry_resolution.md) govern any future input eligibility. Final R must not be treated as real-time provisional data.
+
 **Status:** evidence-based candidate only. Sources: [L1A pollutant inventory](../results/l1a/pollutant_inventory.csv), [joint masks](../results/l1a/joint_feature_availability.csv), [acquisition report](../results/historical_acquisition/ACQUISITION_REPORT.md), [meteorology requirements](../results/l1a/meteorology_requirements.md), and the [corrected Bengaluru register](../../final_blr_results/controlled_validation_v5/COMPLETE_IMPLEMENTATION_REGISTER.md). All time-varying inputs need source timestamps no later than forecast origin under a documented release-latency policy.
 
 | Source code | Scientific role and source unit caveat | Candidate treatment | Evidence/decision needed |

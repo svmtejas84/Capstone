@@ -1,5 +1,7 @@
 # ST-PIGNN-London-Full — L1B protocol candidate
 
+**L1C operational amendment (2026-11-21):** The supervisor made forecast-origin availability binding. The final LAQN archive has no first-publication/version timestamps, and strict operational meteorology has not passed file-level verification. Therefore this candidate is **blocked for a strict operational primary experiment**. Its 25-site R-only network, schedules A/C, feature and model rules remain unapproved proposals. See [L1C report](../results/l1c/L1C_REPORT.md), [information contract](../results/l1c/operational_information_contract.md), and [later denser chronology candidates](../results/l1c/chronology_feasibility.md). In particular, an R target may be scored retrospectively but an R input cannot be assumed known at its measurement timestamp. Do not implement this candidate until operational versions and weather timing are resolved or a different information-set protocol is explicitly approved.
+
 **Status:** proposed for supervisor adjudication; no split, station set, feature tensor, model, or test access is frozen. Prepared 2026-11-21 from repository `research/controlled-validation-v5` at `865538fbd729382cf2ab7a0abbdabbe7ec8d8065`.
 
 ## Scope and evidence base
