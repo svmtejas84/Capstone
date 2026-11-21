@@ -1,0 +1,2 @@
+local_path,rows,missing,bytes,sha256,source,filter_rule
+data/processed/static/station_dsm_elevation.parquet,254,0,22057,834e17917c4ae483180c41c3808e7d9dc84171e9624075a0a412d1b7e82e077e,historical_acquisition/dem_station_elevations.csv; Copernicus GLO-30 Public 2021 DSM,all saved station-coordinate samples; no fill or bare-earth claim

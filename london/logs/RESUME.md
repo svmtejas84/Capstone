@@ -1,3 +1,28 @@
+# London D1–D3 environmental engineering — 2026-11-21
+
+**Current phase: D1–D3 completed as a bounded acquisition/integration audit; supervisor review pending.** Recovery branch `research/controlled-validation-v5`, starting commit `7181c2eda5e5626c753eb9485f37a567620ad966`. The London subtree began clean. Unrelated untracked Bengaluru work was preserved. Main report: `london/results/data_engineering/DATA_ENGINEERING_REPORT.md`. No model training, baseline fit, forecast score, test split or final protocol was produced.
+
+Physical raw files are in `london/data/raw/`; processed files are in `london/data/processed/`. Prior paths are relative compatibility symlinks only, verified by SHA-256 and recorded in `migration_record.csv`. The accepted 2016–2025 pollutant and partial-2026 archives and DSM remain unchanged. New LAQN weather is `data/raw/meteorology/observations/laqn/{sample,screen,core,gapfill}/`; 2021 partial Open-Meteo ERA5-Land JSON is `data/raw/meteorology/reanalysis/open_meteo_era5_land/`. All per-file source paths/hashes are in `results/data_engineering/` manifests. The retrospective view is `data/processed/integrated/retrospective_station_hour/year=YYYY/london_retrospective_YYYY.parquet`; metadata is `data/processed/candidate_datasets/London-Retrospective/manifest.json`.
+
+LAQN weather produced 539,857 numeric station-weather hours (all current-export P), including quarterly recovery of three failed annual requests. Open-Meteo stopped at HTTP 429 after seven 2021 batches: only 35 coordinates, 306,600 hours each of temperature/RH/dew; no numeric wind, pressure or precipitation. Standardized LAQN air quality has 35,240,507 numeric rows including 2026. The retrospective 2021–2024 station-hour view has 5,540,112 source-code/hour rows with all 12 pollutant source codes represented; weather is partial and the view is not model-ready. Strict operational and latency-simulated views are BLOCKED on historical publication/release evidence and approved latency policy, not silently substituted with reanalysis.
+
+Recovery and verification from repository root:
+
+```sh
+git branch --show-current
+git rev-parse HEAD
+git status --short -- london
+PYTHONPATH=london/.deps python london/scripts/d1d3_audit.py verify
+PYTHONPATH=london/.deps python london/scripts/d1d3_audit.py integrity
+PYTHONPATH=london/.deps python london/scripts/d1d3_audit.py coverage
+PYTHONPATH=london/.deps python london/scripts/d1d3_audit.py joint
+PYTHONPATH=london/.deps python -m unittest discover -s london/tests -p 'test_*.py'
+```
+
+Scripts are restartable and use existing raw files; external acquisition requires explicit `--fetch`. Recheck `unresolved_issues.md` before any new transfer. Do not rerun `d1d3_migrate.py` without confirming the physical paths and old links. No worker or tmux session must survive a restart. Next action: supervisor adjudicates additional weather acquisition/access, forecast-origin publication evidence, LAQN meteorological QA/direction convention, physical station identity, unit/QA policy and licensing before protocol freezing or training.
+
+---
+
 # London L1C operational feasibility — 2026-11-21
 
 **Current gate: L1C evidence audit complete; strict operational primary BLOCKED; STOP for supervisor.** Starting branch `research/controlled-validation-v5`, commit `4f268352a3a66677c88c432023ea7615a063c521`, origin remote `https://github.com/svmtejas84/Capstone`; London was clean and unrelated untracked Bengaluru artifacts were preserved. L1C report: `london/results/l1c/L1C_REPORT.md`. Five accepted LAQN source partitions (16,899,171 bytes) passed read-only SHA-256 checks; the existing 6,253-file L1A audit remains the last full verification. Local disk ~91 GiB free, memory ~121 GiB available. Four focused L1C integrity tests pass.
