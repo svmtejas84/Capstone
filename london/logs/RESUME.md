@@ -1,3 +1,13 @@
+# London L1B protocol candidate — 2026-11-21
+
+**Current gate: L1B documentation complete; STOP for supervisor review.** Recovered branch `research/controlled-validation-v5` at `865538fbd729382cf2ab7a0abbdabbe7ec8d8065`. London subtree was clean; unrelated untracked Bengaluru artifacts and notebook remain untouched. This session made no data download, model fit, split materialization, forecast evaluation, checkpoint or executable training notebook. Current L1B files are `london/docs/{STPIGNN_LONDON_FULL_PROTOCOL_CANDIDATE,NOTEBOOK_EXPERIMENT_ARCHITECTURE,LONDON_FULL_FEATURE_REGISTRY_CANDIDATE,EXPERIMENT_COMPARISON_MATRIX,UNRESOLVED_L1B_DECISIONS}.md` and `london/notebooks/README.md`.
+
+The proposed primary network is the 25 Tier B ratified-only historical coverage passers, **subject to supervisor approval**; Tier A remains zero, historical instrument equivalence is not certified, and physical station identity remains partly unresolved. London-Full's suitable pollutant registry and missingness channels require input-width/fairness approval. Weather source/issue-time semantics, exact chronology, fixed geographic holdouts, density subsets, λ/control search, outcome statistics, resource envelope and LAQN publication/sharing rights remain open. The later Bengaluru-matched substudy is separate and not implemented. No L1B proposal is an approved split or model choice.
+
+Recovery from repository root: `git branch --show-current`, `git rev-parse HEAD`, `git status --short -- london`, then read the five `london/docs/` files, `london/notebooks/README.md`, and `london/results/l1a/L1A_REPORT.md`. Before any L2/L3 work, obtain the supervisor's written adjudication of `london/docs/UNRESOLVED_L1B_DECISIONS.md` and a versioned protocol freeze. Do not start training or independent-test evaluation automatically.
+
+---
+
 # London L1A continuation — 2026-11-20
 
 **Current gate: L1A data-only feasibility complete; STOP for supervisor review.** Recovered `research/controlled-validation-v5` at `1f7e974a3411e5dfe40306c76eef05a2f9597617`. Unrelated untracked Bengaluru outputs and `Untitled1.ipynb` were preserved. No acquisition or model job was active. Rechecked the acquisition hashes: 6,253/6,253 files OK, no problems. Resource check was ~91 GiB free and ~121 GiB available memory.
