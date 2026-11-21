@@ -1,3 +1,24 @@
+# London D4 CDS ERA5 access gate — 2026-11-21
+
+**D4 status: BLOCKED BEFORE SAMPLE; no ERA5 acquisition or v2 integration.** Recovered branch `research/controlled-validation-v5` at `f0777ae1022cd2f8d442af7648872afadbfc074a`; London was clean, unrelated work untouched. D4 report: `london/results/d4_meteorology/D4_REPORT.md`. The D1–D3 retrospective v1 at `london/data/processed/integrated/retrospective_station_hour/year=YYYY/` and its dataset manifest remain unchanged. No D4 source or processed file exists. Full source check: 6,262 historical/preserved plus 5,148 new entries, all hashes OK. Existing v1 code commit and source-manifest hashes matched.
+
+Official CDS ERA5 single-levels requires a personal token, dataset-term acceptance and `cdsapi`; none was established in the environment. The plan is in `london/results/d4_meteorology/cds_era5_request_plan.csv`: two one-day samples followed conditionally by 48 monthly requests, London-plus-buffer area [51.85,-0.75,51.15,0.50] N/W/S/E, six requested fields and 1 GiB transfer cap. The candidate request syntax still requires a live authenticated sample. The current 25-code weather mask audit is `existing_25_station_weather_coverage.csv`; no new station data or model result was produced.
+
+Recovery commands from repository root:
+
+```sh
+git branch --show-current
+git rev-parse HEAD
+git status --short -- london
+python london/scripts/d4_era5_plan.py
+PYTHONPATH=london/.deps python london/scripts/d4_existing_coverage.py
+PYTHONPATH=london/.deps python -m unittest discover -s london/tests -p 'test_d4_*.py' -v
+```
+
+An authorised user must configure private `~/.cdsapirc` and accept the ERA5 single-levels terms on CDS; never put the token in chat or Git. Then install `cdsapi>=0.7.7` in an isolated environment, acquire/validate only the two samples, measure transfer size and confirm variables/units/UTC/grid/precipitation intervals before any monthly request or processor is implemented. Rebuild into a new version only after all source partitions and hashes reconcile. Do not call retrospective data operational; no training or test work is authorised.
+
+---
+
 # London D1–D3 environmental engineering — 2026-11-21
 
 **Current phase: D1–D3 completed as a bounded acquisition/integration audit; supervisor review pending.** Recovery branch `research/controlled-validation-v5`, starting commit `7181c2eda5e5626c753eb9485f37a567620ad966`. The London subtree began clean. Unrelated untracked Bengaluru work was preserved. Main report: `london/results/data_engineering/DATA_ENGINEERING_REPORT.md`. No model training, baseline fit, forecast score, test split or final protocol was produced.
