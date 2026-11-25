@@ -10,6 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import d4_cds_ledger as ledger
 from d4_cds_validate_source import expected_hours,validate_grib
 from d4_cds_submit import reconcile_2021
+import d4_cds_submit
 import d4_cds_fetch
 
 
@@ -82,3 +83,17 @@ def test_old_fetch_refuses_duplicate_queued_job(tmp_path,monkeypatch):
                          'request_json':'{}','target_path':'data/raw/sample.grib','status':'QUEUED'})
     with pytest.raises(RuntimeError,match='refusing duplicate submission'):
         d4_cds_fetch.fetch('sample_pending',manifest)
+
+
+def test_monthly_submit_respects_three_job_queue_limit(monkeypatch):
+    rows=ledger.planned_rows()
+    for name in ('sample_20230715','era5_2021_annual','era5_202202'):
+        next(r for r in rows if r['plan_id']==name)['last_observed_status']='QUEUED'
+    class NoSubmit:
+        def submit(self,*args,**kwargs):
+            raise AssertionError('a fourth CDS job was submitted')
+    monkeypatch.setattr(d4_cds_submit,'authenticated_client',lambda:NoSubmit())
+    monkeypatch.setattr(d4_cds_submit,'sync',lambda client:rows)
+    monkeypatch.setattr(d4_cds_submit,'save_ledger',lambda rows:None)
+    with pytest.raises(RuntimeError,match='bounded queue limit reached'):
+        d4_cds_submit.submit_one('era5_202201')

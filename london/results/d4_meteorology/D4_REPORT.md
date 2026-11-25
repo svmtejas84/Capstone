@@ -1,5 +1,28 @@
 # ST-PIGNN-London-Full — D4 meteorology status
 
+## 2026-11-25 dashboard reconciliation and credential hold
+
+The user supplied four CDS dashboard entries. `dashboard_reconciliation_20261125.csv` maps them to the saved D4 requests without any authenticated API call. The dashboard's displayed timezone was not stated, but **Asia/Kolkata (+05:30) is strongly inferred** because the three Accepted timestamps match the provider-created UTC seconds already stored in the ledger.
+
+| Dashboard time | Dashboard state | Local D4 request | Provider ID / evidence |
+| --- | --- | --- | --- |
+| 9:37:42 PM | Successful | 15 January 2022 one-day sample | Provider ID not saved; 20.74 KB dashboard size matches immutable 20,736-byte GRIB, SHA-256 `5ced1297e8dd573d9b8be24051f36633582d34105dddf193f1bf6da0e780088a` |
+| 9:43:53 PM | Accepted | 15 July 2023 one-day sample | `bd8fa45d-1b55-4042-961e-415026f09950` |
+| 10:00:20 PM | Accepted | 2021 annual pilot | `e7a4c048-b2ed-46a8-a94b-6a000aa50017` |
+| 10:59:33 PM | Accepted | January 2022 monthly pilot | `2b739282-a2df-4270-a4da-5792196b6061` |
+
+None of the three Accepted jobs was reported failed, expired or successful. No duplicate job was submitted or cancelled. The January sample remains the **only downloaded CDS file**. No 2021–2024 annual/monthly source partition has returned, so there is no processed CDS weather file or D4-v2 integrated dataset; D1–D3 v1 remains unchanged. The request ledger retains provider IDs, exact request parameters and previously observed official `QUEUED` states; the user dashboard independently confirms the Accepted states. This is a provider queue dependency, not a local-data corruption finding.
+
+The user now requires rotation of the earlier exposed CDS credential **before further authenticated API use**. The private `~/.cdsapirc` file is mode 0600 but still has its pre-rotation modification time. The D4 recovery and submission scripts now enforce a rotation-time preflight before constructing an authenticated client. No CDS API call was made during this continuation. After the owner rotates the token and updates the private file, run `auth-check`, then `sync`, then `download` using `london/scripts/d4_cds_recover.py`. The tools print no credential and download only successful jobs by saved ID. Further polling should be infrequent while the jobs remain Accepted.
+
+## 2026-11-25 bounded full-span request continuation
+
+The supervisor requested acquisition of the full **2021–2024** London ERA5 span using the saved API template. After confirming the two earlier jobs remained queued, one distinct **January 2022 monthly pilot** was submitted from the original monthly plan and accepted by CDS. Its provider ID is `2b739282-a2df-4270-a4da-5792196b6061`. The previously submitted 15 July 2023 sample (`bd8fa45d-1b55-4042-961e-415026f09950`) and 2021 annual pilot (`e7a4c048-b2ed-46a8-a94b-6a000aa50017`) also remain queued. All three IDs and statuses are recorded in `cds_request_ledger.csv` and the original request manifests. **No returned file exists for any of the three.**
+
+The monthly pilot is the only new request in this continuation. The submission script enforces a maximum of three queued/running account jobs and refuses unknown, duplicate or completed-but-undownloaded work. The initial validated January 2022 sample permits only this first full-month pilot; further months require the July seasonal sample to finish validation. This bounds the acquisition while CDS is congested and preserves the ability to resume without duplicate jobs. The 1 GiB source-transfer cap and London geographic/variable template are unchanged.
+
+As of this check, **2021–2024 acquisition remains incomplete**: the only downloaded CDS source is the earlier 15 January 2022 one-day GRIB sample. There are no new processed ERA5 station-hour files and no D4-v2 integrated dataset. The existing D1–D3 v1 pollutant/weather/DSM integration remains unchanged. Sixteen relevant D4 tests pass, including a guard against a fourth outstanding CDS job. The next action is to poll saved IDs, download successful jobs by ID, validate native GRIB contents, and submit the next monthly partition only when the queue and two-sample gates permit it. ERA5 remains retrospective.
+
 ## 2026-11-25 CDS job recovery — provider queue confirmed
 
 On branch `research/controlled-validation-v5` at starting commit `fe4a8a47715b1449ef8df07fef47120887ff7d25`, the latest supervisor direction authorized continuing with the existing private CDS configuration. The official client authentication check succeeded without displaying or logging the credential. No token was copied into the repository. A read-only account job scan matched the two exact saved ERA5 requests and recovered their provider IDs. Both report CDS status `accepted`, classified here as **QUEUED**:

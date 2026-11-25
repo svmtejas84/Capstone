@@ -1,3 +1,36 @@
+# London D4 dashboard reconciliation and credential hold — 2026-11-25
+
+User-supplied CDS dashboard entries reconcile to the D4 ledger: 9:37:42 PM Successful = immutable 20,736-byte 15 January 2022 sample; 9:43:53 PM Accepted = 15 July 2023 sample `bd8fa45d-1b55-4042-961e-415026f09950`; 10:00:20 PM Accepted = 2021 annual pilot `e7a4c048-b2ed-46a8-a94b-6a000aa50017`; 10:59:33 PM Accepted = January 2022 monthly pilot `2b739282-a2df-4270-a4da-5792196b6061`. Asia/Kolkata dashboard time is inferred from the three exact provider-created UTC seconds, not independently documented. See `results/d4_meteorology/dashboard_reconciliation_20261125.csv`. No job was cancelled or resubmitted. All three outstanding jobs remain Accepted/QUEUED according to the latest available evidence; no new GRIB, processed meteorology or integrated D4-v2 exists. The old D1–D3 v1 is unchanged.
+
+The latest user instruction requires rotating the previously exposed CDS credential before further authenticated API use. The local private `~/.cdsapirc` still predates this requirement. `scripts/d4_cds_recover.py` and the monthly submitter enforce a rotation-time preflight. **Do not run authenticated CDS calls until the owner rotates and updates the file.** After that:
+
+```sh
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py auth-check
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py sync
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py download
+```
+
+`sync` checks the saved provider IDs; `download` retrieves only successful jobs into `london/data/raw/meteorology/reanalysis/`, validates native GRIB fields/hours/units/grid and records SHA-256. Do not submit a duplicate for any Accepted job. Once the July sample and first full-month source validate, continue the bounded 2021–2024 monthly/annual plan and integrate a new view under `london/data/processed/`. No training or forecasting evaluation is authorized. Full evidence: `results/d4_meteorology/D4_REPORT.md`.
+
+---
+
+# London D4 full-span acquisition queue — 2026-11-25
+
+Latest direction is to acquire the full 2021–2024 ERA5 span with the saved London API template. Two earlier provider jobs were confirmed queued. One distinct January 2022 monthly pilot was submitted and accepted as provider ID `2b739282-a2df-4270-a4da-5792196b6061`; all three outstanding jobs are QUEUED in `results/d4_meteorology/cds_request_ledger.csv` and original manifests. The other IDs are July 2023 sample `bd8fa45d-1b55-4042-961e-415026f09950` and 2021 annual pilot `e7a4c048-b2ed-46a8-a94b-6a000aa50017`. No additional GRIB has returned; no D4 weather Parquet or v2 integrated view exists. The sole source remains the validated January 2022 one-day sample. Existing D1–D3 v1 hashes are unchanged. Sixteen relevant tests pass.
+
+The acquisition is bounded to at most three queued/running jobs. The initial sample permits only the January 2022 monthly pilot; further monthly requests wait for July sample validation. Use the official provider IDs; never resubmit queued jobs. From the repository root:
+
+```sh
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py sync
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py download
+PYTHONPATH=london/.deps python london/scripts/d4_cds_validate.py
+PYTHONPATH=london/.deps python london/scripts/d4_cds_submit.py era5_YYYYMM
+```
+
+Run the submit command only for a genuinely PLANNED distinct month after `sync`/`download` and the sample gate pass; it enforces the cap. Once complete source partitions exist, process them under `london/data/processed/meteorology/`, integrate a new D4-v2 under `london/data/processed/integrated/`, and retain the old view. Full evidence: `results/d4_meteorology/D4_REPORT.md`. No operational claim or model work is authorized.
+
+---
+
 # London D4 confirmed provider queue — 2026-11-25
 
 Latest supervisor direction authorized using the existing private CDS configuration. Official authentication succeeded without printing the credential. Read-only CDS account recovery matched the exact saved requests: 15 July **2023** sample `bd8fa45d-1b55-4042-961e-415026f09950` and 2021 annual pilot `e7a4c048-b2ed-46a8-a94b-6a000aa50017`. Both were `accepted`/**QUEUED** on two polls; provider IDs, submission times and last checks are persisted in `results/d4_meteorology/cds_request_ledger.csv`. The July 2022 date in the latest prompt is inconsistent with the historical manifest. No new job was submitted, no extra GRIB returned, and D4-v2 does not exist. The sole validated raw CDS file remains the 15 January 2022 sample; D1–D3 v1 remains unchanged. D4 is paused at a confirmed external queue, not at authentication.

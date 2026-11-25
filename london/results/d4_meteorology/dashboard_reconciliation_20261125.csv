@@ -1,0 +1,5 @@
+dashboard_time_displayed,inferred_utc_if_ist,dashboard_status,matched_plan_id,provider_request_id,local_status,evidence,confidence
+2026-11-25 9:37:42 PM,2026-11-25T16:07:42Z,Successful,sample_20220115,UNKNOWN_NOT_SAVED,SAVED,20.74 KB dashboard size matches 20736-byte validated source; local retrieval 16:12:09 UTC,HIGH; dashboard timezone inferred from other exact submission seconds
+2026-11-25 9:43:53 PM,2026-11-25T16:13:53Z,Accepted,sample_20230715,bd8fa45d-1b55-4042-961e-415026f09950,QUEUED,provider created 2026-11-25T16:13:53.966274Z; exact planned request matched,HIGH
+2026-11-25 10:00:20 PM,2026-11-25T16:30:20Z,Accepted,era5_2021_annual,e7a4c048-b2ed-46a8-a94b-6a000aa50017,QUEUED,provider created 2026-11-25T16:30:20.066953Z; exact planned request matched,HIGH
+2026-11-25 10:59:33 PM,2026-11-25T17:29:33Z,Accepted,era5_202201,2b739282-a2df-4270-a4da-5792196b6061,QUEUED,provider created 2026-11-25T17:29:33.210225Z; exact planned request matched,HIGH
