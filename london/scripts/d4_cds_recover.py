@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Recover existing CDS jobs by provider ID; never submit on recovery.
+
+This program prints no credentials or provider response bodies. The private
+CDS configuration is read only by the official client after rotation checks.
+"""
+import argparse
+import csv
+import json
+import os
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+from d4_cds_ledger import ROOT, LEDGER, bootstrap, save_ledger, request_matches
+from d4_cds_fetch import sha256, read_manifest, write_manifest
+from d4_cds_validate_source import validate_grib
+
+PREVIOUS_D4_COMMIT='b4013afe5b44e147afe063daa09d1e494c281590'
+STATUS={'accepted':'QUEUED','running':'RUNNING','successful':'COMPLETED',
+        'failed':'FAILED','rejected':'FAILED','expired':'EXPIRED'}
+MAX_JOBS=100
+
+
+def utc(value):
+    return value.astimezone(timezone.utc).isoformat() if value else ''
+
+
+def credential_rotated():
+    path=Path.home()/'.cdsapirc'
+    if not path.is_file() or path.stat().st_mode & 0o077:
+        raise RuntimeError('private CDS credential missing or permissions broader than 0600')
+    floor=int(subprocess.check_output(['git','show','-s','--format=%ct',PREVIOUS_D4_COMMIT],
+                                      cwd=ROOT.parent,text=True).strip())
+    if path.stat().st_mtime<=floor:
+        raise RuntimeError('CDS credential file predates previous D4 commit; rotation not verified')
+    return True
+
+
+def authenticated_client():
+    credential_rotated()
+    import cdsapi
+    wrapper=cdsapi.Client(quiet=True,progress=False,timeout=30,retry_max=2,sleep_max=5)
+    wrapper.client.check_authentication()
+    return wrapper.client
+
+
+def enumerate_jobs(client):
+    """Return recent remote objects without submitting or deleting jobs."""
+    result=[]
+    page=client.get_jobs(limit=100,sortby='-created')
+    while page is not None and len(result)<MAX_JOBS:
+        ids=page.request_ids
+        for request_id in ids:
+            try:
+                result.append(client.get_remote(request_id))
+            except Exception:
+                # Failure to inspect one job does not imply its state.
+                continue
+        page=page.next
+    return result
+
+
+def sync(client):
+    rows=bootstrap()
+    needing=[r for r in rows if r['last_observed_status'] in
+             ('SUBMITTED_UNKNOWN','QUEUED','RUNNING','COMPLETED')]
+    jobs=enumerate_jobs(client) if any(not r['provider_request_id'] for r in needing) else []
+    checked=datetime.now(timezone.utc).isoformat()
+    for row in needing:
+        remote=None
+        if row['provider_request_id']:
+            try: remote=client.get_remote(row['provider_request_id'])
+            except Exception:
+                row['last_observed_status']='UNKNOWN'
+                row['last_checked_utc']=checked
+                row['note']='saved provider ID could not be inspected; no failure/expiry inference'
+                continue
+        else:
+            wanted=json.loads(row['request_json'])
+            matches=[]
+            for job in jobs:
+                try:
+                    if job.collection_id==row['dataset'] and request_matches(job.request,wanted):
+                        matches.append(job)
+                except Exception:
+                    continue
+            if len(matches)==1:
+                remote=matches[0]
+            elif len(matches)>1:
+                row['last_observed_status']='UNKNOWN'
+                row['last_checked_utc']=checked
+                row['note']=f'{len(matches)} matching provider jobs; inspect before binding one ID'
+                continue
+            else:
+                row['last_observed_status']='UNKNOWN'
+                row['last_checked_utc']=checked
+                row['note']='no exact provider job matched in bounded recent-job scan; status not inferred'
+                continue
+        row['provider_request_id']=remote.request_id
+        row['submitted_utc']=utc(remote.created_at)
+        row['last_observed_status']=STATUS.get(remote.status,'UNKNOWN')
+        row['last_checked_utc']=checked
+        row['completed_utc']=utc(remote.finished_at) if remote.status=='successful' else ''
+        row['note']='recovered from official CDS job API; no duplicate request submitted'
+    save_ledger(rows)
+    for row in needing:
+        print(row['plan_id'],row['last_observed_status'],row['provider_request_id'] or 'NO_MATCH')
+    return rows
+
+
+def download_completed(client, rows):
+    """Download only already-completed jobs; source validation follows separately."""
+    for row in rows:
+        if row['last_observed_status']!='COMPLETED' or not row['provider_request_id']:
+            continue
+        destination=ROOT/row['destination']
+        if destination.exists():
+            digest=sha256(destination)
+            if row['sha256'] and digest!=row['sha256']:
+                raise ValueError('existing raw SHA mismatch: '+row['plan_id'])
+            row.update(last_observed_status='SAVED',bytes=str(destination.stat().st_size),sha256=digest)
+            continue
+        temporary=destination.with_suffix(destination.suffix+'.part')
+        if temporary.exists():
+            raise RuntimeError('partial file needs inspection: '+str(temporary))
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        client.download_results(row['provider_request_id'],str(temporary))
+        with temporary.open('rb') as handle:
+            if handle.read(4)!=b'GRIB':
+                raise ValueError('download is not GRIB: '+row['plan_id'])
+        if not 0<temporary.stat().st_size<1_073_741_824:
+            raise ValueError('download violates bounded source size: '+row['plan_id'])
+        evidence=validate_grib(temporary,json.loads(row['request_json']))
+        digest=sha256(temporary)
+        os.link(temporary,destination)
+        temporary.unlink()
+        row.update(last_observed_status='SAVED',bytes=str(destination.stat().st_size),sha256=digest,
+                   completed_utc=row['completed_utc'] or datetime.now(timezone.utc).isoformat(),
+                   note=f"immutable recovered CDS GRIB; validated {evidence['utc_hours']} UTC hours x 6 fields")
+        plan=(ROOT/'results/d4_meteorology/cds_era5_annual_request_plan.csv' if row['plan_id'].endswith('_annual')
+              else ROOT/'results/d4_meteorology/cds_era5_request_plan.csv')
+        planned=read_manifest(plan)
+        selected=next(x for x in planned if x['request_id']==row['plan_id'])
+        selected.update(status='SAVED',bytes=row['bytes'],sha256=digest,retrieved_utc=datetime.now(timezone.utc).isoformat(),
+                        note=f"recovered by provider request ID; validated {evidence['utc_hours']} UTC hours x 6 fields")
+        write_manifest(planned,plan)
+        save_ledger(rows)
+        print('DOWNLOADED',row['plan_id'],row['bytes'],digest)
+    save_ledger(rows)
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('mode',choices=['auth-check','sync','download'])
+    args=parser.parse_args()
+    try:
+        client=authenticated_client()
+        if args.mode=='auth-check':
+            print('AUTH_OK_ROTATION_FILE_UPDATED')
+            return
+        rows=sync(client)
+        if args.mode=='download':download_completed(client,rows)
+    except Exception as exc:
+        print('D4_RECOVERY_STOP',type(exc).__name__)
+        raise SystemExit(2)
+
+
+if __name__=='__main__':main()

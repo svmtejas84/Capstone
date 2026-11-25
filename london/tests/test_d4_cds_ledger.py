@@ -1,0 +1,69 @@
+"""D4 ledger recovery rules; these tests never contact CDS."""
+import csv
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import d4_cds_ledger as ledger
+from d4_cds_validate_source import expected_hours,validate_grib
+from d4_cds_submit import reconcile_2021
+
+
+def test_request_match_requires_same_scientific_selection():
+    wanted={'year':['2021'],'variable':['10m_u_component_of_wind','2m_temperature'],
+            'area':[51.85,-.75,51.15,.5]}
+    reordered={'area':['51.85','-0.75','51.15','0.5'],
+               'variable':['2m_temperature','10m_u_component_of_wind'],'year':['2021'],'extra':'provider'}
+    assert ledger.request_matches(reordered,wanted)
+    reordered['area']=[-.75,51.85,51.15,.5]
+    assert not ledger.request_matches(reordered,wanted)
+    reordered['area']=wanted['area']
+    reordered['year']=['2022']
+    assert not ledger.request_matches(reordered,wanted)
+
+
+def test_expected_hours_skips_nonexistent_calendar_days():
+    request={'year':['2021'],'month':['02'],'day':[f'{d:02d}' for d in range(1,32)],
+             'time':[f'{h:02d}:00' for h in range(24)]}
+    assert len(expected_hours(request))==28*24
+
+
+def test_bootstrap_is_idempotent(tmp_path,monkeypatch):
+    monkeypatch.setattr(ledger,'LEDGER',tmp_path/'ledger.csv')
+    first=ledger.bootstrap()
+    original=(tmp_path/'ledger.csv').read_bytes()
+    second=ledger.bootstrap()
+    assert len(first)==51 and first==second
+    assert original==(tmp_path/'ledger.csv').read_bytes()
+
+
+def test_native_source_sample_against_planned_hours():
+    with ledger.MONTHLY.open(newline='') as handle:
+        row=next(r for r in csv.DictReader(handle) if r['request_id']=='sample_20220115')
+    source=ledger.ROOT/row['target_path']
+    if not source.exists():pytest.skip('immutable CDS source sample not available')
+    result=validate_grib(source,json.loads(row['request_json']))
+    assert result['utc_hours']==24
+    assert result['messages']==144
+    assert result['station_coordinates_covered']==158
+
+
+def test_annual_pilot_prevents_duplicate_2021_months():
+    rows=ledger.planned_rows()
+    pilot=next(r for r in rows if r['plan_id']=='era5_2021_annual')
+    pilot['last_observed_status']='SAVED'
+    reconcile_2021(rows)
+    assert all(r['last_observed_status']=='COVERED_BY_ANNUAL'
+               for r in rows if r['plan_id'].startswith('era5_2021') and r is not pilot)
+
+
+def test_confirmed_annual_failure_enables_monthly_fallback():
+    rows=ledger.planned_rows()
+    pilot=next(r for r in rows if r['plan_id']=='era5_2021_annual')
+    pilot['last_observed_status']='FAILED'
+    reconcile_2021(rows)
+    assert all(r['last_observed_status']=='PLANNED'
+               for r in rows if r['plan_id'].startswith('era5_2021') and r is not pilot)

@@ -1,5 +1,23 @@
 # ST-PIGNN-London-Full — D4 meteorology status
 
+## 2026-11-25 request-recovery continuation — credential rotation prerequisite
+
+Recovery started on branch `research/controlled-validation-v5` at commit `b4013afe5b44e147afe063daa09d1e494c281590`, with a clean London worktree, about 90 GiB free disk and the immutable January 2022 GRIB sample still matching its SHA-256 manifest. **No authenticated CDS request was made in this continuation.** The private `~/.cdsapirc` file has mode 0600 but its modification time predates the prior D4 commit, so rotation of the previously exposed credential cannot yet be verified. The account owner has been asked to rotate it privately; no token was printed, logged, copied into code or committed.
+
+The saved seasonal request is **15 July 2023**, whereas the latest supervisor prompt calls it July 2022. The exact saved source request governs recovery. The previous client recorded no provider request IDs. Thus the July sample and 2021 annual pilot are **SUBMITTED, SERVER STATUS UNKNOWN**; neither may be labelled queued, running, completed, failed or expired from local timeout alone. The new `cds_request_ledger.csv` has 51 planned/prior entries: 1 saved January sample, 2 submitted-unknown prior jobs, 12 deferred 2021 monthly fallbacks and 36 planned 2022–2024 monthly partitions. No additional meteorological raw file or D4-v2 integrated view was created.
+
+The [official ECMWF datastores client documentation](https://ecmwf.github.io/ecmwf-datastores-client/_api/datastores/Client.html) supports read-only `get_jobs`, `get_remote` and `get_results` by provider request ID. New London-only scripts first authenticate without echoing the token, list a bounded set of recent account jobs, match dataset and exact request parameters, persist provider IDs and observed statuses, then download only confirmed successful jobs into immutable London raw paths. They do not resubmit during recovery. A separate one-request-at-a-time monthly submitter refuses new work while submitted or completed jobs are unresolved. The native GRIB validator requires the six fields, original units, every planned UTC hour, consistent 0.25° grid and station coverage before a recovered source is marked saved. Offline and real-sample tests currently pass **14/14**.
+
+After credential rotation, the next commands are:
+
+```sh
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py auth-check
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py sync
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py download
+```
+
+Only after the July sample is recovered and both samples pass `d4_cds_validate.py` should any new monthly partition be submitted with `d4_cds_submit.py <plan_id>`. If the 2021 annual pilot succeeds, its raw source will cover 2021; if provider evidence confirms failure or expiry, the ledger enables 2021 monthly fallbacks. ERA5 remains retrospective, and no forecasting work is authorized. The earlier D4 entries below remain historical evidence.
+
 ## 2026-11-25 authenticated continuation — CDS transfer pending
 
 The user configured a private CDS token, and the official one-day **15 January 2022** ERA5 single-levels request completed. The immutable raw GRIB is `london/data/raw/meteorology/reanalysis/cds_era5_single_levels/sample/sample_20220115.grib`, **20,736 bytes**, SHA-256 `5ced1297e8dd573d9b8be24051f36633582d34105dddf193f1bf6da0e780088a`. Native ecCodes inspection verifies 24 UTC valid hours × six requested fields, source units K/Pa/m/m s⁻¹, a 0.25° regular grid (3 latitudes × 6 longitudes) and all 158 catalogued coordinates inside that grid. Maximum nearest-grid-point distance is 15.778 km. Bilinear interpolation and weather derivations produced 3,792 sample station-hours; no sample-derived dataset was used for forecasting. The provider's one-hour total-precipitation accumulation is aligned to the hour ending at the valid UTC time. The source API manifest records the file and hash.

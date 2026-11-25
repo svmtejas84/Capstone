@@ -1,3 +1,22 @@
+# London D4 request recovery — 2026-11-25
+
+Starting branch `research/controlled-validation-v5`, commit `b4013afe5b44e147afe063daa09d1e494c281590`, London clean. The previous CDS credential was reported exposed. Its private `~/.cdsapirc` file has mode 0600 but predates the prior D4 commit; rotation is **not verified**. The account owner has been asked to rotate it privately. **Do not run authenticated CDS commands until rotation and an authentication check succeed.** No credential value is printed, logged or stored in the repository.
+
+Actual saved request plan: January 2022 sample SAVED; **July 2023** sample and 2021 annual pilot SUBMITTED with **UNKNOWN** server status because the old client saved no provider IDs. The prompt's July 2022 date conflicts with the manifest. No new CDS file or integrated v2 exists. `results/d4_meteorology/cds_request_ledger.csv` records all 51 requests and will persist provider IDs/statuses after read-only recovery. `scripts/d4_cds_recover.py` uses official `get_jobs`/`get_remote` and downloads only successful jobs; `scripts/d4_cds_submit.py` submits at most one new monthly job after existing jobs are resolved. Full D4 evidence is in `results/d4_meteorology/D4_REPORT.md`. The sample source hash and prior integrated v1 are unchanged. Fourteen relevant tests pass.
+
+Recovery after the credential owner confirms rotation:
+
+```sh
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py auth-check
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py sync
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py download
+PYTHONPATH=london/.deps python london/scripts/d4_cds_validate.py
+```
+
+Inspect the ledger before submitting any new request; retain UNKNOWN if an old provider job cannot be matched. Once both samples validate, submit one planned monthly ID at a time with `PYTHONPATH=london/.deps python london/scripts/d4_cds_submit.py era5_YYYYMM`, recover/download it, validate and process it under `data/processed/meteorology/`. Process any successful 2021 annual pilot using `d4_cds_process.py annual 2021` and integrate only after complete yearly coverage. Do not treat ERA5 as operational or start model work.
+
+---
+
 # London D4 authenticated continuation — 2026-11-25
 
 Branch `research/controlled-validation-v5`, starting commit `3a4eeabf6a859b7b25842200f2d7441c79af1154`. The user's private CDS configuration was verified without exposing its token. One official ERA5 single-levels January 2022 sample is saved immutably at `london/data/raw/meteorology/reanalysis/cds_era5_single_levels/sample/sample_20220115.grib` (20,736 bytes; SHA-256 `5ced1297e8dd573d9b8be24051f36633582d34105dddf193f1bf6da0e780088a`). Native ecCodes validation confirms 24 UTC hours × six fields, K/Pa/m/m s⁻¹, 0.25° grid and all 158 site coordinates in bounds. The source-specific sample processor produces 3,792 station-hours in memory; read-only join to the 2022 v1 view retains PM2.5 and QA exactly. Eight new/relevant D4 tests pass. Existing pollutant, DEM and v1 integrated files remain unchanged.
