@@ -1,0 +1,109 @@
+{
+  "status": "PASS_INITIAL",
+  "validated_utc": "2026-11-25T16:30:07.362639+00:00",
+  "sample_request_ids": [
+    "sample_20220115"
+  ],
+  "estimated_max_month_bytes": 1928448,
+  "source_semantics": "ERA5 retrospective; native ecCodes units; TP is one-hour accumulation ending at validity UTC",
+  "samples": [
+    {
+      "request_id": "sample_20220115",
+      "local_path": "data/raw/meteorology/reanalysis/cds_era5_single_levels/sample/sample_20220115.grib",
+      "bytes": 20736,
+      "sha256": "5ced1297e8dd573d9b8be24051f36633582d34105dddf193f1bf6da0e780088a",
+      "utc_hours": 24,
+      "variables": {
+        "10u": {
+          "unit": "m s**-1",
+          "count": 24,
+          "min": -2.8366241455078125,
+          "max": 3.684295654296875,
+          "steps": [
+            0
+          ]
+        },
+        "10v": {
+          "unit": "m s**-1",
+          "count": 24,
+          "min": -0.012115478515625,
+          "max": 3.319488525390625,
+          "steps": [
+            0
+          ]
+        },
+        "2t": {
+          "unit": "K",
+          "count": 24,
+          "min": 272.33819580078125,
+          "max": 278.57745361328125,
+          "steps": [
+            0
+          ]
+        },
+        "2d": {
+          "unit": "K",
+          "count": 24,
+          "min": 271.7265625,
+          "max": 276.7120666503906,
+          "steps": [
+            0
+          ]
+        },
+        "sp": {
+          "unit": "Pa",
+          "count": 24,
+          "min": 101132.0625,
+          "max": 102654.8125,
+          "steps": [
+            0
+          ]
+        },
+        "tp": {
+          "unit": "m",
+          "count": 24,
+          "min": 0.0,
+          "max": 4.6253204345703125e-05,
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        }
+      },
+      "grid": {
+        "type": "regular_ll",
+        "longitude_cells": 6,
+        "latitude_cells": 3,
+        "degrees_lon": 0.25,
+        "degrees_lat": 0.25,
+        "latitudes": [
+          51.25,
+          51.5,
+          51.75
+        ],
+        "longitudes": [
+          -0.75,
+          -0.5,
+          -0.25,
+          0.0,
+          0.25,
+          0.5
+        ]
+      },
+      "station_grid_distance_km": {
+        "max": 15.778392162608188,
+        "mean": 7.127558104481711
+      }
+    }
+  ]
+}

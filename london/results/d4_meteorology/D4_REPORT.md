@@ -1,5 +1,25 @@
 # ST-PIGNN-London-Full — D4 meteorology status
 
+## 2026-11-25 authenticated continuation — CDS transfer pending
+
+The user configured a private CDS token, and the official one-day **15 January 2022** ERA5 single-levels request completed. The immutable raw GRIB is `london/data/raw/meteorology/reanalysis/cds_era5_single_levels/sample/sample_20220115.grib`, **20,736 bytes**, SHA-256 `5ced1297e8dd573d9b8be24051f36633582d34105dddf193f1bf6da0e780088a`. Native ecCodes inspection verifies 24 UTC valid hours × six requested fields, source units K/Pa/m/m s⁻¹, a 0.25° regular grid (3 latitudes × 6 longitudes) and all 158 catalogued coordinates inside that grid. Maximum nearest-grid-point distance is 15.778 km. Bilinear interpolation and weather derivations produced 3,792 sample station-hours; no sample-derived dataset was used for forecasting. The provider's one-hour total-precipitation accumulation is aligned to the hour ending at the valid UTC time. The source API manifest records the file and hash.
+
+The second planned **15 July 2023** one-day request and a bounded **2021 annual pilot** were submitted. Their local client waits were interrupted after approximately 30 minutes with no returned file. Their server-side status is unknown and must be checked in CDS **My Requests** before resubmission; the request manifests mark them `SUBMITTED_PENDING` and retain the exact request parameters. No complete annual ERA5 file, processed CDS weather partition, or D4-v2 integrated view exists yet. The January sample was separately marked `PASS_INITIAL` in `sample_validation.json`; this permits only the 2021 pilot. Both samples must validate before another annual or monthly request. The alternative four-annual-request plan is `cds_era5_annual_request_plan.csv`; it preserves the original 48-month plan and would write raw annual GRIB under `london/data/raw/meteorology/reanalysis/cds_era5_single_levels/annual/`, monthly processed station-hour Parquet under `london/data/processed/meteorology/reanalysis/cds_era5_single_levels/`, and a new integrated version under `london/data/processed/integrated/retrospective_station_hour_d4/`.
+
+At 15:55 UTC on 25 November 2026, the [official CDS live dashboard](https://cds.climate.copernicus.eu/live) reported **11,768 queued requests** and 4,401 waiting users. This is a provider queue limitation, not a missing-variable or authentication finding. No further requests were submitted. The full 2021–2024 source is **not complete**. Existing D1–D3 v1 partitions remain unchanged; the strict operational track remains blocked. The processor uses native ecCodes rather than GDAL's misleading GRIB temperature-unit tag observed in this environment. The eight D4 processor/math tests pass, the real January sample passes the 158 × 24 decoding check, and a read-only 3,792-key sample join to the existing 2022 integrated view preserved all PM2.5 values and QA flags.
+
+After checking the two submitted jobs in CDS **My Requests**, retrieve their results when available. If they have failed or expired, use the exact idempotent local commands below; identical requests should not be resubmitted merely because the local client wait was interrupted:
+
+```sh
+PYTHONPATH=london/.deps python london/scripts/d4_cds_fetch.py sample_20230715
+PYTHONPATH=london/.deps python london/scripts/d4_cds_fetch.py era5_2021_annual --manifest london/results/d4_meteorology/cds_era5_annual_request_plan.csv
+PYTHONPATH=london/.deps python london/scripts/d4_cds_validate.py
+PYTHONPATH=london/.deps python london/scripts/d4_cds_run_annual.py
+PYTHONPATH=london/.deps python london/scripts/d4_cds_finalize.py
+```
+
+`d4_cds_run_annual.py` is restartable; it skips an already integrated year and refuses source hash changes. No command in this addendum trains or scores a model. The prior 21 November access-blocked report below remains as an historical record of the state before authentication.
+
 **Gate status: BLOCKED AT CDS SAMPLE; no new ERA5 data or integrated dataset was created.** This is an access and validation stop, not a finding that ERA5 lacks the requested fields. D4 began on branch `research/controlled-validation-v5` at commit `f0777ae1022cd2f8d442af7648872afadbfc074a` with a clean London subtree, about 90 GiB free disk and 121 GiB available RAM. No Bengaluru file, prior raw archive, processed pollutant table, or D1–D3 integrated partition was changed. A full read-only source audit found **6,262 historical/preserved** and **5,148 D1–D3** file hashes OK, with zero mismatches. The audit's timestamp-only change to the prior D1–D3 JSON summary was restored; this report records the new check.
 
 ## Official source, access and licence

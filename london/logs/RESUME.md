@@ -1,3 +1,27 @@
+# London D4 authenticated continuation — 2026-11-25
+
+Branch `research/controlled-validation-v5`, starting commit `3a4eeabf6a859b7b25842200f2d7441c79af1154`. The user's private CDS configuration was verified without exposing its token. One official ERA5 single-levels January 2022 sample is saved immutably at `london/data/raw/meteorology/reanalysis/cds_era5_single_levels/sample/sample_20220115.grib` (20,736 bytes; SHA-256 `5ced1297e8dd573d9b8be24051f36633582d34105dddf193f1bf6da0e780088a`). Native ecCodes validation confirms 24 UTC hours × six fields, K/Pa/m/m s⁻¹, 0.25° grid and all 158 site coordinates in bounds. The source-specific sample processor produces 3,792 station-hours in memory; read-only join to the 2022 v1 view retains PM2.5 and QA exactly. Eight new/relevant D4 tests pass. Existing pollutant, DEM and v1 integrated files remain unchanged.
+
+The 15 July 2023 sample and 2021 annual ERA5 pilot were submitted, but their local client waits were interrupted after approximately 30 minutes without returned files. Their server-side state is unknown; check CDS **My Requests** before resubmitting an identical request. The official live dashboard showed 11,768 queued requests at 15:55 UTC. No complete annual ERA5, processed CDS weather or D4-v2 integrated dataset exists yet. No more requests were launched. The original 48-month plan remains intact; `results/d4_meteorology/cds_era5_annual_request_plan.csv` is a separate four-request alternative. A single validated sample permits only the 2021 pilot; both samples are required for 2022–2024. A complete transfer must stay under the 1 GiB cap. See `results/d4_meteorology/D4_REPORT.md` for evidence and source distinctions. ERA5 remains retrospective; operational and latency-simulated datasets remain blocked.
+
+Exact recovery from repository root after source queue returns:
+
+```sh
+git branch --show-current
+git rev-parse HEAD
+git status --short -- london
+PYTHONPATH=london/.deps python london/scripts/d4_cds_fetch.py sample_20230715
+PYTHONPATH=london/.deps python london/scripts/d4_cds_fetch.py era5_2021_annual --manifest london/results/d4_meteorology/cds_era5_annual_request_plan.csv
+PYTHONPATH=london/.deps python london/scripts/d4_cds_validate.py
+PYTHONPATH=london/.deps python london/scripts/d4_cds_run_annual.py
+PYTHONPATH=london/.deps python london/scripts/d4_cds_finalize.py
+python -m pytest -q london/tests/test_d4_weather_math.py london/tests/test_d4_cds_process.py
+```
+
+Check CDS My Requests first; the fetch commands above apply only once prior server-side jobs have failed/expired or their results are ready. Do not run the full annual orchestrator until two-sample validation passes. The 2021 pilot may be processed independently after its immutable raw GRIB is saved. The CDS credential must stay private. No tmux or surviving JupyterHub process is assumed.
+
+---
+
 # London D4 CDS ERA5 access gate — 2026-11-21
 
 **D4 status: BLOCKED BEFORE SAMPLE; no ERA5 acquisition or v2 integration.** Recovered branch `research/controlled-validation-v5` at `f0777ae1022cd2f8d442af7648872afadbfc074a`; London was clean, unrelated work untouched. D4 report: `london/results/d4_meteorology/D4_REPORT.md`. The D1–D3 retrospective v1 at `london/data/processed/integrated/retrospective_station_hour/year=YYYY/` and its dataset manifest remain unchanged. No D4 source or processed file exists. Full source check: 6,262 historical/preserved plus 5,148 new entries, all hashes OK. Existing v1 code commit and source-manifest hashes matched.

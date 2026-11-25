@@ -1,0 +1,2 @@
+kind,year,month,relative_path,bytes,sha256,source_request_id
+raw,2022,1,data/raw/meteorology/reanalysis/cds_era5_single_levels/sample/sample_20220115.grib,20736,5ced1297e8dd573d9b8be24051f36633582d34105dddf193f1bf6da0e780088a,sample_20220115
