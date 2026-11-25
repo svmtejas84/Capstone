@@ -84,6 +84,14 @@ def fetch(request_id, manifest=MANIFEST):
         log_event(request_id,"CACHED",digest)
         print("CACHED", request_id, path.stat().st_size, digest)
         return
+    if selected["status"] in ("SAVED","CACHED","SUBMITTED_PENDING","QUEUED","RUNNING","COMPLETED"):
+        raise RuntimeError("existing provider request must be recovered; refusing duplicate submission: " + request_id)
+    ledger=ROOT/"results/d4_meteorology/cds_request_ledger.csv"
+    if ledger.exists():
+        with ledger.open(newline="") as handle:
+            prior=next((r for r in csv.DictReader(handle) if r["plan_id"]==request_id),None)
+        if prior and prior["provider_request_id"] and prior["last_observed_status"] not in ("FAILED","EXPIRED"):
+            raise RuntimeError("provider request ID exists in ledger; recover by ID: " + request_id)
     import cdsapi
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".part")

@@ -10,6 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import d4_cds_ledger as ledger
 from d4_cds_validate_source import expected_hours,validate_grib
 from d4_cds_submit import reconcile_2021
+import d4_cds_fetch
 
 
 def test_request_match_requires_same_scientific_selection():
@@ -67,3 +68,17 @@ def test_confirmed_annual_failure_enables_monthly_fallback():
     reconcile_2021(rows)
     assert all(r['last_observed_status']=='PLANNED'
                for r in rows if r['plan_id'].startswith('era5_2021') and r is not pilot)
+
+
+def test_old_fetch_refuses_duplicate_queued_job(tmp_path,monkeypatch):
+    monkeypatch.setattr(d4_cds_fetch,'ROOT',tmp_path)
+    manifest=tmp_path/'plan.csv'
+    fields=['request_id','kind','dataset','year','month','utc_days','request_json','target_path',
+            'status','bytes','sha256','retrieved_utc','note']
+    with manifest.open('w',newline='') as handle:
+        writer=csv.DictWriter(handle,fieldnames=fields)
+        writer.writeheader()
+        writer.writerow({'request_id':'sample_pending','kind':'SAMPLE','dataset':'example',
+                         'request_json':'{}','target_path':'data/raw/sample.grib','status':'QUEUED'})
+    with pytest.raises(RuntimeError,match='refusing duplicate submission'):
+        d4_cds_fetch.fetch('sample_pending',manifest)

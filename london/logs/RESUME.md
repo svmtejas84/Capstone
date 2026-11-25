@@ -1,3 +1,19 @@
+# London D4 confirmed provider queue — 2026-11-25
+
+Latest supervisor direction authorized using the existing private CDS configuration. Official authentication succeeded without printing the credential. Read-only CDS account recovery matched the exact saved requests: 15 July **2023** sample `bd8fa45d-1b55-4042-961e-415026f09950` and 2021 annual pilot `e7a4c048-b2ed-46a8-a94b-6a000aa50017`. Both were `accepted`/**QUEUED** on two polls; provider IDs, submission times and last checks are persisted in `results/d4_meteorology/cds_request_ledger.csv`. The July 2022 date in the latest prompt is inconsistent with the historical manifest. No new job was submitted, no extra GRIB returned, and D4-v2 does not exist. The sole validated raw CDS file remains the 15 January 2022 sample; D1–D3 v1 remains unchanged. D4 is paused at a confirmed external queue, not at authentication.
+
+From repository root, recovery when the provider queue advances:
+
+```sh
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py sync
+PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py download
+PYTHONPATH=london/.deps python london/scripts/d4_cds_validate.py
+```
+
+`download` retrieves only `COMPLETED` jobs by saved provider ID and validates the native GRIB before saving it in `data/raw/meteorology/reanalysis/`. Do not run `d4_cds_submit.py` while either prior job is queued/running. After both samples validate, submit at most one new monthly partition at a time; process into `data/processed/meteorology/` and build a new integrated version only after complete year coverage. See the top of `results/d4_meteorology/D4_REPORT.md`. No model work is authorized.
+
+---
+
 # London D4 request recovery — 2026-11-25
 
 Starting branch `research/controlled-validation-v5`, commit `b4013afe5b44e147afe063daa09d1e494c281590`, London clean. The previous CDS credential was reported exposed. Its private `~/.cdsapirc` file has mode 0600 but predates the prior D4 commit; rotation is **not verified**. The account owner has been asked to rotate it privately. **Do not run authenticated CDS commands until rotation and an authentication check succeed.** No credential value is printed, logged or stored in the repository.

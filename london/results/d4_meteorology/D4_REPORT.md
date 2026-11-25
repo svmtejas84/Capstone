@@ -1,5 +1,18 @@
 # ST-PIGNN-London-Full — D4 meteorology status
 
+## 2026-11-25 CDS job recovery — provider queue confirmed
+
+On branch `research/controlled-validation-v5` at starting commit `fe4a8a47715b1449ef8df07fef47120887ff7d25`, the latest supervisor direction authorized continuing with the existing private CDS configuration. The official client authentication check succeeded without displaying or logging the credential. No token was copied into the repository. A read-only account job scan matched the two exact saved ERA5 requests and recovered their provider IDs. Both report CDS status `accepted`, classified here as **QUEUED**:
+
+| Planned request | Provider request ID | Submitted UTC | Latest observed status |
+| --- | --- | --- | --- |
+| 15 July **2023** sample | `bd8fa45d-1b55-4042-961e-415026f09950` | 2026-11-25 16:13:53 | QUEUED |
+| 2021 annual pilot | `e7a4c048-b2ed-46a8-a94b-6a000aa50017` | 2026-11-25 16:30:20 | QUEUED |
+
+The prompt's July 2022 date conflicts with the immutable saved request plan; **July 2023** is the actual submitted request. The account has not reported either job running, completed, failed or expired. The `cds_request_ledger.csv` now stores both provider IDs, submission times and observed statuses; the latest bounded check at **17:23:43 UTC** still found both queued. The original source manifests were synchronized to `QUEUED`, and the prior fetch script now refuses duplicate submissions for queued/provider-ID requests. No new request was submitted and no additional GRIB was downloaded. The previously validated 15 January 2022 raw sample remains the sole CDS file; its SHA-256 is unchanged. No processed CDS weather partition or D4-v2 integrated dataset exists, and the four D1–D3 v1 integrated hashes remain unchanged. **Fifteen relevant D4 tests pass.**
+
+This is a **confirmed external provider queue blocker** for further D4 acquisition. The recovery path is to poll the two saved IDs with `PYTHONPATH=london/.deps python london/scripts/d4_cds_recover.py sync`, then run `... d4_cds_recover.py download` only after a job is `COMPLETED`. The latter validates native GRIB units, every requested UTC hour, six fields, grid consistency and London coordinate coverage before saving an immutable raw file. No duplicate request should be submitted while either provider job remains queued or running. New monthly requests are gated by both sample validations, the 1 GiB raw budget and the one-outstanding-request rule. ERA5 is retrospective reanalysis, not a historical operational forecast archive.
+
 ## 2026-11-25 request-recovery continuation — credential rotation prerequisite
 
 Recovery started on branch `research/controlled-validation-v5` at commit `b4013afe5b44e147afe063daa09d1e494c281590`, with a clean London worktree, about 90 GiB free disk and the immutable January 2022 GRIB sample still matching its SHA-256 manifest. **No authenticated CDS request was made in this continuation.** The private `~/.cdsapirc` file has mode 0600 but its modification time predates the prior D4 commit, so rotation of the previously exposed credential cannot yet be verified. The account owner has been asked to rotate it privately; no token was printed, logged, copied into code or committed.

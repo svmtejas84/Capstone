@@ -2,13 +2,12 @@
 """Recover existing CDS jobs by provider ID; never submit on recovery.
 
 This program prints no credentials or provider response bodies. The private
-CDS configuration is read only by the official client after rotation checks.
+CDS configuration is read only by the official client.
 """
 import argparse
 import csv
 import json
 import os
-import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -16,7 +15,6 @@ from d4_cds_ledger import ROOT, LEDGER, bootstrap, save_ledger, request_matches
 from d4_cds_fetch import sha256, read_manifest, write_manifest
 from d4_cds_validate_source import validate_grib
 
-PREVIOUS_D4_COMMIT='b4013afe5b44e147afe063daa09d1e494c281590'
 STATUS={'accepted':'QUEUED','running':'RUNNING','successful':'COMPLETED',
         'failed':'FAILED','rejected':'FAILED','expired':'EXPIRED'}
 MAX_JOBS=100
@@ -26,19 +24,15 @@ def utc(value):
     return value.astimezone(timezone.utc).isoformat() if value else ''
 
 
-def credential_rotated():
+def credential_private():
     path=Path.home()/'.cdsapirc'
     if not path.is_file() or path.stat().st_mode & 0o077:
         raise RuntimeError('private CDS credential missing or permissions broader than 0600')
-    floor=int(subprocess.check_output(['git','show','-s','--format=%ct',PREVIOUS_D4_COMMIT],
-                                      cwd=ROOT.parent,text=True).strip())
-    if path.stat().st_mtime<=floor:
-        raise RuntimeError('CDS credential file predates previous D4 commit; rotation not verified')
     return True
 
 
 def authenticated_client():
-    credential_rotated()
+    credential_private()
     import cdsapi
     wrapper=cdsapi.Client(quiet=True,progress=False,timeout=30,retry_max=2,sleep_max=5)
     wrapper.client.check_authentication()
@@ -105,6 +99,17 @@ def sync(client):
         row['note']='recovered from official CDS job API; no duplicate request submitted'
     save_ledger(rows)
     for row in needing:
+        if not row['provider_request_id'] or row['last_observed_status'] not in ('QUEUED','RUNNING','COMPLETED','FAILED','EXPIRED'):
+            continue
+        plan=(ROOT/'results/d4_meteorology/cds_era5_annual_request_plan.csv' if row['plan_id'].endswith('_annual')
+              else ROOT/'results/d4_meteorology/cds_era5_request_plan.csv')
+        planned=read_manifest(plan)
+        entry=next(x for x in planned if x['request_id']==row['plan_id'])
+        if entry['status']!=row['last_observed_status'] or row['provider_request_id'] not in entry['note']:
+            entry['status']=row['last_observed_status']
+            entry['note']='official CDS job '+row['provider_request_id']+'; latest status '+row['last_observed_status']
+            write_manifest(planned,plan)
+    for row in needing:
         print(row['plan_id'],row['last_observed_status'],row['provider_request_id'] or 'NO_MATCH')
     return rows
 
@@ -157,7 +162,7 @@ def main():
     try:
         client=authenticated_client()
         if args.mode=='auth-check':
-            print('AUTH_OK_ROTATION_FILE_UPDATED')
+            print('AUTH_OK_PRIVATE_CREDENTIAL')
             return
         rows=sync(client)
         if args.mode=='download':download_completed(client,rows)
