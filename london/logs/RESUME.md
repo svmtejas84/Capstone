@@ -1,3 +1,20 @@
+# London D4 authenticated recovery and partial integration — 2026-11-27
+
+Starting branch `research/controlled-validation-v5`, commit `6c0efa46e3492472ae592d3e6301595dd19813ac`, London subtree clean. The user confirmed the CDS token rotation; the official authentication check succeeded without displaying the credential. The previously saved 15 July 2023 sample, 2021 annual pilot and January 2022 month were all successful and downloaded **by provider ID**. Native ecCodes source validation, exact UTC-hour checks, grid/units/station-extent checks and SHA-256 verification passed. The original January 2022 sample remains unchanged. Raw CDS source paths and hashes are in `results/d4_meteorology/cds_request_ledger.csv`, `d4_file_manifest.csv` and the top of `D4_REPORT.md`; all raw files stay under `data/raw/meteorology/reanalysis/cds_era5_single_levels/`.
+
+Both seasonal source samples pass. A complete **2021** ERA5 annual source produced 12 processed monthly station-hour Parquet files under `data/processed/meteorology/reanalysis/cds_era5_single_levels/year=2021/month=MM/` and a new 2021 integrated retrospective view at `data/processed/integrated/retrospective_station_hour_d4/year=2021/london_retrospective_d4_2021.parquet` (1,384,080 rows, SHA-256 `c7fa2b88ecf38e91da27e70112bdf7a35cb61015dec42d0734a978fe565e6d86`). The 25-code primary candidate has ERA5 weather for all 219,000 site-hours in 2021; 147,324 of these have observed and ratified PM2.5. January and February **2022** weather are also processed, but the 2022 integrated year is not built until all twelve months exist. The 14 processed weather months cover 1,607,808 source-code/hour keys. D1–D3 v1 and all prior pollutant/QA/DSM values remain unchanged.
+
+Latest saved CDS monthly jobs: March 2022 `9527b90f-0929-4a12-b7f5-e8092c7ffc69`, April `4900acbe-d49b-4b95-b39b-c1c3e5f09896`, May `ebd6eeed-9d7e-4752-b4fd-eb210c6a7021` are QUEUED; none has returned a file. The three-job cap is full. The one-cycle script exits after recovery, processing, audit and at most one new month when capacity exists. It is safe to rerun after JupyterHub restart and does not rely on tmux:
+
+```sh
+PYTHONPATH=london/.deps python london/scripts/d4_cds_resume_once.py
+PYTHONPATH=london/.deps python -m pytest -q london/tests/test_d4_cds_ledger.py london/tests/test_d4_cds_process.py london/tests/test_d4_cds_finalize.py london/tests/test_d4_weather_math.py
+```
+
+For recovery without new submissions use `PYTHONPATH=london/.deps python london/scripts/d4_cds_resume_once.py --no-submit`. Run the cycle only after a reasonable CDS queue interval; it uses saved provider IDs, downloads successful jobs without duplicating requests, and submits a distinct next month only when the queue slot and sample gates permit it. The full 2021–2024 D4-v2 is **PARTIAL**; do not call ERA5 operational or train/evaluate models. Full evidence and current manifest paths are in `results/d4_meteorology/D4_REPORT.md`.
+
+---
+
 # London D4 dashboard reconciliation and credential hold — 2026-11-25
 
 User-supplied CDS dashboard entries reconcile to the D4 ledger: 9:37:42 PM Successful = immutable 20,736-byte 15 January 2022 sample; 9:43:53 PM Accepted = 15 July 2023 sample `bd8fa45d-1b55-4042-961e-415026f09950`; 10:00:20 PM Accepted = 2021 annual pilot `e7a4c048-b2ed-46a8-a94b-6a000aa50017`; 10:59:33 PM Accepted = January 2022 monthly pilot `2b739282-a2df-4270-a4da-5792196b6061`. Asia/Kolkata dashboard time is inferred from the three exact provider-created UTC seconds, not independently documented. See `results/d4_meteorology/dashboard_reconciliation_20261125.csv`. No job was cancelled or resubmitted. All three outstanding jobs remain Accepted/QUEUED according to the latest available evidence; no new GRIB, processed meteorology or integrated D4-v2 exists. The old D1–D3 v1 is unchanged.

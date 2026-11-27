@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify D4 ERA5 source/processed hashes and compute 25-code mask coverage."""
 import csv
+import calendar
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -68,6 +69,35 @@ def audit():
             rows.append({"kind":"integrated_v2","year":year,"month":"","relative_path":str(path.relative_to(ROOT)),
                          "bytes":path.stat().st_size,"sha256":sha(path),"source_request_id":"D1-D3 v1 + CDS ERA5"})
     pd.DataFrame(rows).to_csv(RESULTS/"d4_file_manifest.csv",index=False)
+    monthly=[]
+    for year in range(2021,2025):
+        for month in range(1,13):
+            path=WEATHER/f"year={year}"/f"month={month:02d}"/f"era5_station_hour_{year}{month:02d}.parquet"
+            if not path.exists():continue
+            cols=['source_station_id','utc_timestamp','cds_era5_available','cds_era5_source_valid_utc',
+                  'cds_era5_operational_issue_utc','cds_era5_precipitation_interval_start_utc']+['cds_era5_'+x for x in FIELDS]
+            df=pq.ParquetFile(path).read(columns=cols).to_pandas()
+            hours=calendar.monthrange(year,month)[1]*24
+            if len(df)!=158*hours or df.duplicated(['source_station_id','utc_timestamp']).any():
+                raise ValueError('processed ERA5 month has incomplete or duplicate station-hour keys')
+            if df.source_station_id.nunique()!=158 or df.utc_timestamp.nunique()!=hours:
+                raise ValueError('processed ERA5 month has wrong station or UTC-hour count')
+            if not df.cds_era5_source_valid_utc.equals(df.utc_timestamp):
+                raise ValueError('source valid UTC and station-hour key differ')
+            if not df.cds_era5_operational_issue_utc.isna().all():
+                raise ValueError('retrospective ERA5 was assigned a false operational issue time')
+            if not (df.cds_era5_precipitation_interval_start_utc==df.utc_timestamp-pd.Timedelta(hours=1)).all():
+                raise ValueError('precipitation interval is not the prior hour')
+            row={'year':year,'month':month,'station_codes':158,'utc_hours':hours,'station_hours':len(df),
+                 'weather_available_station_hours':int(df.cds_era5_available.fillna(False).sum()),
+                 'first_utc':df.utc_timestamp.min().isoformat(),'last_utc':df.utc_timestamp.max().isoformat(),
+                 'relative_path':str(path.relative_to(ROOT)),'sha256':sha(path),
+                 'information_class':'RETROSPECTIVE_ONLY'}
+            for field in FIELDS:
+                row[field+'_nonmissing']=int(df['cds_era5_'+field].notna().sum())
+            monthly.append(row)
+    if monthly:
+        pd.DataFrame(monthly).to_csv(RESULTS/'d4_monthly_weather_coverage.csv',index=False)
     codes=primary_codes(); coverage=[]
     for year in range(2021,2025):
         path=INTEGRATED/f"year={year}"/f"london_retrospective_d4_{year}.parquet"
@@ -99,7 +129,7 @@ def audit():
         coverage.append(row)
     if coverage:
         pd.DataFrame(coverage).to_csv(RESULTS/"d4_25_station_coverage.csv",index=False)
-    print("HASHED",len(rows),"files; COVERAGE_YEARS",len(coverage))
+    print("HASHED",len(rows),"files; WEATHER_MONTHS",len(monthly),"COVERAGE_YEARS",len(coverage))
 
 
 if __name__=="__main__": audit()

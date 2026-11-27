@@ -149,6 +149,11 @@ def write_parquet_immutable(frame,path):
     return sha(path)
 
 
+def read_native_parquet(path):
+    """Read exactly the file schema, without Hive columns inferred from folders."""
+    return pq.ParquetFile(path).read().to_pandas()
+
+
 def process_month(year,month):
     with PLAN.open(newline="") as f:
         rows=list(csv.DictReader(f))
@@ -186,9 +191,9 @@ def integrate_year(year):
     paths=[WEATHER/f"year={year}"/f"month={m:02d}"/f"era5_station_hour_{year}{m:02d}.parquet" for m in range(1,13)]
     if any(not p.exists() for p in paths):
         raise RuntimeError(f"year {year} has missing processed months")
-    weather=pd.concat((pq.read_table(p).to_pandas() for p in paths),ignore_index=True)
+    weather=pd.concat((read_native_parquet(p) for p in paths),ignore_index=True)
     old=OLD/f"year={year}"/f"london_retrospective_{year}.parquet"
-    base=pq.read_table(old).to_pandas()
+    base=read_native_parquet(old)
     keys=["source_station_id","utc_timestamp"]
     if weather.duplicated(keys).any() or base.duplicated(keys).any():
         raise ValueError("duplicate station-hour key")

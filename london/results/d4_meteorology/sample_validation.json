@@ -1,8 +1,9 @@
 {
-  "status": "PASS_INITIAL",
-  "validated_utc": "2026-11-25T16:30:07.362639+00:00",
+  "status": "PASS",
+  "validated_utc": "2026-11-27T04:57:15.309270+00:00",
   "sample_request_ids": [
-    "sample_20220115"
+    "sample_20220115",
+    "sample_20230715"
   ],
   "estimated_max_month_bytes": 1928448,
   "source_semantics": "ERA5 retrospective; native ecCodes units; TP is one-hour accumulation ending at validity UTC",
@@ -64,6 +65,104 @@
           "count": 24,
           "min": 0.0,
           "max": 4.6253204345703125e-05,
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        }
+      },
+      "grid": {
+        "type": "regular_ll",
+        "longitude_cells": 6,
+        "latitude_cells": 3,
+        "degrees_lon": 0.25,
+        "degrees_lat": 0.25,
+        "latitudes": [
+          51.25,
+          51.5,
+          51.75
+        ],
+        "longitudes": [
+          -0.75,
+          -0.5,
+          -0.25,
+          0.0,
+          0.25,
+          0.5
+        ]
+      },
+      "station_grid_distance_km": {
+        "max": 15.778392162608188,
+        "mean": 7.127558104481711
+      }
+    },
+    {
+      "request_id": "sample_20230715",
+      "local_path": "data/raw/meteorology/reanalysis/cds_era5_single_levels/sample/sample_20230715.grib",
+      "bytes": 20736,
+      "sha256": "6d19dc5c29f822da584f782291a1ca7843a20512a755e54f576e387e0a435b1a",
+      "utc_hours": 24,
+      "variables": {
+        "10u": {
+          "unit": "m s**-1",
+          "count": 24,
+          "min": 0.82659912109375,
+          "max": 7.2614288330078125,
+          "steps": [
+            0
+          ]
+        },
+        "10v": {
+          "unit": "m s**-1",
+          "count": 24,
+          "min": 4.0533294677734375,
+          "max": 9.377090454101562,
+          "steps": [
+            0
+          ]
+        },
+        "2t": {
+          "unit": "K",
+          "count": 24,
+          "min": 287.5979309082031,
+          "max": 293.55194091796875,
+          "steps": [
+            0
+          ]
+        },
+        "2d": {
+          "unit": "K",
+          "count": 24,
+          "min": 283.8460998535156,
+          "max": 288.2464294433594,
+          "steps": [
+            0
+          ]
+        },
+        "sp": {
+          "unit": "Pa",
+          "count": 24,
+          "min": 98677.8125,
+          "max": 99969.03125,
+          "steps": [
+            0
+          ]
+        },
+        "tp": {
+          "unit": "m",
+          "count": 24,
+          "min": 0.0,
+          "max": 0.001495361328125,
           "steps": [
             1,
             2,
