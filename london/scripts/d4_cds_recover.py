@@ -58,18 +58,15 @@ def enumerate_jobs(client):
 def sync(client):
     rows=bootstrap()
     needing=[r for r in rows if r['last_observed_status'] in
-             ('SUBMITTED_UNKNOWN','QUEUED','RUNNING','COMPLETED')]
+             ('SUBMITTING','SUBMITTED_UNKNOWN','UNKNOWN','QUEUED','RUNNING','COMPLETED')]
     jobs=enumerate_jobs(client) if any(not r['provider_request_id'] for r in needing) else []
     checked=datetime.now(timezone.utc).isoformat()
     for row in needing:
         remote=None
         if row['provider_request_id']:
-            try: remote=client.get_remote(row['provider_request_id'])
-            except Exception:
-                row['last_observed_status']='UNKNOWN'
-                row['last_checked_utc']=checked
-                row['note']='saved provider ID could not be inspected; no failure/expiry inference'
-                continue
+            # A transient provider/network failure is retried by the watcher.
+            # It must not turn a known job into an invented terminal status.
+            remote=client.get_remote(row['provider_request_id'])
         else:
             wanted=json.loads(row['request_json'])
             matches=[]
@@ -115,20 +112,49 @@ def sync(client):
 
 
 def download_completed(client, rows):
-    """Download only already-completed jobs; source validation follows separately."""
+    """Download only successful jobs; safely recover interrupted local transfers."""
     for row in rows:
         if row['last_observed_status']!='COMPLETED' or not row['provider_request_id']:
             continue
         destination=ROOT/row['destination']
-        if destination.exists():
+        request=json.loads(row['request_json'])
+        plan=(ROOT/'results/d4_meteorology/cds_era5_annual_request_plan.csv' if row['plan_id'].endswith('_annual')
+              else ROOT/'results/d4_meteorology/cds_era5_request_plan.csv')
+
+        def commit_source(evidence):
             digest=sha256(destination)
             if row['sha256'] and digest!=row['sha256']:
                 raise ValueError('existing raw SHA mismatch: '+row['plan_id'])
-            row.update(last_observed_status='SAVED',bytes=str(destination.stat().st_size),sha256=digest)
+            row.update(last_observed_status='SAVED',bytes=str(destination.stat().st_size),sha256=digest,
+                       completed_utc=row['completed_utc'] or datetime.now(timezone.utc).isoformat(),
+                       note=f"immutable recovered CDS GRIB; validated {evidence['utc_hours']} UTC hours x 6 fields")
+            planned=read_manifest(plan)
+            selected=next(x for x in planned if x['request_id']==row['plan_id'])
+            selected.update(status='SAVED',bytes=row['bytes'],sha256=digest,
+                            retrieved_utc=datetime.now(timezone.utc).isoformat(),
+                            note=f"recovered by provider request ID; validated {evidence['utc_hours']} UTC hours x 6 fields")
+            write_manifest(planned,plan)
+            save_ledger(rows)
+            print('DOWNLOADED',row['plan_id'],row['bytes'],digest)
+
+        if destination.exists():
+            commit_source(validate_grib(destination,request))
             continue
         temporary=destination.with_suffix(destination.suffix+'.part')
         if temporary.exists():
-            raise RuntimeError('partial file needs inspection: '+str(temporary))
+            try:
+                evidence=validate_grib(temporary,request)
+            except Exception:
+                # A partial transfer is not an immutable source. Record its
+                # checksum, then remove it before retrying the same provider ID.
+                row['note']=f"discarded incomplete local .part ({temporary.stat().st_size} bytes; sha256 {sha256(temporary)}); provider job retained"
+                save_ledger(rows)
+                temporary.unlink()
+            else:
+                os.link(temporary,destination)
+                temporary.unlink()
+                commit_source(evidence)
+                continue
         destination.parent.mkdir(parents=True,exist_ok=True)
         client.download_results(row['provider_request_id'],str(temporary))
         with temporary.open('rb') as handle:
@@ -136,22 +162,10 @@ def download_completed(client, rows):
                 raise ValueError('download is not GRIB: '+row['plan_id'])
         if not 0<temporary.stat().st_size<1_073_741_824:
             raise ValueError('download violates bounded source size: '+row['plan_id'])
-        evidence=validate_grib(temporary,json.loads(row['request_json']))
-        digest=sha256(temporary)
+        evidence=validate_grib(temporary,request)
         os.link(temporary,destination)
         temporary.unlink()
-        row.update(last_observed_status='SAVED',bytes=str(destination.stat().st_size),sha256=digest,
-                   completed_utc=row['completed_utc'] or datetime.now(timezone.utc).isoformat(),
-                   note=f"immutable recovered CDS GRIB; validated {evidence['utc_hours']} UTC hours x 6 fields")
-        plan=(ROOT/'results/d4_meteorology/cds_era5_annual_request_plan.csv' if row['plan_id'].endswith('_annual')
-              else ROOT/'results/d4_meteorology/cds_era5_request_plan.csv')
-        planned=read_manifest(plan)
-        selected=next(x for x in planned if x['request_id']==row['plan_id'])
-        selected.update(status='SAVED',bytes=row['bytes'],sha256=digest,retrieved_utc=datetime.now(timezone.utc).isoformat(),
-                        note=f"recovered by provider request ID; validated {evidence['utc_hours']} UTC hours x 6 fields")
-        write_manifest(planned,plan)
-        save_ledger(rows)
-        print('DOWNLOADED',row['plan_id'],row['bytes'],digest)
+        commit_source(evidence)
     save_ledger(rows)
 
 

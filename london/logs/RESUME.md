@@ -1,3 +1,17 @@
+# London D4 continuous acquisition watcher — 2026-11-27
+
+The user requested a terminal-run continuous downloader with live `tqdm` progress and explicitly instructed Codex **not to launch it**. `scripts/d4_cds_watch.py` was created but not run. It executes the existing restartable `d4_cds_resume_once.py` one cycle at a time, waits 300 seconds by default between CDS checks, and displays aggregate acquired/processed months, per-year weather months, integrated years, active phase/download bytes, and next-check countdown. A nonblocking lock prevents two watcher instances. Its local-cycle logs and phase file are under ignored `logs/runs/d4_cds_watch/`; provider IDs and source hashes remain in `results/d4_meteorology/cds_request_ledger.csv` and existing manifests. Interrupted partial downloads are validated or retried against the *same* provider request ID. Before a network submission, the ledger now records `SUBMITTING`; an uncertain outcome is held for provider reconciliation, never silently resubmitted. Terminal FAILED/EXPIRED/UNKNOWN jobs stop the watcher for review.
+
+**Run manually from repository root in a Jupyter terminal:**
+
+```sh
+PYTHONPATH=london/.deps python -u london/scripts/d4_cds_watch.py --poll-seconds 300
+```
+
+Ctrl-C stops the local watcher; rerun the same command to continue. The current *local* ledger and files show 14/48 raw months, 14/48 processed months, 2021 integrated (1/4 years), and March–May 2022 queued (3 outstanding). No CDS request was polled or submitted in this watcher-development turn; those remote states are the last saved observations. The watcher uses the existing three-job and 1 GiB caps. ERA5 remains retrospective. No model work or split selection occurred.
+
+---
+
 # London D4 authenticated recovery and partial integration — 2026-11-27
 
 Starting branch `research/controlled-validation-v5`, commit `6c0efa46e3492472ae592d3e6301595dd19813ac`, London subtree clean. The user confirmed the CDS token rotation; the official authentication check succeeded without displaying the credential. The previously saved 15 July 2023 sample, 2021 annual pilot and January 2022 month were all successful and downloaded **by provider ID**. Native ecCodes source validation, exact UTC-hour checks, grid/units/station-extent checks and SHA-256 verification passed. The original January 2022 sample remains unchanged. Raw CDS source paths and hashes are in `results/d4_meteorology/cds_request_ledger.csv`, `d4_file_manifest.csv` and the top of `D4_REPORT.md`; all raw files stay under `data/raw/meteorology/reanalysis/cds_era5_single_levels/`.

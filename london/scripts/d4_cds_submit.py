@@ -32,7 +32,7 @@ def submit_one(plan_id):
     client=authenticated_client()
     rows=reconcile_2021(sync(client))
     save_ledger(rows)
-    blockers=[r for r in rows if r['last_observed_status'] in ('SUBMITTED_UNKNOWN','UNKNOWN','COMPLETED')]
+    blockers=[r for r in rows if r['last_observed_status'] in ('SUBMITTING','SUBMITTED_UNKNOWN','UNKNOWN','COMPLETED','FAILED','EXPIRED')]
     if blockers:
         raise RuntimeError('resolve unknown/completed CDS jobs before a new request')
     outstanding=sum(r['last_observed_status'] in ('QUEUED','RUNNING') for r in rows)
@@ -57,7 +57,19 @@ def submit_one(plan_id):
     raw_bytes=sum(int(r['bytes'] or 0) for r in rows if r['last_observed_status']=='SAVED')
     if raw_bytes+int(audit['estimated_max_month_bytes'])>CAP:
         raise RuntimeError('1 GiB bounded raw budget would be exceeded')
-    remote=client.submit(selected['dataset'],json.loads(selected['request_json']))
+    # Persist intent before the network POST. An interrupted submit is recovered
+    # by exact request signature, never silently repeated.
+    selected['last_observed_status']='SUBMITTING'
+    selected['submitted_utc']=datetime.now(timezone.utc).isoformat()
+    selected['note']='submission intent persisted before network POST; reconcile before retry'
+    save_ledger(rows)
+    try:
+        remote=client.submit(selected['dataset'],json.loads(selected['request_json']))
+    except Exception:
+        selected['last_observed_status']='SUBMITTED_UNKNOWN'
+        selected['note']='network submit outcome unknown; recover exact request before any retry'
+        save_ledger(rows)
+        raise
     selected['provider_request_id']=remote.request_id
     selected['submitted_utc']=remote.created_at.astimezone(timezone.utc).isoformat()
     selected['last_checked_utc']=datetime.now(timezone.utc).isoformat()

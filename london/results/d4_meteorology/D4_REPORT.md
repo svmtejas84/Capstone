@@ -1,5 +1,11 @@
 # ST-PIGNN-London-Full — D4 meteorology status
 
+## 2026-11-27 continuous terminal watcher prepared, not launched
+
+`london/scripts/d4_cds_watch.py` is a user-run wrapper around the existing one-cycle D4 workflow. It has live `tqdm` bars for 48 raw months, 48 processed months, each 2021–2024 year, four integrated years, current cycle/download bytes and time until the next CDS check. It writes local-cycle output under `london/logs/runs/d4_cds_watch/`, retains the persistent provider ledger, enforces one local watcher, and checks CDS no more often than once per 300 seconds by default. It stops on unresolved/failed/expired jobs and after repeated local errors. An interrupted local GRIB download resumes against its saved provider ID; a submission whose outcome is uncertain is not repeated automatically. The command to start and the exact recovery procedure are at the top of `london/logs/RESUME.md`.
+
+This development turn made **no authenticated CDS call and did not launch the watcher**. Local progress remains 14/48 raw and processed weather months, with the 2021 integrated view present. March–May 2022 were QUEUED at the last saved provider check; their current remote state will be learned when the user starts the watcher. The 2021–2024 D4-v2 view remains partial, and ERA5 remains retrospective.
+
 ## 2026-11-27 authenticated recovery and partial integration
 
 The user confirmed the CDS token had been rotated. An official authentication check succeeded without printing the credential. The three saved provider jobs from 25 November were all `successful` and were downloaded **by their existing IDs**, with no duplicate submissions. Native ecCodes validation checked every requested UTC hour, all six source fields and units, 0.25° grid consistency, physical ranges and all 158 catalogued site coordinates before immutable raw promotion.
