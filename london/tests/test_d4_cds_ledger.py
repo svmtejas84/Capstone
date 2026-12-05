@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import d4_cds_ledger as ledger
 from d4_cds_validate_source import expected_hours,validate_grib
-from d4_cds_submit import reconcile_2021
+from d4_cds_submit import reconcile_2021, reconcile_annual
 import d4_cds_submit
 import d4_cds_fetch
 
@@ -38,7 +38,7 @@ def test_bootstrap_is_idempotent(tmp_path,monkeypatch):
     first=ledger.bootstrap()
     original=(tmp_path/'ledger.csv').read_bytes()
     second=ledger.bootstrap()
-    assert len(first)==51 and first==second
+    assert len(first)==54 and first==second
     assert original==(tmp_path/'ledger.csv').read_bytes()
 
 
@@ -97,3 +97,31 @@ def test_monthly_submit_respects_three_job_queue_limit(monkeypatch):
     monkeypatch.setattr(d4_cds_submit,'save_ledger',lambda rows:None)
     with pytest.raises(RuntimeError,match='bounded queue limit reached'):
         d4_cds_submit.submit_one('era5_202201')
+
+
+def test_annual_request_defers_unsaved_and_expired_months_only():
+    rows=ledger.planned_rows()
+    by_id={r['plan_id']:r for r in rows}
+    by_id['era5_202201']['last_observed_status']='SAVED'
+    by_id['era5_202205'].update(last_observed_status='RESULTS_EXPIRED',provider_request_id='old-id')
+    by_id['era5_2022_annual']['last_observed_status']='QUEUED'
+    reconcile_annual(rows)
+    assert by_id['era5_202201']['last_observed_status']=='SAVED'
+    assert by_id['era5_202205']['last_observed_status']=='DEFERRED_ANNUAL'
+    assert 'old-id' in by_id['era5_202205']['note']
+    assert by_id['era5_202312']['last_observed_status']=='DEFERRED_ANNUAL'
+    by_id['era5_2022_annual']['last_observed_status']='SAVED'
+    reconcile_annual(rows)
+    assert by_id['era5_202201']['last_observed_status']=='SAVED'
+    assert {by_id[f'era5_2022{m:02d}']['last_observed_status'] for m in range(1,13)}<={'SAVED','COVERED_BY_ANNUAL'}
+    assert by_id['era5_202205']['last_observed_status']=='COVERED_BY_ANNUAL'
+
+
+def test_failed_annual_restores_deferred_months():
+    rows=ledger.planned_rows()
+    by_id={r['plan_id']:r for r in rows}
+    reconcile_annual(rows)
+    assert by_id['era5_202307']['last_observed_status']=='DEFERRED_ANNUAL'
+    by_id['era5_2023_annual']['last_observed_status']='FAILED'
+    reconcile_annual(rows)
+    assert all(by_id[f'era5_2023{m:02d}']['last_observed_status']=='PLANNED' for m in range(1,13))

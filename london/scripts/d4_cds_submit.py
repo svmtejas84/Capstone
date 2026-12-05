@@ -12,27 +12,49 @@ from d4_cds_ledger import bootstrap, save_ledger
 from d4_cds_recover import authenticated_client, sync, STATUS
 
 
-def reconcile_2021(rows):
-    pilot=next(r for r in rows if r['plan_id']=='era5_2021_annual')
-    months=[r for r in rows if r['plan_id'].startswith('era5_2021') and r['plan_id']!='era5_2021_annual']
-    if pilot['last_observed_status']=='SAVED':
+DEFERRED=('DEFERRED_PILOT','DEFERRED_ANNUAL')
+ANNUAL_FAILED=('FAILED','EXPIRED','RESULTS_EXPIRED')
+
+
+def reconcile_annual(rows):
+    """Let one annual job stand in for a year's unsaved monthly partitions.
+
+    Months already SAVED are never touched. Unsent or result-expired months wait
+    on the annual job, become covered once it is saved, and fall back to monthly
+    requests only after a confirmed annual failure or expiry.
+    """
+    by_id={r['plan_id']:r for r in rows}
+    for year in range(2021,2025):
+        annual=by_id.get(f'era5_{year}_annual')
+        if annual is None:continue
+        state=annual['last_observed_status']
+        months=[by_id[f'era5_{year}{m:02d}'] for m in range(1,13) if f'era5_{year}{m:02d}' in by_id]
         for row in months:
-            if row['last_observed_status']=='DEFERRED_PILOT':
-                row['last_observed_status']='COVERED_BY_ANNUAL'
-                row['note']='immutable 2021 annual source replaces monthly downloads'
-    elif pilot['last_observed_status'] in ('FAILED','EXPIRED'):
-        for row in months:
-            if row['last_observed_status']=='DEFERRED_PILOT':
-                row['last_observed_status']='PLANNED'
-                row['note']='monthly fallback after confirmed annual pilot failure/expiry'
+            current=row['last_observed_status']
+            if state=='SAVED':
+                if current in DEFERRED+('PLANNED','RESULTS_EXPIRED'):
+                    row['last_observed_status']='COVERED_BY_ANNUAL'
+                    row['note']=f'immutable {year} annual source replaces monthly downloads'
+            elif state in ANNUAL_FAILED:
+                if current in DEFERRED:
+                    row['last_observed_status']='PLANNED'
+                    row['note']='monthly fallback after confirmed annual failure/expiry'
+            elif current in ('PLANNED','RESULTS_EXPIRED'):
+                row['last_observed_status']='DEFERRED_ANNUAL'
+                row['note']=(f'waiting on era5_{year}_annual'+
+                             ('; earlier monthly job '+row['provider_request_id']+' results expired before download'
+                              if current=='RESULTS_EXPIRED' else ''))
     return rows
+
+
+reconcile_2021=reconcile_annual
 
 
 def submit_one(plan_id):
     client=authenticated_client()
-    rows=reconcile_2021(sync(client))
+    rows=reconcile_annual(sync(client))
     save_ledger(rows)
-    blockers=[r for r in rows if r['last_observed_status'] in ('SUBMITTING','SUBMITTED_UNKNOWN','UNKNOWN','COMPLETED','FAILED','EXPIRED')]
+    blockers=[r for r in rows if r['last_observed_status'] in ('SUBMITTING','SUBMITTED_UNKNOWN','UNKNOWN','COMPLETED','FAILED','EXPIRED','RESULTS_EXPIRED')]
     if blockers:
         raise RuntimeError('resolve unknown/completed CDS jobs before a new request')
     outstanding=sum(r['last_observed_status'] in ('QUEUED','RUNNING') for r in rows)
@@ -41,8 +63,9 @@ def submit_one(plan_id):
     selected=next((r for r in rows if r['plan_id']==plan_id),None)
     if selected is None or selected['last_observed_status']!='PLANNED':
         raise RuntimeError('request is not a currently planned, unsent partition')
-    if not plan_id.startswith('era5_20') or plan_id.endswith('_annual'):
-        raise RuntimeError('only planned monthly partitions may be submitted')
+    if not plan_id.startswith('era5_20'):
+        raise RuntimeError('only planned monthly or annual partitions may be submitted')
+    annual=plan_id.endswith('_annual')
     # An initial validated sample permits only the first full-month pilot.
     # Both independent samples are needed before expanding beyond it.
     from d4_cds_fetch import SAMPLE_VALIDATION,CAP
@@ -52,10 +75,10 @@ def submit_one(plan_id):
                      set(audit.get('sample_request_ids',[]))=={'sample_20220115','sample_20230715'})
     initial_month=(audit.get('status')=='PASS_INITIAL' and
                    audit.get('sample_request_ids')==['sample_20220115'] and plan_id=='era5_202201')
-    if not (fully_validated or initial_month):
+    if not (fully_validated or (initial_month and not annual)):
         raise RuntimeError('only the January 2022 month pilot is allowed before two-sample validation')
     raw_bytes=sum(int(r['bytes'] or 0) for r in rows if r['last_observed_status']=='SAVED')
-    if raw_bytes+int(audit['estimated_max_month_bytes'])>CAP:
+    if raw_bytes+int(audit['estimated_max_month_bytes'])*(12 if annual else 1)>CAP:
         raise RuntimeError('1 GiB bounded raw budget would be exceeded')
     # Persist intent before the network POST. An interrupted submit is recovered
     # by exact request signature, never silently repeated.
@@ -81,7 +104,7 @@ def submit_one(plan_id):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('plan_id',help='one exact monthly plan ID, e.g. era5_202201')
+    parser.add_argument('plan_id',help='one exact plan ID, e.g. era5_202201 or era5_2023_annual')
     args=parser.parse_args()
     try:submit_one(args.plan_id)
     except Exception as exc:

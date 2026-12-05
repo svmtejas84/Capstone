@@ -95,3 +95,38 @@ def test_second_watcher_exits_before_any_cycle(tmp_path,monkeypatch):
     finally:
         fcntl.flock(lock,fcntl.LOCK_UN)
         lock.close()
+
+
+def test_expired_provider_results_are_recorded_not_raised(tmp_path,monkeypatch):
+    import requests
+    monkeypatch.setattr(recover,'ROOT',tmp_path)
+    row={'plan_id':'era5_202205','last_observed_status':'COMPLETED',
+         'provider_request_id':'expired-id','destination':'data/raw/weather.grib',
+         'request_json':'{}','sha256':'','completed_utc':'','bytes':'','note':''}
+    manifest=[{'request_id':'era5_202205','status':'COMPLETED','note':''}]
+    monkeypatch.setattr(recover,'read_manifest',lambda path:manifest)
+    monkeypatch.setattr(recover,'write_manifest',lambda rows,path:None)
+    monkeypatch.setattr(recover,'save_ledger',lambda rows:None)
+    class Response:status_code=404
+    class Client:
+        def download_results(self,request_id,target):
+            raise requests.HTTPError('404 Client Error\nresults expired',response=Response())
+    recover.download_completed(Client(),[row])
+    assert row['last_observed_status']=='RESULTS_EXPIRED'
+    assert row['provider_request_id']=='expired-id'
+    assert manifest[0]['status']=='RESULTS_EXPIRED'
+    assert not (tmp_path/'data/raw/weather.grib').exists()
+
+
+def test_other_download_errors_still_stop(tmp_path,monkeypatch):
+    import requests
+    monkeypatch.setattr(recover,'ROOT',tmp_path)
+    row={'plan_id':'era5_202205','last_observed_status':'COMPLETED',
+         'provider_request_id':'id','destination':'data/raw/weather.grib',
+         'request_json':'{}','sha256':'','completed_utc':'','bytes':'','note':''}
+    class Response:status_code=500
+    class Client:
+        def download_results(self,request_id,target):
+            raise requests.HTTPError('500 Server Error',response=Response())
+    with pytest.raises(requests.HTTPError):
+        recover.download_completed(Client(),[row])

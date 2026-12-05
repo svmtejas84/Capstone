@@ -183,6 +183,15 @@ def process_annual(year):
     for month in range(1,13):
         part=frame[frame.utc_timestamp.dt.month==month]
         target=WEATHER/f"year={year}"/f"month={month:02d}"/f"era5_station_hour_{year}{month:02d}.parquet"
+        if target.exists():
+            # Month already processed from a monthly source: never overwrite it,
+            # but refuse to continue if the annual source disagrees.
+            existing=read_native_parquet(target)
+            try:
+                pd.testing.assert_frame_equal(part.reset_index(drop=True),existing.reset_index(drop=True),
+                                              check_dtype=False)
+            except AssertionError as exc:
+                raise ValueError(f"annual and monthly sources disagree for {year}-{month:02d}") from exc
         digest=write_parquet_immutable(part,target)
         print("PROCESSED",year,month,len(part),target.relative_to(ROOT),digest,flush=True)
 

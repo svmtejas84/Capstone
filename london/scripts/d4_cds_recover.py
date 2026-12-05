@@ -111,6 +111,12 @@ def sync(client):
     return rows
 
 
+def results_expired(exc):
+    """True only for the provider's explicit 404 'results expired' response."""
+    response=getattr(exc,'response',None)
+    return getattr(response,'status_code',None)==404 and 'expired' in str(exc).lower()
+
+
 def download_completed(client, rows):
     """Download only successful jobs; safely recover interrupted local transfers."""
     for row in rows:
@@ -156,7 +162,24 @@ def download_completed(client, rows):
                 commit_source(evidence)
                 continue
         destination.parent.mkdir(parents=True,exist_ok=True)
-        client.download_results(row['provider_request_id'],str(temporary))
+        try:
+            client.download_results(row['provider_request_id'],str(temporary))
+        except Exception as exc:
+            if not results_expired(exc):
+                raise
+            # The provider job succeeded but its result file was purged before
+            # download. Record that fact; the job ID is kept, nothing is resubmitted here.
+            if temporary.exists():temporary.unlink()
+            row['last_observed_status']='RESULTS_EXPIRED'
+            row['note']='provider job succeeded but results expired before download; needs a new request'
+            planned=read_manifest(plan)
+            selected=next(x for x in planned if x['request_id']==row['plan_id'])
+            selected.update(status='RESULTS_EXPIRED',
+                            note='official CDS job '+row['provider_request_id']+' results expired before download')
+            write_manifest(planned,plan)
+            save_ledger(rows)
+            print('RESULTS_EXPIRED',row['plan_id'],row['provider_request_id'])
+            continue
         with temporary.open('rb') as handle:
             if handle.read(4)!=b'GRIB':
                 raise ValueError('download is not GRIB: '+row['plan_id'])

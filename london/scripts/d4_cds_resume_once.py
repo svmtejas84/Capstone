@@ -11,7 +11,7 @@ from pathlib import Path
 
 from d4_cds_ledger import ROOT, LEDGER, load_ledger, save_ledger
 from d4_cds_recover import authenticated_client, sync, download_completed
-from d4_cds_submit import reconcile_2021, submit_one
+from d4_cds_submit import reconcile_annual, submit_one
 from d4_cds_process import WEATHER, INTEGRATED, process_annual, process_month, integrate_year
 from d4_cds_audit import audit
 
@@ -39,7 +39,7 @@ def cycle(allow_submit=True):
     rows=sync(client)
     phase('download_completed')
     download_completed(client,rows)
-    rows=reconcile_2021(load_ledger())
+    rows=reconcile_annual(load_ledger())
     save_ledger(rows)
 
     samples=('sample_20220115','sample_20230715')
@@ -48,12 +48,13 @@ def cycle(allow_submit=True):
         from d4_cds_validate import run as validate_samples
         validate_samples()
 
-    if source_saved(rows,'era5_2021_annual'):
-        paths=[WEATHER/f'year=2021'/f'month={m:02d}'/f'era5_station_hour_2021{m:02d}.parquet'
+    for year in range(2021,2025):
+        if not source_saved(rows,f'era5_{year}_annual'):continue
+        paths=[WEATHER/f'year={year}'/f'month={m:02d}'/f'era5_station_hour_{year}{m:02d}.parquet'
                for m in range(1,13)]
         if any(not p.exists() for p in paths):
-            phase('process_annual','2021')
-            process_annual(2021)
+            phase('process_annual',str(year))
+            process_annual(year)
     for year in range(2021,2025):
         for month in range(1,13):
             plan_id=f'era5_{year}{month:02d}'
@@ -97,11 +98,15 @@ def cycle(allow_submit=True):
         phase('stopped_unresolved_job')
         print('UNRESOLVED_CDS_JOB_BLOCKS_NEW_SUBMISSION')
         return
-    next_month=next((r['plan_id'] for r in rows if r['plan_id'].startswith('era5_') and
-                     not r['plan_id'].endswith('_annual') and r['last_observed_status']=='PLANNED'),None)
-    if next_month:
-        phase('submit_month',next_month)
-        submit_one(next_month)
+    planned=[r['plan_id'] for r in rows if r['plan_id'].startswith('era5_') and r['last_observed_status']=='PLANNED']
+    # Annual jobs first: one queue wait per year instead of twelve.
+    next_request=next((p for p in planned if p.endswith('_annual')),None) or next(iter(planned),None)
+    if next_request:
+        phase('submit_month',next_request)
+        submit_one(next_request)
+    elif outstanding:
+        phase('waiting_for_queue',str(outstanding))
+        print('NOTHING_NEW_TO_SUBMIT_WAITING_ON',outstanding)
     else:
         phase('no_planned_month')
         print('NO_PLANNED_MONTH_AVAILABLE')

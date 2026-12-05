@@ -29,7 +29,9 @@ def planned_rows():
     monthly=load_plan(MONTHLY)
     annual=load_plan(ANNUAL)
     selected=[r for r in monthly if r['kind']=='SAMPLE' or r['year'] in ('2021','2022','2023','2024')]
-    selected += [r for r in annual if r['request_id']=='era5_2021_annual']
+    # Every annual request is tracked. Years without a saved monthly source are
+    # acquired as one annual job (fewer provider queue waits than 12 monthly jobs).
+    selected += [r for r in annual if r['request_id'] in {f'era5_{y}_annual' for y in range(2021,2025)}]
     result=[]
     for row in selected:
         request=json.loads(row['request_json'])
