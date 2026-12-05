@@ -95,3 +95,6 @@ final_blr_results/citywide_extension/v2q/research_results_v2q.zip
 /final_blr_results/ieee_publication_assets/IEEE_PUBLICATION_ASSETS.zip
 /final_blr_results/ieee_publication_assets/source_data/F07_snapshot_node_data.csv
 !final_blr_results/ieee_publication_assets/source_data/figure_manifest.json
+
+# 2026-12-05 reorganization: Bangalore-specific rules now live in bangalore/.gitignore.
+.ipynb_checkpoints/

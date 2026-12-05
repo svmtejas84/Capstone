@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 # Fix relative imports by anchoring to project root.
-root_path = Path(__file__).resolve().parent
+root_path = Path(__file__).resolve().parents[2]  # bangalore/ (moved to scripts/demos/ on 2026-12-05)
 sys.path.insert(0, str(root_path))
 
 import torch  # type: ignore

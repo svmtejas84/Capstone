@@ -46,7 +46,7 @@ def main() -> None:
         "| Station fold metrics | `data/processed/evaluations/station_lso_metrics.csv` |",
         "| Station configuration and metrics | `data/processed/evaluations/station_lso_results.json` |",
         "", "## Reproduction", "",
-        "```bash", "cd /home/jupyter-1nt23cb058/Capstone",
+        "```bash", "cd /home/jupyter-1nt23cb058/Capstone/bangalore",
         "python scripts/prepare_routing_snapshot.py",
         "python scripts/evaluate_routing_gs.py --graph data/processed/evaluations/routing_snapshot.graphml --trips 1000 --max-routes 3 --seed 42",
         "python scripts/evaluate_station_lso.py --epochs 5 --train-windows 96 --validation-windows 96 --seed 42",
