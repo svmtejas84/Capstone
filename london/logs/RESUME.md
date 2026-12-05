@@ -1,3 +1,19 @@
+# London D4 expired-results recovery and annual switch — 2026-12-05
+
+A read-only CDS sync showed the May, June and July 2022 monthly jobs (`ebd6eeed…`, `93991b97…`, `f100f3fe…`) finished on 27–28 Nov, but their results had **expired** by 5 Dec because no watcher was running. The downloader now records such jobs as `RESULTS_EXPIRED` (keeping the provider ID) instead of crashing. With Tejas's approval the remaining span moved to **annual requests**: `era5_2022_annual`, `era5_2023_annual` and `era5_2024_annual` are now in the ledger, and every unsaved month of those years is `DEFERRED_ANNUAL` until its year is saved (then `COVERED_BY_ANNUAL`; on a confirmed annual failure they fall back to `PLANNED`). Saved Jan–Apr 2022 monthly sources are untouched; `process_annual` refuses to continue if the annual decode disagrees with an already-processed month. The cycle now waits while jobs are queued instead of stopping when no month is left to submit.
+
+The watcher was started detached on 2026-12-05 07:27 UTC (`setsid nohup`, stdout in `logs/runs/d4_cds_watch/watcher_stdout_20261205.log`). `era5_2022_annual` was accepted as `58a9312f-294c-4568-a870-509f6ece3d65`; 2023 and 2024 are submitted on the following 5-minute cycles. **Keep the watcher running until the final manifest exists**: CDS purges finished results within days. To check or restart (from repository root):
+
+```sh
+pgrep -af d4_cds_watch
+cat london/logs/runs/d4_cds_watch/phase.json
+PYTHONPATH=london/.deps python -u london/scripts/d4_cds_watch.py --poll-seconds 300
+```
+
+No model work or split selection is authorized.
+
+---
+
 # London D4 continuous acquisition watcher — 2026-11-27
 
 The user requested a terminal-run continuous downloader with live `tqdm` progress and explicitly instructed Codex **not to launch it**. `scripts/d4_cds_watch.py` was created but not run. It executes the existing restartable `d4_cds_resume_once.py` one cycle at a time, waits 300 seconds by default between CDS checks, and displays aggregate acquired/processed months, per-year weather months, integrated years, active phase/download bytes, and next-check countdown. A nonblocking lock prevents two watcher instances. Its local-cycle logs and phase file are under ignored `logs/runs/d4_cds_watch/`; provider IDs and source hashes remain in `results/d4_meteorology/cds_request_ledger.csv` and existing manifests. Interrupted partial downloads are validated or retried against the *same* provider request ID. Before a network submission, the ledger now records `SUBMITTING`; an uncertain outcome is held for provider reconciliation, never silently resubmitted. Terminal FAILED/EXPIRED/UNKNOWN jobs stop the watcher for review.
