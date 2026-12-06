@@ -32,3 +32,8 @@ How to read the other logs:
 Rule: seed 11, original graph, no penalty, lowest validation MAE (ties to lower LR). Selected LR: 1e-3 at 1, 3, 6 and 12 h; 3e-4 at 24 h. Best validation MAE per horizon (single seed): 2.059, 2.630, 3.118, 3.451, 3.704 µg/m³. That is below ridge at every horizon on validation (by 0.21, 0.29, 0.28, 0.25, 0.09). This is validation only and one seed; the verdict waits for 2024 with CIs. → `results/protocol_v1/lr_selection.json`.
 
 ### 2026-12-06 07:27 — Graph stage started (RQ1 + main verdict, 75 fits)
+
+### 2026-12-06 08:06 — Graph stage complete (75 fits)
+5-seed mean validation MAE (µg/m³), original / rewired / self_loops: 1 h 2.062 / 2.061 / 2.065; 3 h 2.640 / 2.639 / 2.669; 6 h 3.118 / 3.115 / 3.175; 12 h 3.448 / 3.449 / 3.598; 24 h 3.695 / 3.696 / 3.794. Original beats ridge on validation at every horizon (2.266, 2.917, 3.402, 3.699, 3.789). Neighbours help over self-loops, most at 12–24 h, but the degree-preserving rewired graph matches the real geography. Validation only; RQ1 is decided on 2024 with CIs.
+
+### 2026-12-06 08:06 — Lag stage started (RQ2, 25 fits)
