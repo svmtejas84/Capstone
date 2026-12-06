@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-06 Protocol v3 (`docs/LONDON_PROTOCOL_V3.md`), Tejas: "full control on this plan, do what's best". All 71 LAQN PM2.5 sites since 2021 as the universe; network = ≥ 25% valid training hours (42); scored per year at ≥ 50% (25 in 2024, 13 in 2025); train 2021–23, validate 2024, test 2025 once. Primary question fixed in advance: LightGBM + attention blend vs the Bengaluru model. 2026 is not used for training because it is mostly provisional.
+
 - 2026-12-06 Protocol v2 (`docs/LONDON_PROTOCOL_V2.md`): stronger candidates (LightGBM; attention across all 21 stations with 24/48 h lookback; self-only attention control) on the unchanged v1 data and pairs. Designed after v1's 2024 result, so their 2024 scores are post-test only; selection on 2023 is committed before 2024 is read, and a clean confirmation is planned on 2025 with frozen models. The v1 epoch-10 checkpoint floor is kept for the attention model for parity even though it may cost it a little.
 
 - 2026-12-06 Protocol v1: the supervisor gate no longer exists; Tejas asked Claude to decide and proceed. All 15 L1B items are decided in `docs/LONDON_PROTOCOL_V1.md` (21 stations, R-only, train 2021–22 / validate 2023 / test 2024 with 24 h embargo, Bengaluru model unchanged apart from input width). The verdict rule was fixed before any neural-vs-baseline comparison. The test year is locked in code until the validation selection is committed.

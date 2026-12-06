@@ -116,3 +116,13 @@ All on 2024 validation, 5-seed ensembles, MAE µg/m³ (1/3/6/12/24 h). Ridge 2.4
 
 ### 2026-12-06 ~22:35 — v3 selection committed and pushed before any 2025 read
 `compare_v2.py select --write` → `results/protocol_v3/VALIDATION_SELECTION.json`: Bengaluru-model LRs, λ per penalty family, ridge as the comparator at every horizon, 140 test cells with hashes, LightGBM settings and model hashes, attention lookback/LR and checkpoint hashes, blend weights (LightGBM share 0.1/0.3/0.6/0.4/0.4), 13 scored 2025 stations. Its statement was corrected from the v1 wording before commit (`write_selection.py` now protocol-aware).
+
+### 2026-12-06 ~22:50 — 2025 scored once (clean test)
+After the pushed selection `e8921b9`: `score_test.py` (140 cells), `baselines.py --split test`, `lgbm.py --split test`, `compare_v2.py predict --split test`, `analyze.py --split test`, `compare_v2.py analyze --split test`. 13 scored stations. Test touched: **yes, once**. Tables: `results/protocol_v3/comparisons_test.md`, `analysis_test.md`.
+
+MAE µg/m³, 5-seed ensembles (1/3/6/12/24 h): ridge 3.169/3.453/3.988/4.355/4.558; Bengaluru model 2.343/2.942/3.489/3.975/4.502; LightGBM 2.225/2.795/3.339/3.877/4.351; attention 2.141/2.859/3.430/3.921/4.452; **blend 2.136/2.794/3.322/3.848/4.354**.
+* **Primary (blend vs Bengaluru model): blend better at all 5 horizons**, −0.207/−0.148/−0.167/−0.127/−0.148 (−9%, −5%, −5%, −3%, −3%), every CI below 0, Holm p = 0.0005.
+* **Replication (Bengaluru model vs ridge): works at 1–12 h** (5/5 seeds, CI < 0); inconclusive at 24 h (−0.056, CI [−0.187, +0.063]).
+* LightGBM beats the Bengaluru model at all horizons; attention at 1, 3 and 24 h. Attention beats its self-only control only at 1 h.
+* **RQ1 graph:** no benefit; the rewired graph is slightly *better* at 6 h (+0.012, Holm p = 0.001). **RQ2 daily lag:** small gains at 3, 6 and 24 h (−0.03 to −0.04, ~1%). **RQ3 wind:** real wind beats constant-north and within-month-shuffle masks by 0.01–0.02 but not the other controls or no penalty.
+**Reading:** the clean 2025 test confirms the v2 post-test pattern and extends it: a LightGBM + attention blend is 3–9% better than the Bengaluru model at every horizon, while the Bengaluru model's graph adds nothing and its physics penalty adds at most 0.5%.

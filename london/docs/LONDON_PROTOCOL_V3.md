@@ -1,4 +1,7 @@
-# London protocol v3: all the data, every model, a clean 2025 test (plan, 2026-12-06)
+# London protocol v3: all the data, every model, a clean 2025 test (2026-12-06)
+
+**Outcome (2025 scored once, 22:50 UTC):** the blend beats the Bengaluru model at all five horizons (−0.13 to −0.21 µg/m³, 3–9%, Holm p = 0.0005); the Bengaluru model beats ridge at 1–12 h, inconclusive at 24 h; RQ1 graph no benefit. Tables: `results/protocol_v3/comparisons_test.md`, `analysis_test.md`.
+
 
 **Status: plan (amended 14:10 UTC with the 25% training-coverage rule for network stations, still before any 2025 value was read), written before any 2025 PM2.5 value or 2025 model input was examined.** The only 2025 information looked at so far is which station-hours have a valid ratified PM2.5 value (the coverage mask), for the 21 v1 stations. Tejas asked to "use all the data and go with everything" and to see the plan first.
 
