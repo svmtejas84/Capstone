@@ -1,0 +1,34 @@
+# London experiment log (protocol v1)
+
+A running record of what was run, when, on which data, and what came out. Newest entries at the bottom. Times are UTC. Each entry says whether test-year (2024) data was touched; until the test unlock entry, it never is.
+
+How to read the other logs:
+* `logs/runs/protocol_v1_training.log` — raw output of the training process (one JSON line per finished fit).
+* `data/processed/model/protocol_v1/training/<stage>/<cell>/` — per fit: `epochs.json` (validation curve), `best.pt`, `COMPLETE.json` (scores and SHA-256 hashes). Not in git (model weights).
+* `results/protocol_v1/` — committed aggregates: `network.csv`, `arrays_summary.json`, `lr_selection.json`, `baselines_validation.json`, later `VALIDATION_SELECTION.json` and test results.
+* `notebooks/01_london_replication_training.ipynb` — explains each step and shows progress live.
+
+---
+
+### 2026-12-06 04:47 — Protocol v1 frozen
+`docs/LONDON_PROTOCOL_V1.md` closes all 15 open decisions (network, QA, channels, split, causal rule, graph, penalties, statistics). Decided from coverage masks and metadata only; no concentration outcome looked at. Tejas delegated the decisions ("take the best call and proceed"). Commit `c6cf843`. Test touched: no (2024 coverage mask used for station eligibility only, as the protocol allows).
+
+### 2026-12-06 04:47 — Model arrays built
+`model/build_arrays.py` → `london_v1_causal_arrays.npz`, shape [35064 h, 21 stations, 16 channels], SHA-256 `940122ce8052ba41…`. Normalisation statistics from 2021–22 only. Observed PM2.5 targets: train 295,814, validation 163,736, test 166,694. Test touched: no (values stored, never read by any training or selection code; `batches('test')` is locked).
+
+### 2026-12-06 04:50 — Training context and driver
+`model/context.py` (data, graph, wind masks, test lock) and `model/train.py` (stages, restart-safe cells). Smoke test: all 6 graph variants give finite loss and gradients; 43,585 parameters; 84 arcs. Commit `b63e1f5`.
+
+### 2026-12-06 ~07:00 — Validation baselines scored
+`model/baselines.py --split validation` → `results/protocol_v1/baselines_validation.json`. Ridge is the best baseline at every horizon on 2023 validation: MAE 2.266 (1 h), 2.917 (3 h), 3.402 (6 h), 3.699 (12 h), 3.789 (24 h) µg/m³. Persistence: 2.298, 3.115, 3.876, 4.556, 4.672.
+
+### 2026-12-06 07:02 — Training campaign started
+`python -u london/model/train.py --stage all` (pid 1151043) on the V100, approved by Tejas ("ok lets do it"). About 220 fits planned. Each fit takes 30–60 s.
+
+### 2026-12-06 07:17 — Verdict rule fixed
+"Does the Bengaluru model work with rich data?" rule appended to the protocol: 5-seed ensemble vs best validation-chosen baseline per horizon, 2024 paired MAE difference, 7-day block bootstrap (2,000), Holm across horizons; "works" = CI below 0 and 5/5 seeds better. Fixed when only baseline validation scores and early learning-rate epochs were visible. Commit `07ef9c0`.
+
+### 2026-12-06 07:26 — Learning-rate stage complete (20 fits)
+Rule: seed 11, original graph, no penalty, lowest validation MAE (ties to lower LR). Selected LR: 1e-3 at 1, 3, 6 and 12 h; 3e-4 at 24 h. Best validation MAE per horizon (single seed): 2.059, 2.630, 3.118, 3.451, 3.704 µg/m³. That is below ridge at every horizon on validation (by 0.21, 0.29, 0.28, 0.25, 0.09). This is validation only and one seed; the verdict waits for 2024 with CIs. → `results/protocol_v1/lr_selection.json`.
+
+### 2026-12-06 07:27 — Graph stage started (RQ1 + main verdict, 75 fits)
