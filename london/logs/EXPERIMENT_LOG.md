@@ -37,3 +37,10 @@ Rule: seed 11, original graph, no penalty, lowest validation MAE (ties to lower 
 5-seed mean validation MAE (µg/m³), original / rewired / self_loops: 1 h 2.062 / 2.061 / 2.065; 3 h 2.640 / 2.639 / 2.669; 6 h 3.118 / 3.115 / 3.175; 12 h 3.448 / 3.449 / 3.598; 24 h 3.695 / 3.696 / 3.794. Original beats ridge on validation at every horizon (2.266, 2.917, 3.402, 3.699, 3.789). Neighbours help over self-loops, most at 12–24 h, but the degree-preserving rewired graph matches the real geography. Validation only; RQ1 is decided on 2024 with CIs.
 
 ### 2026-12-06 08:06 — Lag stage started (RQ2, 25 fits)
+
+### 2026-12-06 ~09:15 — Lag, cross and fairness stages complete (campaign finished, 220 fits)
+All on 2023 validation, 5-seed means (µg/m³). 8 of 220 cells reached the 30-epoch cap (kept, as the protocol says).
+* **Lag (RQ2):** lag24 vs original: 1 h 2.052 vs 2.062; 3 h 2.621 vs 2.640; 6 h 3.083 vs 3.118; 12 h 3.445 vs 3.448; 24 h 3.690 vs 3.695. Small gain, largest at 3–6 h.
+* **Cross (6 h):** lag24 3.083, lag24_rewired 3.080, lag24_self_loops 3.152. Same pattern as the graph stage: neighbours help, real geography no better than rewired.
+* **Fairness (RQ3, 6 h), MAE at λ = 0.06 / 0.3 / 1.0:** actual_wind 3.114 / 3.125 / 3.143; within_month_shuffle 3.115 / 3.123 / 3.151; full_shuffle 3.113 / 3.124 / 3.144; reverse_wind 3.117 / 3.126 / 3.160; constant_north 3.121 / 3.143 / 3.154; laplacian 3.115 / 3.130 / 3.186. No penalty (graph stage): 3.118. Every family is best at the smallest λ, and real wind is indistinguishable from fake wind on validation.
+Test touched: no. Next: commit `VALIDATION_SELECTION.json`, then score 2024 once.
