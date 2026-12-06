@@ -52,7 +52,7 @@ def rewire_preserving_degree(edge_index,n,seed=2026):
 
 
 class LondonContext:
-    def __init__(self,horizon,variant='original',device=None):
+    def __init__(self,horizon,variant='original',device=None,history=None):
         self.cfg=CFG;self.horizon=horizon;self.variant=variant
         z=np.load(ARR);fit=json.loads(FIT.read_text())
         self.fit=fit;self.array_sha256=fit['arrays_sha256']
@@ -62,7 +62,7 @@ class LondonContext:
         self.y=z['observed_target'];self.observed=z['observed_mask']
         self.input_observed=z['input_observed_mask'];self.anchor=z['input_anchor']
         self.station_ids=z['station_ids'];self.xy=z['coordinates'].astype(np.float64);self.n=len(self.station_ids)
-        self.history=int(fit['history_hours'])
+        self.history=int(history or fit['history_hours'])  # protocol v2 attention uses 24/48 h
         self.device=device or torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         hour=self.times.hour.to_numpy();dow=self.times.dayofweek.to_numpy()
         calendar=np.stack((np.sin(2*np.pi*hour/24),np.cos(2*np.pi*hour/24),

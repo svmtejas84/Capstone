@@ -57,3 +57,16 @@ Tejas: "let's finish scoring now". `VALIDATION_SELECTION.json` committed as `b6f
 **RQ2 daily lag:** inconclusive everywhere (|Δ| ≤ 0.011); the small validation gain did not carry to 2024.
 **RQ3 wind penalty:** inconclusive. Real wind is 0.008–0.020 better than each fake-wind control in point terms, but no difference survives Holm; versus no penalty, −0.002.
 **Reading:** the model's advantage over strong simple baselines is real and replicates with rich data, but it comes from the learned temporal model on multi-pollutant and weather inputs, not from the graph topology, the daily-lag channel or the wind physics.
+
+---
+
+## Protocol v2: stronger candidates (post-test, exploratory)
+
+### 2026-12-06 ~10:00 — Protocol v2 written before any v2 fit
+`docs/LONDON_PROTOCOL_V2.md`. Two candidates on the v1 arrays, splits and scored pairs: **C1 LightGBM** (lag, rolling, network and weather features; per horizon; objective × leaves chosen on 2023, trees by early stopping on validation MAE) and **C2 attention** (shared GRU per station + 2 layers of self-attention across all 21 stations, 24/48 h lookback; lookback × LR chosen on 2023), plus the **attn_self** control. Both use 5 seeds. Because both were designed after v1's 2024 result, any 2024 score is labelled **post-test**; the clean check is 2025. v2 code refuses 2024 until `results/protocol_v2/VALIDATION_SELECTION.json` exists. Code: `model/lgbm.py`, `model/attention.py`, `model/train_v2.py`, `model/compare_v2.py`, `model/monitor_v2.py`; notebook `notebooks/02_london_stronger_candidates.ipynb` (built by `build_02.py`). `context.py` gained an optional `history` argument (default unchanged, so v1 is unaffected). Test touched: no.
+
+### 2026-12-06 ~10:05 — Attention smoke and timing (GPU, 2 fits)
+Smoke passes for L24, L48 and self-only: finite loss and gradients, 99,009 parameters, untrained model equals persistence exactly. Timing fits at 6 h, seed 11, LR 1e-3 (these are the real grid cells and will be reused): L24 validation MAE 3.103 (24 s), L48 3.076 (42 s); v1 seed 11 at 6 h was 3.135. The attention curves are noisier and start overfitting around epoch 7–10, so the epoch-10 selection floor inherited from v1 may cost it a little; kept for parity. Full campaign (73 more fits, ~45 min) waits for Tejas's GPU OK.
+
+### 2026-12-06 ~10:05 — LightGBM campaign started (CPU)
+`python -u london/model/lgbm.py --stage all` in the background (16 threads), log `logs/runs/protocol_v2_lgbm.log`. 84 features, ~294k training rows per horizon, 15–25 s per fit. Causality spot check: the T−24 feature is all-missing at h = 24, as it must be. First grid (1 h, seed 11): l2/31 1.957, l2/127 1.952, l1/31 1.945, l1/127 1.945 µg/m³, against the v1 5-seed mean of 2.062 and ridge 2.266 on 2023. Validation only.

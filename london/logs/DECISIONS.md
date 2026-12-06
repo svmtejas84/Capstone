@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-06 Protocol v2 (`docs/LONDON_PROTOCOL_V2.md`): stronger candidates (LightGBM; attention across all 21 stations with 24/48 h lookback; self-only attention control) on the unchanged v1 data and pairs. Designed after v1's 2024 result, so their 2024 scores are post-test only; selection on 2023 is committed before 2024 is read, and a clean confirmation is planned on 2025 with frozen models. The v1 epoch-10 checkpoint floor is kept for the attention model for parity even though it may cost it a little.
+
 - 2026-12-06 Protocol v1: the supervisor gate no longer exists; Tejas asked Claude to decide and proceed. All 15 L1B items are decided in `docs/LONDON_PROTOCOL_V1.md` (21 stations, R-only, train 2021–22 / validate 2023 / test 2024 with 24 h embargo, Bengaluru model unchanged apart from input width). The verdict rule was fixed before any neural-vs-baseline comparison. The test year is locked in code until the validation selection is committed.
 
 - 2026-11-21 D4 access decision: Stop CDS ERA5 acquisition before the sample because the required personal token, dataset-term acceptance and client are not established. A public CDS catalogue and CC BY licence do not authorize bypassing account authentication. Do not begin the 48 monthly requests or create a v2 integrated dataset until authenticated sample metadata and measured volume pass the documented gates.

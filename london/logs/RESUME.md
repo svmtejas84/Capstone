@@ -1,3 +1,12 @@
+# London protocol v2 candidates — 2026-12-06
+
+Plan: `docs/LONDON_PROTOCOL_V2.md`. Notebook: `notebooks/02_london_stronger_candidates.ipynb` (edit `build_02.py`). Results: `results/protocol_v2/`.
+* LightGBM (CPU): `PYTHONPATH=london/.deps:bangalore python -u london/model/lgbm.py --stage all` from the repo root; restart-safe (skips finished grid settings and seeds). Log `logs/runs/protocol_v2_lgbm.log`.
+* Attention (GPU, needs Tejas's OK): `python -u london/model/train_v2.py --stage all` or `monitor_v2.launch_attn()`; restart-safe like v1. Log `logs/runs/protocol_v2_attn.log`.
+* Then `compare_v2.py predict` and `analyze` on validation; `select --write` and commit; only then the post-test 2024 runs (`lgbm.py --split test`, `compare_v2.py predict/analyze --split test`).
+
+---
+
 # London protocol v1 training — 2026-12-06
 
 Protocol v1 is frozen (`docs/LONDON_PROTOCOL_V1.md`, including the verdict rule) and the full training campaign is running in the background: `python -u london/model/train.py --stage all`, log `logs/runs/protocol_v1_training.log`. It is restart-safe: if the process stops, run the same command (or `monitor.launch()` in notebook 01) and it continues from the last epoch; finished cells are skipped. Only one copy can run (`campaign.lock`).
