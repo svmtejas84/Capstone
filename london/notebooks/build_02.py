@@ -171,6 +171,12 @@ add(md(r"""## 8. Next steps
 2. Only then: `lgbm.py --split test`, `compare_v2.py predict --split test` and `compare_v2.py analyze --split test`. Every table is headed **POST-TEST**.
 3. **Clean check on 2025** once 2025 ERA5 arrives: the frozen v2 models, scored once against v1 and ridge on the stations with ≥ 50% valid 2025 PM2.5. No refitting and no new choices after 2025 is opened."""))
 
+add(md(r"""### Post-test 2024 results
+
+Produced once, after the selection file above was committed (`results/protocol_v2/analysis_test.md`). **Post-test**: both candidates were designed after v1's 2024 result was known, so read these as supporting evidence, not a confirmatory test."""))
+add(code("""p = R2/'analysis_test.md'
+display(Markdown(p.read_text()) if p.exists() else 'not scored yet')"""))
+
 nb = nbf.v4.new_notebook(cells=cells, metadata={'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'}})
 out = Path(__file__).resolve().parent/'02_london_stronger_candidates.ipynb'
 nbf.write(nb, out)

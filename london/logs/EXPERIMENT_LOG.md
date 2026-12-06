@@ -82,3 +82,12 @@ Chosen per horizon (seed 11 grid): 1 h L48 LR 1e-3; 3 h L24 3e-4; 6 h L48 3e-4; 
 
 ### 2026-12-06 — v2 selection committed
 `compare_v2.py select --write` → `results/protocol_v2/VALIDATION_SELECTION.json` (LightGBM settings and model hashes, attention lookback/LR and checkpoint hashes). Committed before any v2 model reads 2024.
+
+### 2026-12-06 ~14:05 — Post-test 2024 scoring of v2 candidates (POST-TEST)
+After the selection commit `309286b`: `lgbm.py --split test`, `compare_v2.py predict --split test`, `compare_v2.py analyze --split test` → `results/protocol_v2/analysis_test.md`. 5-seed ensembles, MAE (µg/m³), v1 / LightGBM / attention / self-only: 1 h 2.097 / 1.984 / 1.897 / 2.046; 3 h 2.656 / 2.576 / 2.576 / 2.626; 6 h 3.111 / 3.044 / 3.105 / 3.099; 12 h 3.506 / 3.487 / 3.540 / 3.488; 24 h 3.782 / 3.776 / 3.858 / 3.768.
+* **LightGBM beats v1** at 1, 3, 6 h (−0.11, −0.08, −0.07, Holm p ≤ 0.007); tie at 12 and 24 h.
+* **Attention beats v1** at 1 h (−0.20, 10% lower MAE) and 3 h (−0.08); tie at 6–24 h.
+* **Attention vs self-only:** other stations help at 1 and 3 h; at 12 and 24 h the self-only control is *better* (+0.05, +0.09, Holm p < 0.05), so full cross-station attention overfits at long horizons.
+* Mean layer-1 attention (6 h, seed 11) is unrelated to distance (r = 0.05), consistent with v1's finding that real geography is no better than a rewired graph.
+* All three models beat ridge at 1–12 h; at 24 h only v1 and LightGBM do (attention 2/5 seeds).
+**Reading (post-test, supporting only):** a better model gains 4–10% over v1 at 1–6 h; nothing beats v1 at 12–24 h. Cross-station information is useful only at the shortest horizons, and the model does not use it along geographic lines. The clean test is 2025 with these frozen models.
