@@ -59,6 +59,12 @@
     },
     "negative_policy": "flag",
     "max_plausible_ug_m3": 1000.0,
-    "age_cap_hours": 168
+    "age_cap_hours": 168,
+    "flags": {
+      "pm25_above_pm10_margin_ug_m3": 5.0,
+      "spike_ratio": 8.0,
+      "spike_min_ug_m3": 60.0,
+      "mask_spikes": false
+    }
   }
 }

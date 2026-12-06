@@ -92,6 +92,24 @@ def age_hours(frame,valid_column,cap):
     return age.fillna(cap).clip(upper=cap).astype('float32')
 
 
+def add_consistency_flags(out,rules):
+    """Flags only (values stay valid unless the config says mask): physically odd hours."""
+    flags=rules.get('flags',{})
+    if 'PM25m_valid' in out and 'PM10m_valid' in out:
+        margin=flags.get('pm25_above_pm10_margin_ug_m3',5.0)
+        out['PM25m_above_PM10m']=out.PM25m_valid&out.PM10m_valid&(out.PM25m_raw>out.PM10m_raw+margin)
+    for code in [c for c in ('PM25m','PM10m','NO2m') if f'{c}_valid' in out]:
+        valid=out[f'{code}_clean']
+        median=valid.groupby(out.source_station_id).transform(
+            lambda x:x.rolling(25,center=True,min_periods=12).median())
+        spike=(valid>flags.get('spike_ratio',8.0)*median)&(valid>flags.get('spike_min_ug_m3',60.0))
+        out[f'{code}_spike']=spike.fillna(False).astype(bool)
+        if flags.get('mask_spikes',False):
+            out.loc[out[f'{code}_spike'],f'{code}_valid']=False
+            out.loc[out[f'{code}_spike'],f'{code}_clean']=float('nan')
+            out[f'{code}_age_h']=age_hours(out,f'{code}_valid',rules['age_cap_hours'])
+
+
 def build(config,state):
     rules=config['cleaning']
     species=config['species']
@@ -124,6 +142,7 @@ def build(config,state):
         out[f'{code}_negative']=negative;out[f'{code}_implausible']=implausible
         out[f'{code}_valid']=valid;out[f'{code}_clean']=clean
         out[f'{code}_age_h']=age_hours(out,f'{code}_valid',rules['age_cap_hours'])
+    add_consistency_flags(out,rules)
     target=rules['target_species']
     out['pm25_target']=out[f'{target}_clean']
     out['pm25_target_valid']=out[f'{target}_valid']
@@ -177,6 +196,8 @@ def run(config,force=False):
             row[f'{code}_provisional']=int((frame[f'{code}_qa']=='P').sum())
             row[f'{code}_negative']=int(frame[f'{code}_negative'].sum())
             row[f'{code}_implausible']=int(frame[f'{code}_implausible'].sum())
+            if f'{code}_spike' in frame:row[f'{code}_spike']=int(frame[f'{code}_spike'].sum())
+        if 'PM25m_above_PM10m' in frame:row['PM25m_above_PM10m']=int(frame['PM25m_above_PM10m'].sum())
         report.append(row)
     with (REPORT/'cleaning_report.csv').open('w',newline='') as handle:
         writer=csv.DictWriter(handle,fieldnames=list(report[0]),lineterminator='\n')

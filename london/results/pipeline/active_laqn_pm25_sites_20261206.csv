@@ -1,0 +1,49 @@
+site_code,site_name,site_type,latitude,longitude,pm25_measurement_started,in_primary_25,l0c_tier,l0c_ratified_only_pass,note
+GR9,Greenwich - Westhorne Avenue,Roadside,51.456357,0.040725,2004-11-01,True,B,YES,candidate only; network change needs supervisor approval
+GN3,Greenwich - Plumstead High Street,Roadside,51.486957,0.095111,2006-01-27,True,B,YES,candidate only; network change needs supervisor approval
+TH4,Tower Hamlets - Blackwall,Roadside,51.5150461674013,-0.00841849265642741,2006-09-10,True,B,YES,candidate only; network change needs supervisor approval
+GN0,Greenwich - A206 Burrage Grove,Roadside,51.490532,0.074003,2008-06-19,True,B,YES,candidate only; network change needs supervisor approval
+GB0,Greenwich - Falconwood FDMS,Roadside,51.4563,0.085606,2009-05-28,True,B,YES,candidate only; network change needs supervisor approval
+HP1,Lewisham - Honor Oak Park,Urban Background,51.4496728960354,-0.0374153592115306,2017-07-20,True,B,YES,candidate only; network change needs supervisor approval
+CE2,Waterloo Place (The Crown Estate),Roadside,51.5075819137762,-0.133068372704093,2020-12-21,True,B,YES,candidate only; network change needs supervisor approval
+CW3,Tower Hamlets - Jubilee Park,Urban Background,51.5029878731458,-0.0180219908165375,2022-01-01,True,B,YES,candidate only; network change needs supervisor approval
+LB4,Lambeth - Brixton Road,Kerbside,51.464113541162,-0.11458102695123,2022-01-28,True,B,YES,candidate only; network change needs supervisor approval
+BX2,Bexley - Belvedere,Suburban,51.4906102082147,0.158914493927518,2022-02-15,True,B,YES,candidate only; network change needs supervisor approval
+BQ7,Bexley - Belvedere West,Urban Background,51.4946486813055,0.137279111232178,2022-02-24,True,B,YES,candidate only; network change needs supervisor approval
+WM0,Westminster - Horseferry Road,Urban Background,51.494681,-0.131938,2001-07-17,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+LH0,Hillingdon - Harlington,Urban Background,51.48878,-0.441627,2007-01-01,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+BL0,Camden - Bloomsbury,Urban Background,51.522287,-0.125848,2007-12-01,False,C,NO,candidate only; network change needs supervisor approval
+CD1,Camden - Swiss Cottage,Kerbside,51.544219,-0.175284,2008-02-11,False,C,NO,candidate only; network change needs supervisor approval
+GR4,Greenwich - Eltham,Suburban,51.45258,0.070766,2008-05-10,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+HV1,Havering - Rainham,Roadside,51.520787459334,0.205460705694044,2013-03-13,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+TD5,London Teddington Bushy Park,Suburban,51.4252560360937,-0.345608290872898,2013-07-01,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+KF1,Kensington and Chelsea - North Ken FIDAS,Urban Background,51.5210467476039,-0.213492139585065,2017-07-20,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+GN6,Greenwich - John Harrison Way,Roadside,51.4937746695818,0.0107796237032558,2018-07-02,False,C,YES,candidate only; network change needs supervisor approval
+MR8,Marylebone Road - BAM,Kerbside,51.5225093597419,-0.154622154656843,2019-05-01,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+BQ9,Bexley - Slade Green Fidas,Suburban,51.4659832746662,0.184877126994369,2020-10-01,False,B,NO,candidate only; network change needs supervisor approval
+BT4,Brent - Ikea,Roadside,51.552476,-0.258089,2020-10-07,False,B,NO,candidate only; network change needs supervisor approval
+GR8,Greenwich - Woolwich Flyover,Roadside,51.486884,0.017901,2021-08-24,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+TL6,Newham - Britannia Gate,Roadside,51.503858,0.020574415,2021-09-02,False,C,YES,candidate only; network change needs supervisor approval
+HK6,Hackney - Old Street,Roadside,51.526454,-0.08491,2022-02-28,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+CE3,Regent Street (The Crown Estate),Roadside,51.5113771448991,-0.139249367757023,2022-10-28,False,C,YES,candidate only; network change needs supervisor approval
+BT5,Brent - Neasden Lane,Industrial,51.552656,-0.248774,2023-07-06,False,C,YES,candidate only; network change needs supervisor approval
+BT8,Brent - ARK Franklin Primary Academy,Roadside,51.5324054617809,-0.217718908639377,2023-08-23,False,C,YES,candidate only; network change needs supervisor approval
+BT6,Brent - John Keble Primary School,Roadside,51.537799,-0.247793,2023-08-30,False,C,YES,candidate only; network change needs supervisor approval
+WA7,Wandsworth - Putney High Street,Kerbside,51.463429,-0.215871,2024-08-01,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+WAA,Wandsworth - Battersea,Roadside,51.4794395281222,-0.141786953606306,2024-08-16,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+WA9,Wandsworth - Putney,Urban Background,51.4650325059122,-0.215824580947572,2024-09-01,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+WAC,Lavender Hill,Roadside,51.4636903568111,-0.166713485994806,2024-11-07,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+TH7,Tower Hamlets - King Edward Memorial Park,Urban Background,51.5094228799835,-0.0505278232872832,2025-01-01,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+TH2,Tower Hamlets - Mile End Road,Roadside,51.5225462561171,-0.0420823040635312,2025-01-01,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+TH5,Tower Hamlets - Victoria Park,Urban Background,51.5399327394691,-0.0331740581778178,2025-01-01,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+WAB,Wandsworth - Tooting High Street,Roadside,51.429331,-0.166524,2025-01-17,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+RHI,Richmond Upon Thames - Richmond,Kerbside,51.4638976490621,-0.301685013378926,2025-02-05,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+ME2,Merton - Merton Road,Roadside,51.4161384794862,-0.192230805042824,2025-03-18,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+MEB,Merton - Plough Lane Wimbledon,Roadside,51.4304273690564,-0.185811823620255,2025-03-26,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+MEA,Merton - Mitcham,Roadside,51.4055473441872,-0.164596893540707,2025-04-08,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+EN5,Enfield - Bowes Primary School,Roadside,51.613865,-0.125338,2025-04-30,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+GT1,Kensington and Chelsea - Station Walk,Urban Background,51.5140519844289,-0.216532947379263,2025-06-24,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+RI2,Richmond Upon Thames - Barnes Wetlands,Suburban,51.476168,-0.230427,2025-07-09,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+CR9,Croydon - Park Lane,Roadside,51.3739530635378,-0.0967638468323854,2026-07-24,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+HV3,Havering - Romford,Roadside,51.572976,0.179079,2026-07-29,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval
+CR7,Croydon - Purley Way A23,Roadside,51.3622305655403,-0.117604507351392,2026-10-13,False,not in L0C (failed earlier coverage screen or too new),,candidate only; network change needs supervisor approval

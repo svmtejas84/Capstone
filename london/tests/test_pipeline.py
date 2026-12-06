@@ -84,3 +84,16 @@ def test_cleaning_rules(monkeypatch,tmp_path):
     assert b.pm25_target_source.tolist()==['FINE/1.06','FINE/1.06','','']  # P row not accepted
     assert b.pm25_target.iloc[0]==pytest.approx(10.0)
     assert not out.era5_available.any()
+
+
+def test_spike_and_pm25_above_pm10_are_flagged_not_removed():
+    hours=pd.date_range('2025-01-01',periods=30,freq='h',tz='UTC')
+    out=pd.DataFrame({'source_station_id':'A','utc_timestamp':hours})
+    pm25=np.full(30,5.0);pm25[15]=200.0
+    out['PM25m_raw']=pm25;out['PM25m_valid']=True;out['PM25m_clean']=pm25
+    out['PM10m_raw']=np.full(30,10.0);out['PM10m_valid']=True;out['PM10m_clean']=out.PM10m_raw
+    clean.add_consistency_flags(out,{'age_cap_hours':5,'flags':{}})
+    assert out.PM25m_spike.tolist()==[i==15 for i in range(30)]
+    assert out.PM25m_above_PM10m.sum()==1 and out.PM25m_valid.all()
+    clean.add_consistency_flags(out,{'age_cap_hours':5,'flags':{'mask_spikes':True}})
+    assert not out.PM25m_valid.iloc[15] and out.PM25m_age_h.iloc[15]==1
