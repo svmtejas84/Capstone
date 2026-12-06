@@ -1,3 +1,9 @@
+# London one-command update pipeline — 2026-12-06
+
+`london/update.sh` pulls new LAQN (25 stations, PM25/PM10/NO2/FINE, 2021→now) and ERA5 (missing published months) from the checkpoint in `data/pipeline/state.json`, then rebuilds the cleaned dataset `data/processed/cleaned/london_pm25/`. Details and the cleaning rules (candidates, editable in `pipeline/config.json`) are in `pipeline/README.md`. First run: 147 station-years pulled (74 final, 73 open because current-year or provisional), matching the archive exactly for 2022 and 2024. ERA5 jobs for 2025 (`2dfdd0c1…`) and Jan–Oct 2026 (`677e15e7…`) are queued; run `london/update.sh --watch` or rerun later to collect them. 2026 PM2.5 is still mostly provisional, so only ~3% is valid under the R-only rule.
+
+---
+
 # London D4 complete — 2026-12-06
 
 ERA5 2021–2024 acquisition finished on 2026-12-05 22:15 UTC: 48/48 months saved and processed, 4/4 integrated years, final manifest `data/processed/candidate_datasets/London-Retrospective-D4-v2/manifest.json`. The watcher exited normally. All 28 D4 tests pass. The CPU dry run (`scripts/dryrun_graph_tensor.py`) builds a finite `[T,25,16]` tensor for every year with 100% ERA5 coverage. Only 2021 lacks PM2.5 at BQ7/BX2/CW3/LB4 (BQ7/BX2 derivable from Fidas FINE/1.06, see `scripts/derive_pm25_from_fidas_fine.py`). No splits, training or evaluation is authorized; the next step is the supervisor decision register `docs/UNRESOLVED_L1B_DECISIONS.md`.

@@ -66,7 +66,9 @@ def bilinear_mapping(grid_lat, grid_lon, stations):
     return np.asarray(indices), np.asarray(weights)
 
 
-def decode_grib(path, expected_year, expected_month=None, sample_day=None):
+def decode_grib(path, expected_year, expected_month=None, sample_day=None, months=None):
+    """Decode one source. `months` (iterable of ints) allows a multi-month block of one year."""
+    months=tuple(sorted(months)) if months else None
     import eccodes
     stations = station_coordinates()
     mapping = None
@@ -83,7 +85,8 @@ def decode_grib(path, expected_year, expected_month=None, sample_day=None):
                     raise ValueError(f"unexpected source field/unit {field}/{unit}")
                 valid = datetime.strptime(str(eccodes.codes_get(gid,"validityDate")) +
                     f"{eccodes.codes_get(gid,'validityTime'):04d}", "%Y%m%d%H%M").replace(tzinfo=timezone.utc)
-                if valid.year != expected_year or (expected_month is not None and valid.month!=expected_month):
+                if valid.year != expected_year or (expected_month is not None and valid.month!=expected_month) or (
+                        months is not None and valid.month not in months):
                     raise ValueError(f"out-of-partition valid time {valid}")
                 if int(eccodes.codes_get(gid,"numberOfMissing")):
                     raise ValueError("source GRIB has missing cells")
@@ -111,6 +114,9 @@ def decode_grib(path, expected_year, expected_month=None, sample_day=None):
     periods=(24 if sample_day else (pd.Period(f"{expected_year}-{expected_month:02d}").days_in_month*24
                               if expected_month else (8784 if expected_year%4==0 else 8760)))
     hours=pd.date_range(start,periods=periods,freq="h",tz="UTC")
+    if months is not None:
+        hours=pd.DatetimeIndex(np.concatenate([pd.date_range(f"{expected_year}-{m:02d}-01",
+            periods=pd.Period(f"{expected_year}-{m:02d}").days_in_month*24,freq="h",tz="UTC").values for m in months])).tz_localize("UTC")
     if set(records) != {(t.to_pydatetime(),f) for t in hours for f in FIELDS}:
         raise ValueError("incomplete GRIB field/hour matrix")
     n=len(stations)

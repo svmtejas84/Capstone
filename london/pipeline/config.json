@@ -1,0 +1,64 @@
+{
+  "_note": "Cleaning rules are CANDIDATES pending supervisor review (docs/UNRESOLVED_L1B_DECISIONS.md). Change them here; every output records the config hash.",
+  "start_year": 2021,
+  "stations": [
+    "BQ7",
+    "BX2",
+    "BY7",
+    "CE2",
+    "CR8",
+    "CW3",
+    "GB0",
+    "GN0",
+    "GN3",
+    "GR9",
+    "HP1",
+    "LB4",
+    "LW2",
+    "LW5",
+    "NM2",
+    "NM3",
+    "SK6",
+    "SK8",
+    "SK9",
+    "SKA",
+    "SKB",
+    "SKC",
+    "ST5",
+    "TH4",
+    "WMD"
+  ],
+  "species": [
+    "PM25m",
+    "PM10m",
+    "NO2m",
+    "FINE"
+  ],
+  "laqn": {
+    "request_pause_seconds": 1.0,
+    "timeout_seconds": 240,
+    "user_agent": "academic-research-client/1.0"
+  },
+  "era5": {
+    "max_outstanding_jobs": 3,
+    "availability_lag_days": 6,
+    "poll_seconds": 300
+  },
+  "cleaning": {
+    "target_species": "PM25m",
+    "accepted_qa": [
+      "R"
+    ],
+    "fidas_fine_fill": {
+      "enabled": true,
+      "stations": [
+        "BQ7",
+        "BX2"
+      ],
+      "divisor": 1.06
+    },
+    "negative_policy": "flag",
+    "max_plausible_ug_m3": 1000.0,
+    "age_cap_hours": 168
+  }
+}
