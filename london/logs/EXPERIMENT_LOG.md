@@ -110,3 +110,9 @@ Pipeline universe widened from 27 to the 71 LAQN sites with PM2.5 observed in 20
 
 ### 2026-12-06 15:30 — Campaign started
 `london/model/run_v3.sh` (restart-safe): GPU runs the GINEConv-GRU stages then attention; CPU runs baselines then LightGBM. Ridge on 2024 validation: 2.402, 2.960, 3.406, 3.736, 3.919 µg/m³ (1–24 h). Test touched: no.
+
+### 2026-12-06 22:25 — v3 campaign complete (295 GPU fits + 45 LightGBM fits) and 2024 validation results
+All on 2024 validation, 5-seed ensembles, MAE µg/m³ (1/3/6/12/24 h). Ridge 2.402/2.960/3.406/3.736/3.919. Bengaluru model 2.128/2.683/3.117/3.478/3.768 (beats ridge everywhere, 5/5 seeds). LightGBM 2.010/2.579/3.042/3.479/3.764. Attention 1.907/2.532/3.062/3.449/3.741. **Blend 1.906/2.516/3.010/3.422/3.717**, better than the Bengaluru model at every horizon on validation (−0.22 to −0.05, Holm p ≤ 0.016). RQ1–RQ3 for the Bengaluru model: all inconclusive on validation, as in v1. Attention beats its self-only control at 1 and 3 h only. Validation chose settings for every model, so these are optimistic. `results/protocol_v3/analysis_validation.md`, `comparisons_validation.md`. Test touched: no.
+
+### 2026-12-06 ~22:35 — v3 selection committed and pushed before any 2025 read
+`compare_v2.py select --write` → `results/protocol_v3/VALIDATION_SELECTION.json`: Bengaluru-model LRs, λ per penalty family, ridge as the comparator at every horizon, 140 test cells with hashes, LightGBM settings and model hashes, attention lookback/LR and checkpoint hashes, blend weights (LightGBM share 0.1/0.3/0.6/0.4/0.4), 13 scored 2025 stations. Its statement was corrected from the v1 wording before commit (`write_selection.py` now protocol-aware).

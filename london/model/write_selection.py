@@ -21,7 +21,10 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from context import HORIZONS, RUNS, SEEDS, SELECTION  # noqa: E402
+from context import HORIZONS, PROTOCOL, RUNS, SEEDS, SELECTION  # noqa: E402
+
+STATEMENT = {'v1': 'All choices below use 2021-22 training and 2023 validation only. No 2024 value was read before this file.',
+             'v3': 'All choices below use 2021-23 training and 2024 validation only. No 2025 value was read before this file.'}[PROTOCOL]
 import monitor  # noqa: E402
 
 EXPECTED = monitor.STAGES
@@ -52,7 +55,7 @@ def build():
     return dict(
         protocol='docs/LONDON_PROTOCOL_V1.md',
         written_utc=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        statement='All choices below use 2021-22 training and 2023 validation only. No 2024 value was read before this file.',
+        statement=STATEMENT,
         array_sha256=done.array_sha256.iloc[0],
         seeds=SEEDS, horizons=HORIZONS,
         learning_rate=lr,
