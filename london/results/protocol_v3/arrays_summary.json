@@ -1,0 +1,191 @@
+{
+  "shape": [
+    43824,
+    42,
+    16
+  ],
+  "stations": 42,
+  "channels": [
+    "pm25_value_z",
+    "pm25_valid",
+    "pm25_age_frac",
+    "pm10_value_z",
+    "pm10_valid",
+    "pm10_age_frac",
+    "no2_value_z",
+    "no2_valid",
+    "no2_age_frac",
+    "cds_era5_u10_m_s_z",
+    "cds_era5_v10_m_s_z",
+    "cds_era5_temperature_2m_k_z",
+    "cds_era5_relative_humidity_pct_z",
+    "cds_era5_surface_pressure_pa_z",
+    "cds_era5_precipitation_1h_mm_z",
+    "elevation_z"
+  ],
+  "observed_targets_by_period": {
+    "train": 771330,
+    "validation": 214866,
+    "test": 131389
+  },
+  "arrays": "data/processed/model/protocol_v3/london_v3_causal_arrays.npz",
+  "sha256": "06d28ca5143bae88695615a4dcbdd972a885882cba35ac59f0db29f3a5efb494",
+  "fit": {
+    "protocol": "docs/LONDON_PROTOCOL_V3.md",
+    "periods": {
+      "train": [
+        "2021-01-01T00:00:00Z",
+        "2023-12-31T23:00:00Z"
+      ],
+      "validation": [
+        "2024-01-01T00:00:00Z",
+        "2024-12-31T23:00:00Z"
+      ],
+      "test": [
+        "2025-01-01T00:00:00Z",
+        "2025-12-31T23:00:00Z"
+      ]
+    },
+    "embargo_hours": 24,
+    "history_hours": 12,
+    "horizons": [
+      1,
+      3,
+      6,
+      12,
+      24
+    ],
+    "n_causally_lagged_channels": 9,
+    "target_log1p_mean": 2.151632785797119,
+    "target_log1p_sd": 0.6326553225517273,
+    "target_train_sd": 7.779052257537842,
+    "channel_stats_train_only": {
+      "pm25": {
+        "log1p_mean": 2.1516318321228027,
+        "log1p_sd": 0.6326553821563721
+      },
+      "pm10": {
+        "log1p_mean": 2.689589262008667,
+        "log1p_sd": 0.5969902276992798
+      },
+      "no2": {
+        "log1p_mean": 3.07775616645813,
+        "log1p_sd": 0.7424855828285217
+      },
+      "cds_era5_u10_m_s": {
+        "mean": 1.1471543312072754,
+        "sd": 2.9613492488861084
+      },
+      "cds_era5_v10_m_s": {
+        "mean": 0.7212945222854614,
+        "sd": 3.0040977001190186
+      },
+      "cds_era5_temperature_2m_k": {
+        "mean": 284.59613037109375,
+        "sd": 6.14914083480835
+      },
+      "cds_era5_relative_humidity_pct": {
+        "mean": 80.10862731933594,
+        "sd": 14.295560836791992
+      },
+      "cds_era5_surface_pressure_pa": {
+        "mean": 100809.0,
+        "sd": 1102.094482421875
+      },
+      "cds_era5_precipitation_1h_mm": {
+        "mean": 0.0875643715262413,
+        "sd": 0.30233490467071533
+      }
+    },
+    "stations": [
+      "BL0",
+      "BQ7",
+      "BQ9",
+      "BT4",
+      "BX2",
+      "BY7",
+      "CD1",
+      "CE2",
+      "CE3",
+      "CR8",
+      "CT2",
+      "CT3",
+      "CW3",
+      "GB0",
+      "GN0",
+      "GN3",
+      "GN6",
+      "GR4",
+      "GR8",
+      "GR9",
+      "HP1",
+      "HV1",
+      "KC1",
+      "KT4",
+      "LB4",
+      "LH0",
+      "LW2",
+      "LW5",
+      "MY7",
+      "NM2",
+      "NM3",
+      "RB7",
+      "SK6",
+      "SK8",
+      "SK9",
+      "SKA",
+      "SKB",
+      "SKC",
+      "ST5",
+      "TH4",
+      "TL6",
+      "WMD"
+    ],
+    "crs": "EPSG:32630",
+    "scored_stations": {
+      "validation": [
+        "BQ7",
+        "BX2",
+        "BY7",
+        "CD1",
+        "CE2",
+        "CR8",
+        "CW3",
+        "GB0",
+        "GN0",
+        "GN3",
+        "GN6",
+        "GR9",
+        "HP1",
+        "LB4",
+        "LW2",
+        "LW5",
+        "SK6",
+        "SK8",
+        "SK9",
+        "SKA",
+        "SKB",
+        "SKC",
+        "TH4",
+        "TL6",
+        "WMD"
+      ],
+      "test": [
+        "BQ7",
+        "BX2",
+        "BY7",
+        "CE2",
+        "CE3",
+        "GB0",
+        "GN0",
+        "GN3",
+        "GR9",
+        "LB4",
+        "TH4",
+        "TL6",
+        "WMD"
+      ]
+    },
+    "arrays_sha256": "06d28ca5143bae88695615a4dcbdd972a885882cba35ac59f0db29f3a5efb494"
+  }
+}

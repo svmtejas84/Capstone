@@ -91,3 +91,22 @@ After the selection commit `309286b`: `lgbm.py --split test`, `compare_v2.py pre
 * Mean layer-1 attention (6 h, seed 11) is unrelated to distance (r = 0.05), consistent with v1's finding that real geography is no better than a rewired graph.
 * All three models beat ridge at 1–12 h; at 24 h only v1 and LightGBM do (attention 2/5 seeds).
 **Reading (post-test, supporting only):** a better model gains 4–10% over v1 at 1–6 h; nothing beats v1 at 12–24 h. Cross-station information is useful only at the shortest horizons, and the model does not use it along geographic lines. The clean test is 2025 with these frozen models.
+
+---
+
+## Protocol v3: all data, every model, clean 2025 test
+
+### 2026-12-06 14:05 — Plan and go
+`docs/LONDON_PROTOCOL_V3.md` (commit `979d15e`, network rule amended 14:10 before any data was read). Tejas: "full control on this plan, do what's best. go". Train 2021–23, validate 2024, test 2025 once. Primary question: does the LightGBM + attention blend beat the Bengaluru model on 2025?
+
+### 2026-12-06 14:10–15:00 — Data
+Pipeline universe widened from 27 to the 71 LAQN sites with PM2.5 observed in 2021 or later (`pipeline/config.json`). `london/update.sh`: 379 station-years pulled (189 final), ERA5 70/70 months processed (2021 to Oct 2026), cleaned dataset rebuilt for 2021–2026. Several long-running sites (for example WM0, TD5) published PM2.5 only as provisional and never ratified, so they have no valid hours under the R-only rule.
+
+### 2026-12-06 15:25 — Network from masks (`model/select_network_v3.py`)
+71 sites → **42 in the network** (≥ 25% valid in 2021–23), **25 scored on 2024**, **13 scored on 2025** (v1's 21 would have given 10). Sites opened in 2024–25 (for example IS6, TH5, TH7, WM6, BT8) have no training history and stay out by the pre-set rule. `results/protocol_v3/network.csv`, `network_all_sites.csv`.
+
+### 2026-12-06 15:28 — v3 arrays
+`LONDON_PROTOCOL=v3 build_arrays.py` → `[43824 h, 42 stations, 16 channels]`, SHA-256 `06d28ca5…`, statistics from 2021–23. Observed targets: train 771,330 (2.6× v1), validation 214,866, test 131,389. Tests pass (`tests/test_protocol_v3.py`: split, causal lag, scored-station masks, 2025 lock). Smoke passes for all 6 GINEConv-GRU variants (168 arcs) and 3 attention variants.
+
+### 2026-12-06 15:30 — Campaign started
+`london/model/run_v3.sh` (restart-safe): GPU runs the GINEConv-GRU stages then attention; CPU runs baselines then LightGBM. Ridge on 2024 validation: 2.402, 2.960, 3.406, 3.736, 3.919 µg/m³ (1–24 h). Test touched: no.
