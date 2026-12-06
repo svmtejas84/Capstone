@@ -1,0 +1,259 @@
+{
+  "protocol": "docs/LONDON_PROTOCOL_V1.md",
+  "written_utc": "2026-12-06T09:24:11Z",
+  "statement": "All choices below use 2021-22 training and 2023 validation only. No 2024 value was read before this file.",
+  "array_sha256": "940122ce8052ba4103ef3c015139703b968ae4f16d980a4f47b6dadb6109aa8a",
+  "seeds": [
+    11,
+    23,
+    37,
+    51,
+    79
+  ],
+  "horizons": [
+    1,
+    3,
+    6,
+    12,
+    24
+  ],
+  "learning_rate": {
+    "1": 0.001,
+    "12": 0.001,
+    "24": 0.0003,
+    "3": 0.001,
+    "6": 0.001
+  },
+  "verdict": {
+    "model": "graph/original, 5-seed ensemble mean",
+    "comparator_best_baseline": {
+      "1": {
+        "method": "ridge",
+        "validation_mae": 2.2658299349679174
+      },
+      "3": {
+        "method": "ridge",
+        "validation_mae": 2.916809647638038
+      },
+      "6": {
+        "method": "ridge",
+        "validation_mae": 3.4018234559784473
+      },
+      "12": {
+        "method": "ridge",
+        "validation_mae": 3.6986251235558028
+      },
+      "24": {
+        "method": "ridge",
+        "validation_mae": 3.7891115212689166
+      }
+    },
+    "rule": "CI of paired MAE difference (model - baseline) entirely below 0, Holm-adjusted across 5 horizons, and 5/5 seeds better"
+  },
+  "rq1_graph": {
+    "variants": [
+      "original",
+      "self_loops",
+      "rewired"
+    ],
+    "horizons": [
+      1,
+      3,
+      6,
+      12,
+      24
+    ]
+  },
+  "rq2_lag": {
+    "variants": [
+      "original",
+      "lag24"
+    ],
+    "horizons": [
+      1,
+      3,
+      6,
+      12,
+      24
+    ],
+    "cross_6h": [
+      "lag24",
+      "lag24_self_loops",
+      "lag24_rewired"
+    ]
+  },
+  "rq3_penalty": {
+    "horizon": 6,
+    "zero_penalty": "graph/original at 6 h",
+    "selected_lambda": {
+      "actual_wind": {
+        "lambda_max": 0.06,
+        "validation_mae_seed_mean": 3.1140828797584605
+      },
+      "constant_north": {
+        "lambda_max": 0.06,
+        "validation_mae_seed_mean": 3.1208943796952573
+      },
+      "full_shuffle": {
+        "lambda_max": 0.06,
+        "validation_mae_seed_mean": 3.112636650293521
+      },
+      "laplacian": {
+        "lambda_max": 0.06,
+        "validation_mae_seed_mean": 3.1154073330214316
+      },
+      "reverse_wind": {
+        "lambda_max": 0.06,
+        "validation_mae_seed_mean": 3.1165069380381807
+      },
+      "within_month_shuffle": {
+        "lambda_max": 0.06,
+        "validation_mae_seed_mean": 3.115376759226468
+      }
+    }
+  },
+  "extra_candidates": [],
+  "test_cells": [
+    "cross/h6_seed11_lag24_rewired",
+    "cross/h6_seed11_lag24_self_loops",
+    "cross/h6_seed23_lag24_rewired",
+    "cross/h6_seed23_lag24_self_loops",
+    "cross/h6_seed37_lag24_rewired",
+    "cross/h6_seed37_lag24_self_loops",
+    "cross/h6_seed51_lag24_rewired",
+    "cross/h6_seed51_lag24_self_loops",
+    "cross/h6_seed79_lag24_rewired",
+    "cross/h6_seed79_lag24_self_loops",
+    "fairness/h6_seed11_original_actual_wind_lambda0.06",
+    "fairness/h6_seed11_original_constant_north_lambda0.06",
+    "fairness/h6_seed11_original_full_shuffle_lambda0.06",
+    "fairness/h6_seed11_original_laplacian_lambda0.06",
+    "fairness/h6_seed11_original_reverse_wind_lambda0.06",
+    "fairness/h6_seed11_original_within_month_shuffle_lambda0.06",
+    "fairness/h6_seed23_original_actual_wind_lambda0.06",
+    "fairness/h6_seed23_original_constant_north_lambda0.06",
+    "fairness/h6_seed23_original_full_shuffle_lambda0.06",
+    "fairness/h6_seed23_original_laplacian_lambda0.06",
+    "fairness/h6_seed23_original_reverse_wind_lambda0.06",
+    "fairness/h6_seed23_original_within_month_shuffle_lambda0.06",
+    "fairness/h6_seed37_original_actual_wind_lambda0.06",
+    "fairness/h6_seed37_original_constant_north_lambda0.06",
+    "fairness/h6_seed37_original_full_shuffle_lambda0.06",
+    "fairness/h6_seed37_original_laplacian_lambda0.06",
+    "fairness/h6_seed37_original_reverse_wind_lambda0.06",
+    "fairness/h6_seed37_original_within_month_shuffle_lambda0.06",
+    "fairness/h6_seed51_original_actual_wind_lambda0.06",
+    "fairness/h6_seed51_original_constant_north_lambda0.06",
+    "fairness/h6_seed51_original_full_shuffle_lambda0.06",
+    "fairness/h6_seed51_original_laplacian_lambda0.06",
+    "fairness/h6_seed51_original_reverse_wind_lambda0.06",
+    "fairness/h6_seed51_original_within_month_shuffle_lambda0.06",
+    "fairness/h6_seed79_original_actual_wind_lambda0.06",
+    "fairness/h6_seed79_original_constant_north_lambda0.06",
+    "fairness/h6_seed79_original_full_shuffle_lambda0.06",
+    "fairness/h6_seed79_original_laplacian_lambda0.06",
+    "fairness/h6_seed79_original_reverse_wind_lambda0.06",
+    "fairness/h6_seed79_original_within_month_shuffle_lambda0.06",
+    "graph/h12_seed11_original",
+    "graph/h12_seed11_rewired",
+    "graph/h12_seed11_self_loops",
+    "graph/h12_seed23_original",
+    "graph/h12_seed23_rewired",
+    "graph/h12_seed23_self_loops",
+    "graph/h12_seed37_original",
+    "graph/h12_seed37_rewired",
+    "graph/h12_seed37_self_loops",
+    "graph/h12_seed51_original",
+    "graph/h12_seed51_rewired",
+    "graph/h12_seed51_self_loops",
+    "graph/h12_seed79_original",
+    "graph/h12_seed79_rewired",
+    "graph/h12_seed79_self_loops",
+    "graph/h1_seed11_original",
+    "graph/h1_seed11_rewired",
+    "graph/h1_seed11_self_loops",
+    "graph/h1_seed23_original",
+    "graph/h1_seed23_rewired",
+    "graph/h1_seed23_self_loops",
+    "graph/h1_seed37_original",
+    "graph/h1_seed37_rewired",
+    "graph/h1_seed37_self_loops",
+    "graph/h1_seed51_original",
+    "graph/h1_seed51_rewired",
+    "graph/h1_seed51_self_loops",
+    "graph/h1_seed79_original",
+    "graph/h1_seed79_rewired",
+    "graph/h1_seed79_self_loops",
+    "graph/h24_seed11_original",
+    "graph/h24_seed11_rewired",
+    "graph/h24_seed11_self_loops",
+    "graph/h24_seed23_original",
+    "graph/h24_seed23_rewired",
+    "graph/h24_seed23_self_loops",
+    "graph/h24_seed37_original",
+    "graph/h24_seed37_rewired",
+    "graph/h24_seed37_self_loops",
+    "graph/h24_seed51_original",
+    "graph/h24_seed51_rewired",
+    "graph/h24_seed51_self_loops",
+    "graph/h24_seed79_original",
+    "graph/h24_seed79_rewired",
+    "graph/h24_seed79_self_loops",
+    "graph/h3_seed11_original",
+    "graph/h3_seed11_rewired",
+    "graph/h3_seed11_self_loops",
+    "graph/h3_seed23_original",
+    "graph/h3_seed23_rewired",
+    "graph/h3_seed23_self_loops",
+    "graph/h3_seed37_original",
+    "graph/h3_seed37_rewired",
+    "graph/h3_seed37_self_loops",
+    "graph/h3_seed51_original",
+    "graph/h3_seed51_rewired",
+    "graph/h3_seed51_self_loops",
+    "graph/h3_seed79_original",
+    "graph/h3_seed79_rewired",
+    "graph/h3_seed79_self_loops",
+    "graph/h6_seed11_original",
+    "graph/h6_seed11_rewired",
+    "graph/h6_seed11_self_loops",
+    "graph/h6_seed23_original",
+    "graph/h6_seed23_rewired",
+    "graph/h6_seed23_self_loops",
+    "graph/h6_seed37_original",
+    "graph/h6_seed37_rewired",
+    "graph/h6_seed37_self_loops",
+    "graph/h6_seed51_original",
+    "graph/h6_seed51_rewired",
+    "graph/h6_seed51_self_loops",
+    "graph/h6_seed79_original",
+    "graph/h6_seed79_rewired",
+    "graph/h6_seed79_self_loops",
+    "lag/h12_seed11_lag24",
+    "lag/h12_seed23_lag24",
+    "lag/h12_seed37_lag24",
+    "lag/h12_seed51_lag24",
+    "lag/h12_seed79_lag24",
+    "lag/h1_seed11_lag24",
+    "lag/h1_seed23_lag24",
+    "lag/h1_seed37_lag24",
+    "lag/h1_seed51_lag24",
+    "lag/h1_seed79_lag24",
+    "lag/h24_seed11_lag24",
+    "lag/h24_seed23_lag24",
+    "lag/h24_seed37_lag24",
+    "lag/h24_seed51_lag24",
+    "lag/h24_seed79_lag24",
+    "lag/h3_seed11_lag24",
+    "lag/h3_seed23_lag24",
+    "lag/h3_seed37_lag24",
+    "lag/h3_seed51_lag24",
+    "lag/h3_seed79_lag24",
+    "lag/h6_seed11_lag24",
+    "lag/h6_seed23_lag24",
+    "lag/h6_seed37_lag24",
+    "lag/h6_seed51_lag24",
+    "lag/h6_seed79_lag24"
+  ],
+  "n_test_cells": 140
+}
