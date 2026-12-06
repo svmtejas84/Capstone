@@ -26,12 +26,14 @@ from pathlib import Path
 import torch
 from torch import nn
 
-from context import LondonContext
+from context import DATA, PROTOCOL, RUNS, SELECTION, LondonContext
 
 LONDON = Path(__file__).resolve().parents[1]
-V2 = LONDON/'data/processed/model/protocol_v2'
-RUNS2 = LONDON/'results/protocol_v2'
-SELECTION2 = RUNS2/'VALIDATION_SELECTION.json'
+if PROTOCOL == 'v1':  # protocol v2 ran on the v1 arrays and kept its own folders
+    V2, RUNS2 = LONDON/'data/processed/model/protocol_v2', LONDON/'results/protocol_v2'
+    SELECTION2 = RUNS2/'VALIDATION_SELECTION.json'; TRAIN2 = V2/'training'
+else:  # v3 and later: one folder per protocol; attention cells kept apart from the GINEConv-GRU cells
+    V2, RUNS2, SELECTION2, TRAIN2 = DATA, RUNS, SELECTION, DATA/'training_attn'
 
 
 class STAttention(nn.Module):
@@ -82,7 +84,7 @@ class AttentionContext(LondonContext):
 
     def batches(self, name, shuffle_seed=None):
         if name == 'test' and not SELECTION2.exists():
-            raise PermissionError('v2 test (post-test 2024) is locked until results/protocol_v2/VALIDATION_SELECTION.json is committed')
+            raise PermissionError(f'test is locked until {SELECTION2} is committed')
         return super().batches(name, shuffle_seed)
 
 

@@ -182,7 +182,7 @@ def run(stage):
 
 def score_test():
     if not SELECTION2.exists():
-        sys.exit('post-test 2024 scoring is locked until results/protocol_v2/VALIDATION_SELECTION.json is committed')
+        sys.exit(f'test scoring is locked until {SELECTION2} is committed')
     for h in HORIZONS:
         d = Data(h, splits=('test',)); t, s = d.pairs['test']
         for seed in SEEDS:

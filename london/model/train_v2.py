@@ -23,11 +23,10 @@ from pathlib import Path
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from attention import RUNS2, V2, AttentionContext  # noqa: E402
+from attention import RUNS2, TRAIN2, AttentionContext  # noqa: E402
 from context import HORIZONS, SEEDS  # noqa: E402
 from train import atomic_json, seed_all, train_cell  # noqa: E402
 
-TRAIN2 = V2/'training'
 LOOKBACKS = [24, 48]
 LRS = [0.0003, 0.001, 0.003]
 GRID_FILE = RUNS2/'attn_grid_selection.json'

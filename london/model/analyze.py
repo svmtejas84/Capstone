@@ -94,7 +94,7 @@ def label(r, seeds_better=None):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--split', choices=['test', 'validation'], default='test'); a = ap.parse_args()
     if a.split == 'test' and not SELECTION.exists():
-        sys.exit('test is locked until results/protocol_v1/VALIDATION_SELECTION.json is committed')
+        sys.exit(f'test is locked until {SELECTION} is committed')
     sel = json.loads(SELECTION.read_text()) if SELECTION.exists() else None
     pred_dir = TRAIN.parent/('test_predictions' if a.split == 'test' else 'validation_predictions')
     best = sel['verdict']['comparator_best_baseline'] if sel else {

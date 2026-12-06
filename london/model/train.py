@@ -26,10 +26,10 @@ import numpy as np
 import torch
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from context import HORIZONS, RUNS, SEEDS, LondonContext  # noqa: E402
+from context import DATA, HORIZONS, RUNS, SEEDS, LondonContext  # noqa: E402
 from src.stpignn.physics_v2 import batched_penalty  # noqa: E402
 
-TRAIN=Path(__file__).resolve().parents[1]/'data/processed/model/protocol_v1/training'
+TRAIN=DATA/'training'
 LRS=[0.0001,0.0003,0.001,0.003]
 FAMILIES=['actual_wind','within_month_shuffle','full_shuffle','reverse_wind','constant_north','laplacian']
 STRENGTHS=[0.06,0.3,1.0]

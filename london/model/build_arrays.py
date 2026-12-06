@@ -12,6 +12,7 @@ are copied into the array but nothing here reads or summarises them.
 """
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -21,11 +22,16 @@ from pyproj import Transformer
 
 ROOT=Path(__file__).resolve().parents[1]
 CLEAN=ROOT/'data/processed/cleaned/london_pm25'
-NETWORK=ROOT/'results/protocol_v1/network.csv'
-OUT=ROOT/'data/processed/model/protocol_v1'
-PERIODS={'train':('2021-01-01T00:00:00Z','2022-12-31T23:00:00Z'),
-         'validation':('2023-01-01T00:00:00Z','2023-12-31T23:00:00Z'),
-         'test':('2024-01-01T00:00:00Z','2024-12-31T23:00:00Z')}
+PROTOCOL=os.environ.get('LONDON_PROTOCOL','v1')  # v3: docs/LONDON_PROTOCOL_V3.md
+NETWORK=ROOT/f'results/protocol_{PROTOCOL}/network.csv'
+OUT=ROOT/f'data/processed/model/protocol_{PROTOCOL}'
+PERIODS={'v1':{'train':('2021-01-01T00:00:00Z','2022-12-31T23:00:00Z'),
+               'validation':('2023-01-01T00:00:00Z','2023-12-31T23:00:00Z'),
+               'test':('2024-01-01T00:00:00Z','2024-12-31T23:00:00Z')},
+         'v3':{'train':('2021-01-01T00:00:00Z','2023-12-31T23:00:00Z'),
+               'validation':('2024-01-01T00:00:00Z','2024-12-31T23:00:00Z'),
+               'test':('2025-01-01T00:00:00Z','2025-12-31T23:00:00Z')}}[PROTOCOL]
+LAST_YEAR=int(PERIODS['test'][1][:4])
 EMBARGO_HOURS=24
 POLLUTANT_INPUTS=[('pm25','pm25_target','pm25_target_valid','pm25_target_age_h'),
                   ('pm10','PM10m_clean','PM10m_valid','PM10m_age_h'),
@@ -41,7 +47,7 @@ def sha(path):
 
 def load(stations):
     frames=[]
-    for year in range(2021,2025):
+    for year in range(2021,LAST_YEAR+1):
         path=CLEAN/f'year={year}'/f'london_pm25_clean_{year}.parquet'
         cols=['source_station_id','utc_timestamp','latitude_wgs84','longitude_wgs84','surface_elevation_m_egm2008']
         cols+=[c for _,v,m,a in POLLUTANT_INPUTS for c in (v,m,a)]+WEATHER+['era5_available']
@@ -55,16 +61,16 @@ def grid(frame,column,times,stations,dtype=np.float32):
 
 
 def main():
-    stations=sorted(pd.read_csv(NETWORK).site_code)
+    network=pd.read_csv(NETWORK);stations=sorted(network.site_code)
     frame=load(stations)
-    times=pd.date_range('2021-01-01',periods=(pd.Timestamp('2025-01-01')-pd.Timestamp('2021-01-01'))//pd.Timedelta('1h'),
+    times=pd.date_range('2021-01-01',periods=(pd.Timestamp(f'{LAST_YEAR+1}-01-01')-pd.Timestamp('2021-01-01'))//pd.Timedelta('1h'),
                         freq='h',tz='UTC')
     if frame.duplicated(['source_station_id','utc_timestamp']).any():
         raise ValueError('duplicate station-hour')
     if len(frame)!=len(times)*len(stations):
         raise ValueError(f'expected {len(times)*len(stations)} rows, got {len(frame)}')
     if not frame.era5_available.all():
-        raise ValueError('ERA5 incomplete for 2021-2024')
+        raise ValueError(f'ERA5 incomplete for 2021-{LAST_YEAR}')
     train=np.asarray((times>=PERIODS['train'][0])&(times<=PERIODS['train'][1]))
 
     target=grid(frame,'pm25_target',times,stations)
@@ -107,24 +113,26 @@ def main():
 
     assert np.isfinite(features).all() and np.isfinite(anchor).all()
     logy=np.log1p(np.clip(target[train][observed[train]],0,None))
-    fit={'protocol':'docs/LONDON_PROTOCOL_V1.md','periods':PERIODS,'embargo_hours':EMBARGO_HOURS,
+    fit={'protocol':f'docs/LONDON_PROTOCOL_{PROTOCOL.upper()}.md','periods':PERIODS,'embargo_hours':EMBARGO_HOURS,
          'history_hours':12,'horizons':[1,3,6,12,24],'feature_names':names,'n_causally_lagged_channels':n_lagged,
          'target_log1p_mean':float(logy.mean()),'target_log1p_sd':float(logy.std()),
          'target_train_sd':float(np.clip(target[train][observed[train]],0,None).std()),
-         'channel_stats_train_only':stats,'stations':stations,'crs':'EPSG:32630'}
+         'channel_stats_train_only':stats,'stations':stations,'crs':'EPSG:32630',
+         **({'scored_stations':{k:sorted(network.site_code[network[f'scored_{k}']]) for k in ('validation','test')}}
+            if 'scored_test' in network else {})}
     OUT.mkdir(parents=True,exist_ok=True)
-    arrays=OUT/'london_v1_causal_arrays.npz'
-    tmp=OUT/'london_v1_causal_arrays.tmp.npz'
+    arrays=OUT/f'london_{PROTOCOL}_causal_arrays.npz'
+    tmp=OUT/f'london_{PROTOCOL}_causal_arrays.tmp.npz'
     np.savez_compressed(tmp,times_ns=times.asi8,station_ids=np.array(stations),coordinates=np.column_stack([x,y]).astype(np.float32),
                         elevation_m=elevation,features=features,observed_target=target,observed_mask=observed,
                         input_observed_mask=input_observed,input_anchor=anchor,wind_u=u,wind_v=v,feature_names=np.array(names))
     tmp.replace(arrays)
     fit['arrays_sha256']=sha(arrays)
-    (OUT/'london_v1_fit.json').write_text(json.dumps(fit,indent=2)+'\n')
+    (OUT/f'london_{PROTOCOL}_fit.json').write_text(json.dumps(fit,indent=2)+'\n')
     summary={'shape':list(features.shape),'stations':len(stations),'channels':names,
              'observed_targets_by_period':{k:int(observed[np.asarray((times>=a)&(times<=b))].sum()) for k,(a,b) in PERIODS.items()},
              'arrays':str(arrays.relative_to(ROOT)),'sha256':fit['arrays_sha256']}
-    results=ROOT/'results/protocol_v1';results.mkdir(parents=True,exist_ok=True)
+    results=ROOT/f'results/protocol_{PROTOCOL}';results.mkdir(parents=True,exist_ok=True)
     (results/'arrays_summary.json').write_text(json.dumps({**summary,'fit':{k:v for k,v in fit.items() if k!='feature_names'}},indent=2)+'\n')
     print(json.dumps(summary,indent=1))
 

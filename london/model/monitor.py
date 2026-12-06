@@ -8,9 +8,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from context import DATA, PROTOCOL
+
 LONDON=Path(__file__).resolve().parents[1]
-TRAIN=LONDON/'data/processed/model/protocol_v1/training'
-LOG=LONDON/'logs/runs/protocol_v1_training.log'
+TRAIN=DATA/'training'
+LOG=LONDON/f'logs/runs/protocol_{PROTOCOL}_training.log'
 STAGES={'lr':20,'graph':75,'lag':25,'cross':10,'fairness':90}
 
 
@@ -48,8 +50,8 @@ def launch():
     """Start the campaign in the background (survives closing the notebook). Safe to call twice."""
     if running():
         return 'already running'
-    cmd=('cd {repo} && PYTHONPATH=london/.deps:bangalore setsid nohup python -u london/model/train.py --stage all '
-         '>> {log} 2>&1 < /dev/null &').format(repo=LONDON.parent,log=LOG)
+    cmd=('cd {repo} && LONDON_PROTOCOL={proto} PYTHONPATH=london/.deps:bangalore setsid nohup python -u london/model/train.py --stage all '
+         '>> {log} 2>&1 < /dev/null &').format(repo=LONDON.parent,log=LOG,proto=PROTOCOL)
     subprocess.run(['bash','-c',cmd],check=True)
     time.sleep(3)
     return 'started' if running() else f'did not start; see {LOG}'

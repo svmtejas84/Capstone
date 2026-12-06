@@ -8,11 +8,12 @@ from pathlib import Path
 
 import pandas as pd
 
+from attention import RUNS2, TRAIN2, V2
+from context import PROTOCOL
+
 LONDON = Path(__file__).resolve().parents[1]
-V2 = LONDON/'data/processed/model/protocol_v2'
-RUNS2 = LONDON/'results/protocol_v2'
-TRAIN2 = V2/'training'
-LOGS = {'lgbm': LONDON/'logs/runs/protocol_v2_lgbm.log', 'attn': LONDON/'logs/runs/protocol_v2_attn.log'}
+TAG = 'v2' if PROTOCOL == 'v1' else PROTOCOL
+LOGS = {'lgbm': LONDON/f'logs/runs/protocol_{TAG}_lgbm.log', 'attn': LONDON/f'logs/runs/protocol_{TAG}_attn.log'}
 EXPECTED = {'lgbm grid': 20, 'lgbm seeds': 25, 'attn grid': 30, 'attn seeds': 20, 'attn self': 25}
 
 
@@ -58,8 +59,8 @@ def launch_attn():
     """Start the attention campaign in the background (survives closing the notebook). Safe to call twice."""
     if running()['attn']:
         return 'already running'
-    cmd = ('cd {repo} && PYTHONPATH=london/.deps:bangalore setsid nohup python -u london/model/train_v2.py --stage all '
-           '>> {log} 2>&1 < /dev/null &').format(repo=LONDON.parent, log=LOGS['attn'])
+    cmd = ('cd {repo} && LONDON_PROTOCOL={proto} PYTHONPATH=london/.deps:bangalore setsid nohup python -u london/model/train_v2.py --stage all '
+           '>> {log} 2>&1 < /dev/null &').format(repo=LONDON.parent, log=LOGS['attn'], proto=PROTOCOL)
     subprocess.run(['bash', '-c', cmd], check=True); time.sleep(3)
     return 'started' if running()['attn'] else f"did not start; see {LOGS['attn']}"
 

@@ -1,6 +1,6 @@
 # London protocol v3: all the data, every model, a clean 2025 test (plan, 2026-12-06)
 
-**Status: plan, written before any 2025 PM2.5 value or 2025 model input was examined.** The only 2025 information looked at so far is which station-hours have a valid ratified PM2.5 value (the coverage mask), for the 21 v1 stations. Tejas asked to "use all the data and go with everything" and to see the plan first.
+**Status: plan (amended 14:10 UTC with the 25% training-coverage rule for network stations, still before any 2025 value was read), written before any 2025 PM2.5 value or 2025 model input was examined.** The only 2025 information looked at so far is which station-hours have a valid ratified PM2.5 value (the coverage mask), for the 21 v1 stations. Tejas asked to "use all the data and go with everything" and to see the plan first.
 
 ## Why a v3
 
@@ -13,7 +13,7 @@
 | Item | v3 choice | Reason |
 |---|---|---|
 | Years | 2021-01-01 to 2025-12-31 (ratified). 2026 Jan–Oct as a secondary, labelled **provisional**. | All ratified data available. 2026 is mostly provisional (about 3% ratified), so it cannot be the main test. |
-| Stations (inputs) | **Every LAQN site with ratified PM2.5 in 2021–2025** inside the ERA5 box (about 45–50 sites, from an inventory run first). Each site is an input node with value/valid/age channels; missing hours stay zero + mask. | More stations give the spatial models more to work with and keep the network dense in 2025 when the old sites thin out. |
+| Stations (inputs) | Universe: **every LAQN site with PM2.5 observed in 2021 or later** (71 sites, from the archive inventory; all inside the ERA5 box). Model network: those with **≥ 25% valid ratified PM2.5 hours in 2021–2023**, so the model has seen each input station in training; exact-coordinate aliases keep the better-covered site (`model/select_network_v3.py`, masks only). Missing hours stay zero + mask. | More stations give the spatial models more to work with and keep the network denser in 2025. A site that only opens in 2025 has no training history, so feeding it in would show the models inputs they never learned to use. |
 | Stations (scored) | Validation: sites with ≥ 50% valid PM2.5 hours in 2024. Test: sites with ≥ 50% in 2025. Decided from coverage masks only, before any value is read. Every result is also reported on all sites with any data. | Same rule as v1, applied per period. |
 | Channels | PM2.5 (target), PM10, NO2 (value, valid, age); ERA5 per site (u10, v10, t2m, RH, pressure, precipitation); elevation; FINE ÷ 1.06 for Fidas gaps where PM25m is missing. | Same as v1. |
 | QA | Ratified only for targets and inputs (provisional only in the 2026 secondary). Negatives kept. | Same as v1. |

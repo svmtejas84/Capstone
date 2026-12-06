@@ -10,6 +10,7 @@ validation selection).
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -24,9 +25,13 @@ from src.stpignn.evaluation import evaluate_arrays  # noqa: E402
 from src.stpignn.models_v2 import make_model  # noqa: E402
 from src.stpignn.station_graph import directed_knn_graph  # noqa: E402
 
-ARR=LONDON/'data/processed/model/protocol_v1/london_v1_causal_arrays.npz'
-FIT=LONDON/'data/processed/model/protocol_v1/london_v1_fit.json'
-RUNS=LONDON/'results/protocol_v1'
+# Protocol version: v1 (default; 21 stations, test 2024) or v3 (all stations, test 2025).
+# Set LONDON_PROTOCOL=v3 in the environment to point every script at the v3 data.
+PROTOCOL=os.environ.get('LONDON_PROTOCOL','v1')
+DATA=LONDON/f'data/processed/model/protocol_{PROTOCOL}'
+ARR=DATA/f'london_{PROTOCOL}_causal_arrays.npz'
+FIT=DATA/f'london_{PROTOCOL}_fit.json'
+RUNS=LONDON/f'results/protocol_{PROTOCOL}'
 SELECTION=RUNS/'VALIDATION_SELECTION.json'
 CONE=np.deg2rad(37.5)
 SEEDS=[11,23,37,51,79]          # Bengaluru V3/V5 seeds
@@ -85,13 +90,17 @@ class LondonContext:
         self._set_edges(edge)
         self._wind(z['wind_u'],z['wind_v'])
         self.train_period=self._period('train')
+        # v3: only stations meeting the coverage rule for a period are scored there (all are inputs)
+        scored=fit.get('scored_stations',{})
+        self.scored={k:np.isin(self.station_ids,scored[k]) if k in scored else np.ones(self.n,bool)
+                     for k in ('train','validation','test')}
         self.hours={}
         for name in ('train','validation','test'):
             period=self._period(name)
             if name!='train':  # 24 h embargo: first targets of a later period are skipped
                 start=np.flatnonzero(period)[0];period[start:start+int(fit['embargo_hours'])]=False
             period[:self.history-1+horizon]=False
-            eligible=self.observed&period[:,None]
+            eligible=self.observed&period[:,None]&self.scored[name][None,:]
             if name!='test':
                 idx=np.maximum(np.arange(len(self.times))-horizon,0)
                 eligible&=self.input_observed[idx]
@@ -147,7 +156,7 @@ class LondonContext:
 
     def batches(self,name,shuffle_seed=None):
         if name=='test' and not SELECTION.exists():
-            raise PermissionError('test is locked until results/protocol_v1/VALIDATION_SELECTION.json is committed')
+            raise PermissionError(f'test is locked until results/protocol_{PROTOCOL}/VALIDATION_SELECTION.json is committed')
         hours=self.hours[name].copy()
         if shuffle_seed is not None:np.random.default_rng(shuffle_seed).shuffle(hours)
         bs=int(self.cfg['neural_batch_size'])
@@ -169,7 +178,7 @@ class LondonContext:
                 x[:,-1,:,k+2]=np.minimum(age,168)/168
                 assert np.all(source<cutoff[:,None])
             y=torch.as_tensor(np.nan_to_num(self.y[index],nan=0).copy(),device=self.device)
-            valid=self.observed[index].copy()
+            valid=self.observed[index]&self.scored[name][None,:]
             if name!='test':valid&=self.input_observed[cutoff]
             yield (index,torch.as_tensor(x,device=self.device),y,torch.as_tensor(valid,device=self.device),
                    torch.as_tensor(self.anchor[cutoff].copy(),device=self.device),

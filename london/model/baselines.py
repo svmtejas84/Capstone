@@ -21,10 +21,10 @@ import numpy as np
 from sklearn.linear_model import Ridge
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from context import HORIZONS, RUNS, SELECTION, LondonContext  # noqa: E402
+from context import DATA, HORIZONS, RUNS, SELECTION, LondonContext  # noqa: E402
 from src.stpignn.evaluation import evaluate_arrays  # noqa: E402
 
-OUT=Path(__file__).resolve().parents[1]/'data/processed/model/protocol_v1/baselines'
+OUT=DATA/'baselines'
 
 
 def scored_pairs(ctx,split):
@@ -66,7 +66,7 @@ def predictions(ctx,t,s):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--split',choices=['validation','test'],default='validation');a=p.parse_args()
     if a.split=='test' and not SELECTION.exists():
-        sys.exit('test is locked until results/protocol_v1/VALIDATION_SELECTION.json is committed')
+        sys.exit(f'test is locked until {SELECTION} is committed')
     OUT.mkdir(parents=True,exist_ok=True);rows=[]
     for h in HORIZONS:
         ctx=LondonContext(h,'original',device='cpu')
