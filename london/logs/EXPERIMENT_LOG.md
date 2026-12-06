@@ -70,3 +70,6 @@ Smoke passes for L24, L48 and self-only: finite loss and gradients, 99,009 param
 
 ### 2026-12-06 ~10:05 — LightGBM campaign started (CPU)
 `python -u london/model/lgbm.py --stage all` in the background (16 threads), log `logs/runs/protocol_v2_lgbm.log`. 84 features, ~294k training rows per horizon, 15–25 s per fit. Causality spot check: the T−24 feature is all-missing at h = 24, as it must be. First grid (1 h, seed 11): l2/31 1.957, l2/127 1.952, l1/31 1.945, l1/127 1.945 µg/m³, against the v1 5-seed mean of 2.062 and ridge 2.266 on 2023. Validation only.
+
+### 2026-12-06 — LightGBM campaign complete (45 fits, CPU)
+5-seed mean validation MAE (µg/m³) on 2023, LightGBM / v1 model 5-seed mean / ridge: 1 h 1.943 / 2.062 / 2.266; 3 h 2.524 / 2.640 / 2.917; 6 h 2.947 / 3.118 / 3.402; 12 h 3.341 / 3.448 / 3.699; 24 h 3.670 / 3.695 / 3.789. LightGBM is ahead of the v1 model by 0.11–0.17 at 1–12 h and 0.03 at 24 h. Validation chose settings and trees for both, so this is optimistic; bootstrap comparison follows once the attention model is trained. Test touched: no. At the time of this entry another user was using the V100 (88%, 7.9 GiB), so the attention campaign has not started.
