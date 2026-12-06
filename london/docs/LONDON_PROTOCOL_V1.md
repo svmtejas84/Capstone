@@ -35,3 +35,14 @@ Secondary analyses (unseen-location test, station-density curve) are deferred to
 ## Test-set rule
 
 The 2024 test year is used only (a) as a coverage mask for decision 1 (already done) and (b) once, for final scoring after validation selection is committed. Any change to this protocol after test scoring is an amendment and must be labelled as post-test.
+
+## Verdict rule: "does the Bengaluru model work with rich data?" (fixed 2026-12-06, before any London model result was examined)
+
+This was added after only validation MAEs for the simple baselines and the first learning-rate epochs were visible. No neural model comparison and no test-year value had been seen.
+
+* **Model:** the Bengaluru GINEConv-GRU on the original graph, no penalty, at the validation-selected learning rate. **Ensemble** = mean prediction of the 5 seeds.
+* **Comparator:** the **best simple baseline per horizon, chosen on 2023 validation** from persistence, same-hour-yesterday, climatology, station train mean and ridge. Choosing on validation, not test, stops the comparator being cherry-picked.
+* **Test:** 2024, scored once, on the common scored pairs. The statistic is the paired difference in MAE (model minus baseline), with a 95% CI from 2,000 seven-day moving-block bootstrap resamples. Holm correction is applied across the 5 horizons.
+* **"Works"** = the CI is entirely below 0 at a horizon, with 5/5 seeds individually better. **"Does not beat simple baselines"** = the CI is entirely above 0. Anything else is **inconclusive** at that horizon. The overall verdict is reported per horizon. It is not averaged into one number.
+* RQ1–RQ3 (graph, daily lag, wind penalty) are answered with the same CI rule, inside their own Holm families, exactly as in Bengaluru V5.
+* Stronger candidate architectures may be added to the scored list only if they are committed in `VALIDATION_SELECTION.json` before the test is unlocked. They do not change this verdict.

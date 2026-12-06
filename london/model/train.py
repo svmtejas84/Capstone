@@ -172,6 +172,12 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--stage',required=True,
         choices=['smoke','lr','graph','lag','cross','fairness','all']);a=p.parse_args()
     RUNS.mkdir(parents=True,exist_ok=True)
+    if a.stage!='smoke':  # one campaign at a time: cells are shared on disk
+        import fcntl
+        TRAIN.mkdir(parents=True,exist_ok=True)
+        lock=(TRAIN/'campaign.lock').open('w')
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:sys.exit('another London training campaign is already running')
     stages=['lr','graph','lag','cross','fairness'] if a.stage=='all' else [a.stage]
     for stage in stages:
         if stage=='smoke':stage_smoke()
