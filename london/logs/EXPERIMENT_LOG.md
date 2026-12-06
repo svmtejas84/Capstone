@@ -73,3 +73,12 @@ Smoke passes for L24, L48 and self-only: finite loss and gradients, 99,009 param
 
 ### 2026-12-06 — LightGBM campaign complete (45 fits, CPU)
 5-seed mean validation MAE (µg/m³) on 2023, LightGBM / v1 model 5-seed mean / ridge: 1 h 1.943 / 2.062 / 2.266; 3 h 2.524 / 2.640 / 2.917; 6 h 2.947 / 3.118 / 3.402; 12 h 3.341 / 3.448 / 3.699; 24 h 3.670 / 3.695 / 3.789. LightGBM is ahead of the v1 model by 0.11–0.17 at 1–12 h and 0.03 at 24 h. Validation chose settings and trees for both, so this is optimistic; bootstrap comparison follows once the attention model is trained. Test touched: no. At the time of this entry another user was using the V100 (88%, 7.9 GiB), so the attention campaign has not started.
+
+### 2026-12-06 12:34 — Attention campaign started (GPU)
+Tejas: "go". `python -u london/model/train_v2.py --stage all` (pid 1190569), log `logs/runs/protocol_v2_attn.log`, sharing the V100 with another user (~75 s per fit, ~1.5 h for 73 fits). First grid cell (1 h, L24, LR 3e-4, seed 11): validation MAE 1.905, reached the 30-epoch cap (kept, as in v1).
+
+### 2026-12-06 ~13:50 — Attention campaign complete (75 fits) and validation comparison
+Chosen per horizon (seed 11 grid): 1 h L48 LR 1e-3; 3 h L24 3e-4; 6 h L48 3e-4; 12 h L24 3e-4; 24 h L24 3e-4. 5-seed ensembles on 2023 validation, MAE (µg/m³), v1 / LightGBM / attention / attention self-only: 1 h 2.048 / 1.938 / 1.863 / 2.001; 3 h 2.617 / 2.517 / 2.520 / 2.586; 6 h 3.081 / 2.938 / 3.046 / 3.040; 12 h 3.414 / 3.330 / 3.410 / 3.385; 24 h 3.670 / 3.665 / 3.707 / 3.648. Bootstrap + Holm (`results/protocol_v2/analysis_validation.md`): LightGBM beats v1 at 1–12 h (not 24 h); attention beats v1 at 1 and 3 h only; attention beats its self-only control at 1 and 3 h, so other stations help at short horizons and not beyond 6 h. Validation chose settings for all models, so this is optimistic. Test touched: no.
+
+### 2026-12-06 — v2 selection committed
+`compare_v2.py select --write` → `results/protocol_v2/VALIDATION_SELECTION.json` (LightGBM settings and model hashes, attention lookback/LR and checkpoint hashes). Committed before any v2 model reads 2024.
