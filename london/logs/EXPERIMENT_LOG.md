@@ -48,3 +48,12 @@ Test touched: no. Next: commit `VALIDATION_SELECTION.json`, then score 2024 once
 ### 2026-12-06 09:30 — Selection and analysis code ready (test still locked)
 `model/write_selection.py` (dry run prints the selection; `--write` creates `VALIDATION_SELECTION.json`, which unlocks test), `model/score_test.py` (scores every committed cell on 2024 once, hash-checked) and `model/analyze.py` (5-seed ensembles, 7-day block bootstrap CIs, 7-day sign-flip p, Holm). Dry-run selection: ridge is the comparator at all horizons; every penalty family selects λ = 0.06.
 Code path checked on **validation** predictions (re-scored from `best.pt`, matching each `COMPLETE.json` MAE). The validation ensemble beats ridge at every horizon (−0.12 to −0.32 µg/m³, CIs below 0, 5/5 seeds). Validation was used for selection, so this is optimistic and is not the verdict. Waiting for Tejas: unlock 2024 now, or add candidate models first.
+
+### 2026-12-06 09:35 — Selection committed, then 2024 scored once
+Tejas: "let's finish scoring now". `VALIDATION_SELECTION.json` committed as `b6fce10` (local; not yet pushed because pushes need Tejas's explicit "push"). Then `score_test.py` scored the 140 committed cells, `baselines.py --split test` scored the baselines, and `analyze.py --split test` ran. Full tables: `results/protocol_v1/analysis_test.md`. Test touched: **yes, once**. Anything after this point is post-test.
+
+**Verdict (Bengaluru GINEConv-GRU, 5-seed ensemble vs ridge, 2024):** **works at all five horizons.** MAE difference (µg/m³, 95% block-bootstrap CI): 1 h −0.179 [−0.246, −0.127]; 3 h −0.221 [−0.288, −0.159]; 6 h −0.232 [−0.316, −0.150]; 12 h −0.184 [−0.272, −0.098]; 24 h −0.102 [−0.165, −0.042]. Holm p = 0.0005 everywhere; 5/5 seeds beat ridge at every horizon. Relative gain 8% at 1 h, 7% at 3–6 h, 5% at 12 h, 3% at 24 h.
+**RQ1 graph:** inconclusive everywhere. The real London graph is indistinguishable from a degree-preserving rewired graph (|Δ| ≤ 0.008), and not reliably better than self-loops.
+**RQ2 daily lag:** inconclusive everywhere (|Δ| ≤ 0.011); the small validation gain did not carry to 2024.
+**RQ3 wind penalty:** inconclusive. Real wind is 0.008–0.020 better than each fake-wind control in point terms, but no difference survives Holm; versus no penalty, −0.002.
+**Reading:** the model's advantage over strong simple baselines is real and replicates with rich data, but it comes from the learned temporal model on multi-pollutant and weather inputs, not from the graph topology, the daily-lag channel or the wind physics.
