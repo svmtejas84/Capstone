@@ -1,0 +1,19 @@
+{
+  "metadata_sites_pm25": 85,
+  "site_years_downloaded": 210,
+  "site_years_required": 210,
+  "sites_complete": 85,
+  "two_year_hour_coverage_candidates": 35,
+  "verified_eligible": null,
+  "candidate_site_types": {
+    "Suburban": 2,
+    "Urban Background": 8,
+    "Roadside": 21,
+    "Industrial": 2,
+    "Kerbside": 2
+  },
+  "python": "3.9.7",
+  "requests": "2.32.5",
+  "beautifulsoup4": "4.10.0",
+  "source": "https://api.erg.ic.ac.uk/AirQuality/Information/MonitoringSiteSpecies/GroupName=London/Json"
+}

@@ -1,0 +1,18 @@
+# Forecast-origin information contract — L1C candidate
+
+At UTC origin `t` and horizon `h ∈ {1,3,6,12,24} h`, define `Ĉ(t+h)=f(I_t)`. `I_t` contains only static facts and dynamic **versions** proven to have been accessible no later than `t`. Event/valid time is not release time. A train/validation/test label may be finalized after `t`; its retrospective use for scoring does not make it an input.
+
+For each dynamic record store `source_id`, source version, measured variable/unit, measurement interval `[start,end)`, source label/valid time, original forecast cycle/issue time if forecast, first publication/availability time of that version, any revision/finalization time, QA state at that publication, archive retrieval time, and evidence for each timestamp. Use timezone-aware UTC throughout. The LAQN [download help](https://www.londonair.org.uk/london/asp/datasite.asp?info=help) says hourly labels are **interval starts**: a `12:00` label covers `[12:00,13:00)`. Its [ratification page](https://www.londonair.org.uk/london/asp/datasite.asp?info=rati) describes automatic hourly checks, daily manual review and final ratification usually six months to a year later. The archived 2026 retrieval time is not a 2016–2025 first-publication time.
+
+| Classification | Required evidence | Strict primary use |
+|---|---|---|
+| VERIFIED AVAILABLE | Historical snapshot/version plus its first publication timestamp establishes `interval_end ≤ publication ≤ t`, or, for a forecast, `issue ≤ publication ≤ t`. | Allowed, subject to QA and unit policy. |
+| AVAILABLE UNDER DOCUMENTED LATENCY ASSUMPTION | Provider documents a period/product-specific maximum lag; individual first-publication timestamps absent. A conservative release bound is applied. | Separate labelled sensitivity only, after supervisor approval. |
+| RETROSPECTIVE ONLY | Later corrected/ratified or reanalysis value exists, with no proof that this exact version was then available. | Excluded from strict primary dynamic inputs. |
+| UNKNOWN | Timing, source convention or version cannot be established. | Excluded from strict primary dynamic inputs. |
+
+For observations, `eligible(x,t)` requires both interval end and **first publication of the exact consumed version** at or before `t`. For forecasts, select the latest eligible forecast **cycle** whose full product/step was published by `t`; never choose by valid time alone. A forecast issued at `t+1` is ineligible at `t`, even if it predicts an earlier horizon. For a known future valid time, a previously issued forecast is allowed. Delayed LAQN R is not automatically eligible because its measurement was earlier. An age indicator is `t − first_available_time`, not merely `t − measurement_label`.
+
+Static calendar terms are known at `t`; coordinates and site metadata must be historically valid at `t`; the 2021 DSM is a static modern map with temporal and surface-height limitations. Training-only normalization and missing-input encoding must not read post-origin values. Unknown availability is represented as missing to the model and cannot be silently backfilled. The 12-row historical input window and corrected 37.5° wind half-cone remain unchanged. The Bengaluru half-hour `Asia/Kolkata` weather logic in `src/stpignn/data_v2.py` is an implementation warning, not a London UTC rule.
+
+**Current finding:** acquired LAQN final CSV/Parquet has measurement timestamps and R/P flags but no per-value first-publication or revision ledger. It cannot reconstruct `I_t` for pollutant predictors. This is a strict-primary blocker, independent of whether final R values are suitable retrospective targets.

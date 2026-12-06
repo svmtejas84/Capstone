@@ -1,0 +1,12 @@
+{
+  "verified_utc": "2026-11-21T05:27:59.514038+00:00",
+  "historical_files_checked": 6262,
+  "historical_status": {
+    "OK": 6262
+  },
+  "d1d3_files_checked": 5148,
+  "d1d3_status": {
+    "OK": 5148
+  },
+  "problems": []
+}

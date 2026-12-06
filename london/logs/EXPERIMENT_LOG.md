@@ -1,0 +1,93 @@
+# London experiment log (protocol v1)
+
+A running record of what was run, when, on which data, and what came out. Newest entries at the bottom. Times are UTC. Each entry says whether test-year (2024) data was touched; until the test unlock entry, it never is.
+
+How to read the other logs:
+* `logs/runs/protocol_v1_training.log` — raw output of the training process (one JSON line per finished fit).
+* `data/processed/model/protocol_v1/training/<stage>/<cell>/` — per fit: `epochs.json` (validation curve), `best.pt`, `COMPLETE.json` (scores and SHA-256 hashes). Not in git (model weights).
+* `results/protocol_v1/` — committed aggregates: `network.csv`, `arrays_summary.json`, `lr_selection.json`, `baselines_validation.json`, later `VALIDATION_SELECTION.json` and test results.
+* `notebooks/01_london_replication_training.ipynb` — explains each step and shows progress live.
+
+---
+
+### 2026-12-06 04:47 — Protocol v1 frozen
+`docs/LONDON_PROTOCOL_V1.md` closes all 15 open decisions (network, QA, channels, split, causal rule, graph, penalties, statistics). Decided from coverage masks and metadata only; no concentration outcome looked at. Tejas delegated the decisions ("take the best call and proceed"). Commit `c6cf843`. Test touched: no (2024 coverage mask used for station eligibility only, as the protocol allows).
+
+### 2026-12-06 04:47 — Model arrays built
+`model/build_arrays.py` → `london_v1_causal_arrays.npz`, shape [35064 h, 21 stations, 16 channels], SHA-256 `940122ce8052ba41…`. Normalisation statistics from 2021–22 only. Observed PM2.5 targets: train 295,814, validation 163,736, test 166,694. Test touched: no (values stored, never read by any training or selection code; `batches('test')` is locked).
+
+### 2026-12-06 04:50 — Training context and driver
+`model/context.py` (data, graph, wind masks, test lock) and `model/train.py` (stages, restart-safe cells). Smoke test: all 6 graph variants give finite loss and gradients; 43,585 parameters; 84 arcs. Commit `b63e1f5`.
+
+### 2026-12-06 ~07:00 — Validation baselines scored
+`model/baselines.py --split validation` → `results/protocol_v1/baselines_validation.json`. Ridge is the best baseline at every horizon on 2023 validation: MAE 2.266 (1 h), 2.917 (3 h), 3.402 (6 h), 3.699 (12 h), 3.789 (24 h) µg/m³. Persistence: 2.298, 3.115, 3.876, 4.556, 4.672.
+
+### 2026-12-06 07:02 — Training campaign started
+`python -u london/model/train.py --stage all` (pid 1151043) on the V100, approved by Tejas ("ok lets do it"). About 220 fits planned. Each fit takes 30–60 s.
+
+### 2026-12-06 07:17 — Verdict rule fixed
+"Does the Bengaluru model work with rich data?" rule appended to the protocol: 5-seed ensemble vs best validation-chosen baseline per horizon, 2024 paired MAE difference, 7-day block bootstrap (2,000), Holm across horizons; "works" = CI below 0 and 5/5 seeds better. Fixed when only baseline validation scores and early learning-rate epochs were visible. Commit `07ef9c0`.
+
+### 2026-12-06 07:26 — Learning-rate stage complete (20 fits)
+Rule: seed 11, original graph, no penalty, lowest validation MAE (ties to lower LR). Selected LR: 1e-3 at 1, 3, 6 and 12 h; 3e-4 at 24 h. Best validation MAE per horizon (single seed): 2.059, 2.630, 3.118, 3.451, 3.704 µg/m³. That is below ridge at every horizon on validation (by 0.21, 0.29, 0.28, 0.25, 0.09). This is validation only and one seed; the verdict waits for 2024 with CIs. → `results/protocol_v1/lr_selection.json`.
+
+### 2026-12-06 07:27 — Graph stage started (RQ1 + main verdict, 75 fits)
+
+### 2026-12-06 08:06 — Graph stage complete (75 fits)
+5-seed mean validation MAE (µg/m³), original / rewired / self_loops: 1 h 2.062 / 2.061 / 2.065; 3 h 2.640 / 2.639 / 2.669; 6 h 3.118 / 3.115 / 3.175; 12 h 3.448 / 3.449 / 3.598; 24 h 3.695 / 3.696 / 3.794. Original beats ridge on validation at every horizon (2.266, 2.917, 3.402, 3.699, 3.789). Neighbours help over self-loops, most at 12–24 h, but the degree-preserving rewired graph matches the real geography. Validation only; RQ1 is decided on 2024 with CIs.
+
+### 2026-12-06 08:06 — Lag stage started (RQ2, 25 fits)
+
+### 2026-12-06 ~09:15 — Lag, cross and fairness stages complete (campaign finished, 220 fits)
+All on 2023 validation, 5-seed means (µg/m³). 8 of 220 cells reached the 30-epoch cap (kept, as the protocol says).
+* **Lag (RQ2):** lag24 vs original: 1 h 2.052 vs 2.062; 3 h 2.621 vs 2.640; 6 h 3.083 vs 3.118; 12 h 3.445 vs 3.448; 24 h 3.690 vs 3.695. Small gain, largest at 3–6 h.
+* **Cross (6 h):** lag24 3.083, lag24_rewired 3.080, lag24_self_loops 3.152. Same pattern as the graph stage: neighbours help, real geography no better than rewired.
+* **Fairness (RQ3, 6 h), MAE at λ = 0.06 / 0.3 / 1.0:** actual_wind 3.114 / 3.125 / 3.143; within_month_shuffle 3.115 / 3.123 / 3.151; full_shuffle 3.113 / 3.124 / 3.144; reverse_wind 3.117 / 3.126 / 3.160; constant_north 3.121 / 3.143 / 3.154; laplacian 3.115 / 3.130 / 3.186. No penalty (graph stage): 3.118. Every family is best at the smallest λ, and real wind is indistinguishable from fake wind on validation.
+Test touched: no. Next: commit `VALIDATION_SELECTION.json`, then score 2024 once.
+
+### 2026-12-06 09:30 — Selection and analysis code ready (test still locked)
+`model/write_selection.py` (dry run prints the selection; `--write` creates `VALIDATION_SELECTION.json`, which unlocks test), `model/score_test.py` (scores every committed cell on 2024 once, hash-checked) and `model/analyze.py` (5-seed ensembles, 7-day block bootstrap CIs, 7-day sign-flip p, Holm). Dry-run selection: ridge is the comparator at all horizons; every penalty family selects λ = 0.06.
+Code path checked on **validation** predictions (re-scored from `best.pt`, matching each `COMPLETE.json` MAE). The validation ensemble beats ridge at every horizon (−0.12 to −0.32 µg/m³, CIs below 0, 5/5 seeds). Validation was used for selection, so this is optimistic and is not the verdict. Waiting for Tejas: unlock 2024 now, or add candidate models first.
+
+### 2026-12-06 09:35 — Selection committed, then 2024 scored once
+Tejas: "let's finish scoring now". `VALIDATION_SELECTION.json` committed as `b6fce10` (local; not yet pushed because pushes need Tejas's explicit "push"). Then `score_test.py` scored the 140 committed cells, `baselines.py --split test` scored the baselines, and `analyze.py --split test` ran. Full tables: `results/protocol_v1/analysis_test.md`. Test touched: **yes, once**. Anything after this point is post-test.
+
+**Verdict (Bengaluru GINEConv-GRU, 5-seed ensemble vs ridge, 2024):** **works at all five horizons.** MAE difference (µg/m³, 95% block-bootstrap CI): 1 h −0.179 [−0.246, −0.127]; 3 h −0.221 [−0.288, −0.159]; 6 h −0.232 [−0.316, −0.150]; 12 h −0.184 [−0.272, −0.098]; 24 h −0.102 [−0.165, −0.042]. Holm p = 0.0005 everywhere; 5/5 seeds beat ridge at every horizon. Relative gain 8% at 1 h, 7% at 3–6 h, 5% at 12 h, 3% at 24 h.
+**RQ1 graph:** inconclusive everywhere. The real London graph is indistinguishable from a degree-preserving rewired graph (|Δ| ≤ 0.008), and not reliably better than self-loops.
+**RQ2 daily lag:** inconclusive everywhere (|Δ| ≤ 0.011); the small validation gain did not carry to 2024.
+**RQ3 wind penalty:** inconclusive. Real wind is 0.008–0.020 better than each fake-wind control in point terms, but no difference survives Holm; versus no penalty, −0.002.
+**Reading:** the model's advantage over strong simple baselines is real and replicates with rich data, but it comes from the learned temporal model on multi-pollutant and weather inputs, not from the graph topology, the daily-lag channel or the wind physics.
+
+---
+
+## Protocol v2: stronger candidates (post-test, exploratory)
+
+### 2026-12-06 ~10:00 — Protocol v2 written before any v2 fit
+`docs/LONDON_PROTOCOL_V2.md`. Two candidates on the v1 arrays, splits and scored pairs: **C1 LightGBM** (lag, rolling, network and weather features; per horizon; objective × leaves chosen on 2023, trees by early stopping on validation MAE) and **C2 attention** (shared GRU per station + 2 layers of self-attention across all 21 stations, 24/48 h lookback; lookback × LR chosen on 2023), plus the **attn_self** control. Both use 5 seeds. Because both were designed after v1's 2024 result, any 2024 score is labelled **post-test**; the clean check is 2025. v2 code refuses 2024 until `results/protocol_v2/VALIDATION_SELECTION.json` exists. Code: `model/lgbm.py`, `model/attention.py`, `model/train_v2.py`, `model/compare_v2.py`, `model/monitor_v2.py`; notebook `notebooks/02_london_stronger_candidates.ipynb` (built by `build_02.py`). `context.py` gained an optional `history` argument (default unchanged, so v1 is unaffected). Test touched: no.
+
+### 2026-12-06 ~10:05 — Attention smoke and timing (GPU, 2 fits)
+Smoke passes for L24, L48 and self-only: finite loss and gradients, 99,009 parameters, untrained model equals persistence exactly. Timing fits at 6 h, seed 11, LR 1e-3 (these are the real grid cells and will be reused): L24 validation MAE 3.103 (24 s), L48 3.076 (42 s); v1 seed 11 at 6 h was 3.135. The attention curves are noisier and start overfitting around epoch 7–10, so the epoch-10 selection floor inherited from v1 may cost it a little; kept for parity. Full campaign (73 more fits, ~45 min) waits for Tejas's GPU OK.
+
+### 2026-12-06 ~10:05 — LightGBM campaign started (CPU)
+`python -u london/model/lgbm.py --stage all` in the background (16 threads), log `logs/runs/protocol_v2_lgbm.log`. 84 features, ~294k training rows per horizon, 15–25 s per fit. Causality spot check: the T−24 feature is all-missing at h = 24, as it must be. First grid (1 h, seed 11): l2/31 1.957, l2/127 1.952, l1/31 1.945, l1/127 1.945 µg/m³, against the v1 5-seed mean of 2.062 and ridge 2.266 on 2023. Validation only.
+
+### 2026-12-06 — LightGBM campaign complete (45 fits, CPU)
+5-seed mean validation MAE (µg/m³) on 2023, LightGBM / v1 model 5-seed mean / ridge: 1 h 1.943 / 2.062 / 2.266; 3 h 2.524 / 2.640 / 2.917; 6 h 2.947 / 3.118 / 3.402; 12 h 3.341 / 3.448 / 3.699; 24 h 3.670 / 3.695 / 3.789. LightGBM is ahead of the v1 model by 0.11–0.17 at 1–12 h and 0.03 at 24 h. Validation chose settings and trees for both, so this is optimistic; bootstrap comparison follows once the attention model is trained. Test touched: no. At the time of this entry another user was using the V100 (88%, 7.9 GiB), so the attention campaign has not started.
+
+### 2026-12-06 12:34 — Attention campaign started (GPU)
+Tejas: "go". `python -u london/model/train_v2.py --stage all` (pid 1190569), log `logs/runs/protocol_v2_attn.log`, sharing the V100 with another user (~75 s per fit, ~1.5 h for 73 fits). First grid cell (1 h, L24, LR 3e-4, seed 11): validation MAE 1.905, reached the 30-epoch cap (kept, as in v1).
+
+### 2026-12-06 ~13:50 — Attention campaign complete (75 fits) and validation comparison
+Chosen per horizon (seed 11 grid): 1 h L48 LR 1e-3; 3 h L24 3e-4; 6 h L48 3e-4; 12 h L24 3e-4; 24 h L24 3e-4. 5-seed ensembles on 2023 validation, MAE (µg/m³), v1 / LightGBM / attention / attention self-only: 1 h 2.048 / 1.938 / 1.863 / 2.001; 3 h 2.617 / 2.517 / 2.520 / 2.586; 6 h 3.081 / 2.938 / 3.046 / 3.040; 12 h 3.414 / 3.330 / 3.410 / 3.385; 24 h 3.670 / 3.665 / 3.707 / 3.648. Bootstrap + Holm (`results/protocol_v2/analysis_validation.md`): LightGBM beats v1 at 1–12 h (not 24 h); attention beats v1 at 1 and 3 h only; attention beats its self-only control at 1 and 3 h, so other stations help at short horizons and not beyond 6 h. Validation chose settings for all models, so this is optimistic. Test touched: no.
+
+### 2026-12-06 — v2 selection committed
+`compare_v2.py select --write` → `results/protocol_v2/VALIDATION_SELECTION.json` (LightGBM settings and model hashes, attention lookback/LR and checkpoint hashes). Committed before any v2 model reads 2024.
+
+### 2026-12-06 ~14:05 — Post-test 2024 scoring of v2 candidates (POST-TEST)
+After the selection commit `309286b`: `lgbm.py --split test`, `compare_v2.py predict --split test`, `compare_v2.py analyze --split test` → `results/protocol_v2/analysis_test.md`. 5-seed ensembles, MAE (µg/m³), v1 / LightGBM / attention / self-only: 1 h 2.097 / 1.984 / 1.897 / 2.046; 3 h 2.656 / 2.576 / 2.576 / 2.626; 6 h 3.111 / 3.044 / 3.105 / 3.099; 12 h 3.506 / 3.487 / 3.540 / 3.488; 24 h 3.782 / 3.776 / 3.858 / 3.768.
+* **LightGBM beats v1** at 1, 3, 6 h (−0.11, −0.08, −0.07, Holm p ≤ 0.007); tie at 12 and 24 h.
+* **Attention beats v1** at 1 h (−0.20, 10% lower MAE) and 3 h (−0.08); tie at 6–24 h.
+* **Attention vs self-only:** other stations help at 1 and 3 h; at 12 and 24 h the self-only control is *better* (+0.05, +0.09, Holm p < 0.05), so full cross-station attention overfits at long horizons.
+* Mean layer-1 attention (6 h, seed 11) is unrelated to distance (r = 0.05), consistent with v1's finding that real geography is no better than a rewired graph.
+* All three models beat ridge at 1–12 h; at 24 h only v1 and LightGBM do (attention 2/5 seeds).
+**Reading (post-test, supporting only):** a better model gains 4–10% over v1 at 1–6 h; nothing beats v1 at 12–24 h. Cross-station information is useful only at the shortest horizons, and the model does not use it along geographic lines. The clean test is 2025 with these frozen models.

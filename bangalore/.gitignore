@@ -1,0 +1,99 @@
+# Rules moved from the repository root when Bangalore files moved into bangalore/ (2026-12-05).
+# Paths here are relative to bangalore/, so the original anchored rules keep matching.
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node
+app/frontend/node_modules/
+app/frontend/dist/
+
+# Environment
+.env
+
+# Data caches and large generated artifacts
+data/raw/
+data/gnn/training/
+data/gnn/checkpoints/
+data/sensors/
+data/era5_cache/
+data/sentinel5p_cache/
+data/era5_cache/*
+data/sentinel5p_cache/*
+data/graphs/bangalore_full.graphml
+data/graphs/*.graphml
+data/graphs/*.parquet
+data/raw/metesotat_ingestion.txt
+data/raw/meteostat_ingestion*.txt
+data/raw/metesotat_ingestion*.txt
+data/raw/*meteostat*key*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Rust
+router/rust_astar/target/
+
+*.graphml
+*.nc
+*.npz
+*.parquet
+data/graphs/
+*.json
+!package.json
+!tsconfig.json
+!data/raw/stations/meta.parquet
+
+*.graphml
+data/processed/tensors/
+data/processed/graph/*.pkl
+
+# Gate continuation: keep generated data and oversized graph tensors out of new commits.
+/data/
+!results/old_filtering_audit.json
+!results/cleaning_compare_v2.json
+!results/baselines_v2b_predictions.parquet
+!results/neural_predictions_v2b.parquet
+!results/loso_decision_v2.json
+!results/loso_predictions_v2.parquet
+!results/diagnosis_v2c.json
+!results/neural_selection_v2c_run.json
+!results/neural_selection_train_tail_v2c_run.json
+!results/neural_final_v2c_run.json
+!results/neural_train_tail_v2c_run.json
+!results/neural_predictions_v2c.parquet
+!results/neural_train_tail_predictions_v2c.parquet
+!results/gate_v2c_bootstrap.json
+!results/physics_controls_v2c.json
+!results/loso_decision_v2c.json
+!results/loso_predictions_v2c.parquet
+!results/neural_longer_predictions_v2b.parquet
+!results/baselines_v2b_run.json
+!results/neural_selection_v2b_run.json
+!results/neural_final_v2b_run.json
+!results/neural_longer_v2b_run.json
+!results/gate_v2b_bootstrap.json
+
+# v2n local supervised controls and supplemental archive; small reports are tracked.
+/final_blr_results/city_scale/explainability/runs/
+/final_blr_results/city_scale/reproducibility/research_results_v2n.zip
+
+# Extension local archives and supervised controls; reports and scripts are tracked.
+/final_blr_results/citywide_extension/v2o/research_results_v2o.zip
+/final_blr_results/citywide_extension/v2o/runs/
+/final_blr_results/citywide_extension/v2p_rgdr/research_results_v2p_rgdr.zip
+final_blr_results/citywide_extension/v2q/research_results_v2q.zip
+
+# Evidence export is separately checksum-verified and intentionally not committed.
+/final_blr_results/ieee_paper_evidence_and_second_city_handover.zip
+
+# v2u publication ZIP and duplicate full-city plotting CSV stay local.
+/final_blr_results/ieee_publication_assets/IEEE_PUBLICATION_ASSETS.zip
+/final_blr_results/ieee_publication_assets/source_data/F07_snapshot_node_data.csv
+!final_blr_results/ieee_publication_assets/source_data/figure_manifest.json

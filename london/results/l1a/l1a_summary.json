@@ -1,0 +1,15 @@
+{
+  "site_codes_in_inventory": 158,
+  "pm25_site_codes_2016_2025": 78,
+  "exact_coordinate_groups_with_PM25": 76,
+  "historical_screen_2022_2025_R": 31,
+  "historical_screen_2022_2025_RP": 36,
+  "Tier_A_count_L0C": 0,
+  "Tier_B_count_L0C": 27,
+  "Tier_C_count_L0C": 8,
+  "L0C_Tier_AB_screen_R": 25,
+  "L0C_Tier_AB_screen_RP": 27,
+  "acquisition_files_verified": 6253,
+  "verification_problems": 0,
+  "analysis_rule": "No model fitting, predictions, performance metrics, final split, or test-set materialization."
+}

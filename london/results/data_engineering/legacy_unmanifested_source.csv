@@ -1,0 +1,2 @@
+local_path,bytes,sha256,status,note
+data/raw/air_quality/laqn/historical_laqn/LW5_2022_batch01.csv,1906216,fb53a728cf0999efc95bd5185f53adcc6aa6219d0e44f41b222d45fe21429f21,LEGACY_UNMANIFESTED_EXCLUDED_FROM_COUNTS,preserved pre-existing source; not used in accepted acquisition or processed counts

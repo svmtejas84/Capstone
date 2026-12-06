@@ -1,0 +1,14 @@
+# Licensing review — research use and redistribution are distinct
+
+The LAQN [copyright/disclaimer page](https://www.londonair.org.uk/london/asp/copyright.asp), rechecked 2026-11-20, says use is limited to informational and educational purposes (not operational or commercial), data are supplied as-is, records under 12 months remain subject to further ratification and may change, and the data remain property of the funding local authority. It asks users to contact ERG or the funding authority for permission requests. The separate [ERG API Terms and Conditions v1.1](https://api.erg.ic.ac.uk/AirQuality/Information/Terms/pdf) apply expressly to API access; clause 9 says, “You shall not make the API data available to any third parties,” and also prohibits altering the data. The terms say the providing institutions (local or central government) own the data and the University manages it. LAQN materials have also referenced OGL language, but that does not itself resolve the API-specific clause or rights for every contributed series. Whether clause 9 governs the manual hourly CSV export, how local research storage/analysis is treated, and what may be published or shared remain unresolved. Raw observations remain local and excluded from Git.
+
+| Activity | Current evidence-based status |
+|---|---|
+| Local noncommercial academic analysis and storage | Described as informational/educational use by the copyright page; API terms apply to API access. Clarify application to stored API-origin records and manual CSV exports. |
+| Publication of aggregate availability tables/figures | Not expressly addressed by the clauses reviewed. It may be distinct from sharing raw API data; obtain written interpretation and attribute LAQN/ERG plus the relevant local authority/Defra source. |
+| Publication of trained model parameters | Unresolved until model memorization/reconstruction and provider terms are addressed; no model exists for London. |
+| Sharing derived datasets with collaborators | Unresolved; do not transmit raw or row-level derived extracts absent clarification. |
+| Public redistribution of raw measurements | Not authorized by current evidence; API clause 9 is restrictive. Do not publish. |
+| Copernicus/GLA boundary | Copernicus licence permits reuse subject to notices/disclaimer; GLA layer cites OGL v3 and OS Open Data attribution. See source manifest/report for exact documents. |
+
+Provider clarification should ask which terms and rightsholders govern the 2016–2025 bulk manual CSV export and stored API-origin records; whether local educational/academic storage and analysis are permitted; whether aggregate statistics, scientific figures, trained parameters, or derived row-level tables may be published/shared; required attribution; whether API clause 9 applies to manual CSV exports; and any research bulk request/rate limits. This is not a legal determination. Until written guidance, keep LAQN raw data private and local.

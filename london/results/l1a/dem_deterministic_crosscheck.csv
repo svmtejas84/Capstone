@@ -1,0 +1,6 @@
+site_code,latitude,longitude,csv_elevation_m_egm2008,direct_raster_value_m_egm2008,absolute_difference_m,source_raster_sha256,filter_rule
+A30,51.373553348648,-0.291969827871431,27.836,27.835996627807617,3.372192381334571e-06,1402d2ea9dc32a55db2e84fbffb7b93636e42b28b5f2a259227acdedeaed6901,first five site codes after lexical sort; nearest native raster cell; CSV rounded to 4 decimals
+BG1,51.563752,0.177891,14.8591,14.859123229980469,2.322998046899727e-05,1402d2ea9dc32a55db2e84fbffb7b93636e42b28b5f2a259227acdedeaed6901,first five site codes after lexical sort; nearest native raster cell; CSV rounded to 4 decimals
+BG2,51.529389,0.132857,1.1101,1.110083818435669,1.6181564331141374e-05,1402d2ea9dc32a55db2e84fbffb7b93636e42b28b5f2a259227acdedeaed6901,first five site codes after lexical sort; nearest native raster cell; CSV rounded to 4 decimals
+BG3,51.540444,0.074418,6.4864,6.486428737640381,2.8737640381137908e-05,1402d2ea9dc32a55db2e84fbffb7b93636e42b28b5f2a259227acdedeaed6901,first five site codes after lexical sort; nearest native raster cell; CSV rounded to 4 decimals
+BL0,51.522287,-0.125848,34.4685,34.46854782104492,4.782104492306871e-05,1402d2ea9dc32a55db2e84fbffb7b93636e42b28b5f2a259227acdedeaed6901,first five site codes after lexical sort; nearest native raster cell; CSV rounded to 4 decimals

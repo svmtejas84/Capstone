@@ -1,0 +1,41 @@
+{
+  "raster_path": "data/interim/dem/greater_london_10km_copernicus_glo30_dsm.tif",
+  "sha256": "1402d2ea9dc32a55db2e84fbffb7b93636e42b28b5f2a259227acdedeaed6901",
+  "bytes": 12218799,
+  "crs": "EPSG:4326",
+  "bounds": [
+    -0.654248221227741,
+    51.19676848965961,
+    0.4778351121055924,
+    51.78176848965961
+  ],
+  "pixel_size_degrees": [
+    0.00041666666666666664,
+    0.0002777777777777778
+  ],
+  "width": 2717,
+  "height": 2106,
+  "nodata_value": -9999.0,
+  "nodata_cells": 1503097,
+  "valid_cells": 4218905,
+  "valid_min_m": -16.535663604736328,
+  "valid_max_m": 285.51507568359375,
+  "station_status_counts": {
+    "SAMPLED": 254
+  },
+  "buffer_m": 10000,
+  "boundary_bounds_wgs84": [
+    -0.5103558819179096,
+    51.28675868238739,
+    0.33404411652947347,
+    51.69187699739509
+  ],
+  "buffered_bounds_wgs84": [
+    -0.654248221227741,
+    51.196861196639475,
+    0.478030376185764,
+    51.78176848965961
+  ],
+  "rasterio_version": "1.4.3",
+  "numpy_version": "2.0.2"
+}
