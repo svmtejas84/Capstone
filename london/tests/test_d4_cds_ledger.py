@@ -99,8 +99,24 @@ def test_monthly_submit_respects_three_job_queue_limit(monkeypatch):
         d4_cds_submit.submit_one('era5_202201')
 
 
-def test_annual_request_defers_unsaved_and_expired_months_only():
+def pre_annual_rows():
+    """Planned rows as they stood before the 2022-2024 annual jobs ran.
+
+    planned_rows() reads the live plan CSVs, whose statuses advance as data
+    arrives; reset them so these tests do not depend on acquisition progress.
+    """
     rows=ledger.planned_rows()
+    for row in rows:
+        pid=row['plan_id']
+        if pid in ('era5_2022_annual','era5_2023_annual','era5_2024_annual') or (
+                pid.startswith(('era5_2022','era5_2023','era5_2024')) and not pid.endswith('_annual')
+                and pid not in ('era5_202201','era5_202202','era5_202203','era5_202204')):
+            row['last_observed_status']='PLANNED'
+    return rows
+
+
+def test_annual_request_defers_unsaved_and_expired_months_only():
+    rows=pre_annual_rows()
     by_id={r['plan_id']:r for r in rows}
     by_id['era5_202201']['last_observed_status']='SAVED'
     by_id['era5_202205'].update(last_observed_status='RESULTS_EXPIRED',provider_request_id='old-id')
@@ -118,7 +134,7 @@ def test_annual_request_defers_unsaved_and_expired_months_only():
 
 
 def test_failed_annual_restores_deferred_months():
-    rows=ledger.planned_rows()
+    rows=pre_annual_rows()
     by_id={r['plan_id']:r for r in rows}
     reconcile_annual(rows)
     assert by_id['era5_202307']['last_observed_status']=='DEFERRED_ANNUAL'

@@ -1,3 +1,9 @@
+# London D4 complete — 2026-12-06
+
+ERA5 2021–2024 acquisition finished on 2026-12-05 22:15 UTC: 48/48 months saved and processed, 4/4 integrated years, final manifest `data/processed/candidate_datasets/London-Retrospective-D4-v2/manifest.json`. The watcher exited normally. All 28 D4 tests pass. The CPU dry run (`scripts/dryrun_graph_tensor.py`) builds a finite `[T,25,16]` tensor for every year with 100% ERA5 coverage. Only 2021 lacks PM2.5 at BQ7/BX2/CW3/LB4 (BQ7/BX2 derivable from Fidas FINE/1.06, see `scripts/derive_pm25_from_fidas_fine.py`). No splits, training or evaluation is authorized; the next step is the supervisor decision register `docs/UNRESOLVED_L1B_DECISIONS.md`.
+
+---
+
 # London D4 expired-results recovery and annual switch — 2026-12-05
 
 A read-only CDS sync showed the May, June and July 2022 monthly jobs (`ebd6eeed…`, `93991b97…`, `f100f3fe…`) finished on 27–28 Nov, but their results had **expired** by 5 Dec because no watcher was running. The downloader now records such jobs as `RESULTS_EXPIRED` (keeping the provider ID) instead of crashing. With Tejas's approval the remaining span moved to **annual requests**: `era5_2022_annual`, `era5_2023_annual` and `era5_2024_annual` are now in the ledger, and every unsaved month of those years is `DEFERRED_ANNUAL` until its year is saved (then `COVERED_BY_ANNUAL`; on a confirmed annual failure they fall back to `PLANNED`). Saved Jan–Apr 2022 monthly sources are untouched; `process_annual` refuses to continue if the annual decode disagrees with an already-processed month. The cycle now waits while jobs are queued instead of stopping when no month is left to submit.
