@@ -1,5 +1,5 @@
 {
-  "_note": "Cleaning rules are CANDIDATES pending supervisor review (docs/UNRESOLVED_L1B_DECISIONS.md). Change them here; every output records the config hash.",
+  "_note": "Cleaning rules follow docs/LONDON_PROTOCOL_V1.md (decided 2026-12-06). stations = data universe (old 25 + protocol network); the model network is model_network_file.",
   "start_year": 2021,
   "stations": [
     "BQ7",
@@ -11,6 +11,7 @@
     "GB0",
     "GN0",
     "GN3",
+    "GN6",
     "GR9",
     "HP1",
     "LB4",
@@ -26,6 +27,7 @@
     "SKC",
     "ST5",
     "TH4",
+    "TL6",
     "WMD"
   ],
   "species": [
@@ -66,5 +68,6 @@
       "spike_min_ug_m3": 60.0,
       "mask_spikes": false
     }
-  }
+  },
+  "model_network_file": "results/protocol_v1/network.csv"
 }

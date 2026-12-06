@@ -1,3 +1,5 @@
+> **Closed 2026-12-06.** Every item below is decided in `LONDON_PROTOCOL_V1.md`.
+
 # L1B supervisor decision register
 
 No item below is resolved by writing this protocol candidate. Decide and version these before L2 implementation or final test partition materialization. Evidence references: [L1A report](../results/l1a/L1A_REPORT.md), [L0C report](../results/gate_l0c/GATE_L0C_REPORT.md), [licensing review](../results/l1a/licensing_review.md), [feature registry](LONDON_FULL_FEATURE_REGISTRY_CANDIDATE.md).
