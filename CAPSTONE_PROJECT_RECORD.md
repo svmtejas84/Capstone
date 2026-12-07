@@ -183,7 +183,7 @@ London earlier protocols, for context:
 
 **Integrated Gradients shares** agree on the order but spread more credit to weather and calendar inputs:
 * **ST-PIGNN, London:** own PM2.5 history 30–38%, wind 12–19%, pressure 4–13%, calendar 11–16%.
-* **ST-PIGNN, Bengaluru:** own PM2.5 history 31–45% plus daily lag 8–17%.
+* **ST-PIGNN, Bengaluru:** own PM2.5 history 31–45% plus daily lag 8–18%.
 
 IG measures how far each input moves the forecast away from an average window. Permutation measures how much accuracy depends on it. The weather inputs shift individual forecasts up and down but carry little accuracy on their own.
 
