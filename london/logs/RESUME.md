@@ -1,3 +1,11 @@
+# London protocol v3 — complete, 2025 scored once (2026-12-06)
+
+Plan `docs/LONDON_PROTOCOL_V3.md`; notebook `notebooks/03_london_all_data.ipynb` (built by `build_03.py`, executed with results). Every script switches to v3 with `LONDON_PROTOCOL=v3` (default v1 is unchanged). Selection `results/protocol_v3/VALIDATION_SELECTION.json` (commit `e8921b9`, pushed before 2025 was read). Results `results/protocol_v3/comparisons_test.md` and `analysis_test.md`; summary in `logs/EXPERIMENT_LOG.md`.
+* Headline: LightGBM + attention blend beats the Bengaluru model on 2025 at every horizon (3–9%); the Bengaluru model beats ridge at 1–12 h; its graph adds nothing.
+* 2025 is now spent. Open item: a 2026 secondary would need provisional (P) data, a different QA rule, so it is labelled provisional if done. Rerun everything with `london/model/run_v3.sh` (restart-safe).
+
+---
+
 # London protocol v2 candidates — 2026-12-06
 
 Plan: `docs/LONDON_PROTOCOL_V2.md`. Notebook: `notebooks/02_london_stronger_candidates.ipynb` (edit `build_02.py`). Results: `results/protocol_v2/`.

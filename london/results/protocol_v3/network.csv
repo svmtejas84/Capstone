@@ -1,0 +1,43 @@
+site_code,valid_share_train,valid_share_validation,valid_share_test,site_name,site_type,latitude,longitude,provisional_coordinate_location_id,in_network,scored_validation,scored_test
+BL0,0.4007,0.0,0.0,Camden - Bloomsbury,Urban Background,51.5223,-0.1258,coord_51.52228700_-0.12584800,True,False,False
+BQ7,0.922,0.6745,0.9959,Bexley - Belvedere West,Urban Background,51.4946,0.1373,coord_51.49464868_0.13727911,True,True,True
+BQ9,0.7197,0.0,0.0,Bexley - Slade Green Fidas,Suburban,51.466,0.1849,coord_51.46598327_0.18487713,True,False,False
+BT4,0.7287,0.0,0.0,Brent - Ikea,Roadside,51.5525,-0.2581,coord_51.55247600_-0.25808900,True,False,False
+BX2,0.9049,0.9605,0.9824,Bexley - Belvedere,Suburban,51.4906,0.1589,coord_51.49061021_0.15891449,True,True,True
+BY7,0.9261,0.902,0.942,Bromley - Harwood Avenue,Roadside,51.4055,0.0189,coord_51.40554600_0.01888200,True,True,True
+CD1,0.2798,0.9586,0.234,Camden - Swiss Cottage,Kerbside,51.5442,-0.1753,coord_51.54421900_-0.17528400,True,True,False
+CE2,0.9253,0.8711,0.9832,Waterloo Place (The Crown Estate),Roadside,51.5076,-0.1331,coord_51.50758191_-0.13306837,True,True,True
+CE3,0.3455,0.4398,0.9413,Regent Street (The Crown Estate),Roadside,51.5114,-0.1392,coord_51.51137714_-0.13924937,True,False,True
+CR8,0.84,0.9048,0.1758,Croydon - Norbury Manor,Urban Background,51.41,-0.1275,coord_51.41001463_-0.12752014,True,True,False
+CT2,0.6023,0.0,0.0,City of London - Farringdon Street,Kerbside,51.5145,-0.1045,coord_51.51452534_-0.10451563,True,False,False
+CT3,0.6334,0.0,0.0,City of London - The Aldgate School,Urban Background,51.5138,-0.0778,coord_51.51384718_-0.07776568,True,False,False
+CW3,0.4862,0.7162,0.0,Tower Hamlets - Jubilee Park,Urban Background,51.503,-0.018,coord_51.50298787_-0.01802199,True,True,False
+GB0,0.6338,0.6922,0.9828,Greenwich - Falconwood FDMS,Roadside,51.4563,0.0856,coord_51.45630000_0.08560600,True,True,True
+GN0,0.6963,0.9973,0.9782,Greenwich - A206 Burrage Grove,Roadside,51.4905,0.074,coord_51.49053200_0.07400300,True,True,True
+GN3,0.6396,0.9987,0.9975,Greenwich - Plumstead High Street,Roadside,51.487,0.0951,coord_51.48695700_0.09511100,True,True,True
+GN6,0.7333,0.9748,0.4368,Greenwich - John Harrison Way,Roadside,51.4938,0.0108,coord_51.49377467_0.01077962,True,True,False
+GR4,0.2987,0.0,0.0,Greenwich - Eltham,Suburban,51.4526,0.0708,coord_51.45258000_0.07076600,True,False,False
+GR8,0.3026,0.0,0.0,Greenwich - Woolwich Flyover,Roadside,51.4869,0.0179,coord_51.48688400_0.01790100,True,False,False
+GR9,0.8116,0.9641,0.8295,Greenwich - Westhorne Avenue,Roadside,51.4564,0.0407,coord_51.45635700_0.04072500,True,True,True
+HP1,0.986,0.999,0.0,Lewisham - Honor Oak Park,Urban Background,51.4497,-0.0374,coord_51.44967290_-0.03741536,True,True,False
+HV1,0.8546,0.0015,0.0,Havering - Rainham,Roadside,51.5208,0.2055,coord_51.52078746_0.20546071,True,False,False
+KC1,0.333,0.0,0.0,Kensington and Chelsea - North Ken,Urban Background,51.521,-0.2135,coord_51.52104675_-0.21349214,True,False,False
+KT4,0.4847,0.3585,0.0,Kingston Upon Thames - Tolworth Broadway,Roadside,51.3793,-0.2813,coord_51.37931200_-0.28125900,True,False,False
+LB4,0.5511,0.9133,0.8342,Lambeth - Brixton Road,Kerbside,51.4641,-0.1146,coord_51.46411354_-0.11458103,True,True,True
+LH0,0.3311,0.0,0.0,Hillingdon - Harlington,Urban Background,51.4888,-0.4416,coord_51.48878000_-0.44162700,True,False,False
+LW2,0.5742,0.5954,0.195,Lewisham - New Cross,Roadside,51.475,-0.0396,coord_51.47495400_-0.03964100,True,True,False
+LW5,0.8695,0.9789,0.2434,Lewisham - Deptford,Urban Background,51.4795,-0.0253,coord_51.47953128_-0.02526060,True,True,False
+MY7,0.2852,0.0,0.0,Westminster - Marylebone Road FDMS,Kerbside,51.5225,-0.1546,coord_51.52254000_-0.15459000,True,False,False
+NM2,0.85,0.2474,0.0,Newham - Cam Road,Roadside,51.5376,-0.0021,coord_51.53759800_-0.00213800,True,False,False
+NM3,0.8757,0.2377,0.0,Newham - Wren Close,Urban Background,51.5147,0.0146,coord_51.51472700_0.01455400,True,False,False
+RB7,0.8207,0.2234,0.0,Redbridge - Ley Street,Urban Background,51.5695,0.0829,coord_51.56948433_0.08290747,True,False,False
+SK6,0.9358,0.9689,0.2073,Southwark - Elephant and Castle,Urban Background,51.4932,-0.1015,coord_51.49315570_-0.10152704,True,True,False
+SK8,0.9724,0.9974,0.2438,Southwark - Tower Bridge Road,Roadside,51.5014,-0.0782,coord_51.50139067_-0.07820344,True,True,False
+SK9,0.9899,0.9821,0.245,Southwark - A2 Old Kent Road FIDAS,Roadside,51.4805,-0.0596,coord_51.48049949_-0.05955289,True,True,False
+SKA,0.9248,0.9991,0.2148,Southwark - Lower Road,Roadside,51.4966,-0.0531,coord_51.49656042_-0.05305045,True,True,False
+SKB,0.8999,0.9906,0.2452,Southwark - Vicarage Grove,Roadside,51.4736,-0.0878,coord_51.47358035_-0.08778185,True,True,False
+SKC,0.7275,0.9455,0.2452,Southwark - South Circular Road,Roadside,51.4426,-0.0777,coord_51.44263300_-0.07765397,True,True,False
+ST5,0.9837,0.3906,0.0,Sutton - Beddington Lane north,Industrial,51.3893,-0.1417,coord_51.38928690_-0.14166152,True,False,False
+TH4,0.6118,0.9954,0.9909,Tower Hamlets - Blackwall,Roadside,51.515,-0.0084,coord_51.51504617_-0.00841849,True,True,True
+TL6,0.684,0.5907,0.9194,Newham - Britannia Gate,Roadside,51.5039,0.0206,coord_51.50385800_0.02057441,True,True,True
+WMD,0.9745,0.9911,0.9352,Westminster - Elizabeth Bridge,Roadside,51.4922,-0.1471,coord_51.49224823_-0.14711475,True,True,True
