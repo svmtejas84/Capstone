@@ -28,7 +28,8 @@ Plan: [`docs/LONDON_PROTOCOL_V3.md`](../docs/LONDON_PROTOCOL_V3.md). Running rec
 | 4 | Watch training live |
 | 5 | Validation (2024) results |
 | 6 | Selection, then the one 2025 score |
-| 7 | Addition: the 2025 test with forecast weather instead of ERA5 |"""))
+| 7 | Addition: the 2025 test with forecast weather instead of ERA5 |
+| 8 | Explainability: what the final models rely on (London and Bengaluru) |"""))
 
 add(md("""### Setup
 `LONDON_PROTOCOL=v3` must be set **before** the model code is imported: it points every script at the v3 arrays, folders and lock. The same code runs v1 when the variable is absent."""))
@@ -149,6 +150,21 @@ add(code("""for name in ('ifs_stitched', 'ifs_day1'):
         m = json.loads(p.read_text()); print(name, '| source', m['source'], '| sha256', m['sha256'][:16], '| all 2025 hours replaced:', m['all_2025_hours_replaced'])
 p = R3/'weather_sensitivity_test.md'
 display(Markdown(p.read_text()) if p.exists() else 'weather sensitivity not run yet')"""))
+
+add(md(r"""## 8. Explainability: what do the final models rely on?
+
+**Why.** An accurate forecaster is more useful, and more trustworthy, when we can say *which inputs drive its forecasts*. Earlier Captum work in Bengaluru covered only old checkpoints and a handful of examples, so the final models had no explanation. This section adds one for every final model, on held-out test data, with two independent measures so that each checks the other.
+
+**How** (`model/explain_core.py`, drivers `model/explain_v3.py` for London and `bangalore/scripts/explain_v5_final.py` for Bengaluru):
+* **Integrated Gradients** (Captum) for the neural models. For one forecast at one station, IG integrates the gradient along a straight path from a *baseline* input (the average training window) to the real input. Each input cell (hour in the lookback × station × channel) receives a share of the difference between the two forecasts, and the shares add up exactly to that difference (*completeness*, which we check and report). We then sum the absolute shares by input group, by how long ago the input was, and by station (the forecast station itself, its 4 nearest neighbours, all others).
+* **TreeSHAP** for LightGBM: exact Shapley values for tree ensembles (LightGBM `pred_contrib`), summed by the same input groups.
+* **Permutation importance** for all three as a faithfulness check, in µg/m³: replace one input group with the same group from other, random issue hours, rerun the 5-seed ensemble and record how much the MAE rises. If IG or SHAP call a group important, removing it should hurt. A separate test keeps each forecast station's own inputs and swaps every other station's inputs.
+
+Same 2025 sample of 384 issue hours for every London model, 5 seeds each; 384 test issue hours for Bengaluru. These measures describe the trained models, not the atmosphere: they are not causal.
+
+**A finding that explains RQ1.** The Bengaluru model's GINEConv layers receive the raw distance in **metres** as the edge feature. Inside each message the edge term is thousands of times larger than the neighbour's own embedding, so the message hardly depends on what the neighbour measured; LayerNorm then scales it away. The station's own inputs reach the output through the residual path. That is why IG puts about 100% of the attribution on the station itself, why swapping all other stations' inputs changes nothing, and why the real graph never beat a randomly rewired one in either city."""))
+add(code("""for p in (R3/'explainability.md', LONDON.parent/'bangalore/results/explainability_v5_final/explainability.md'):
+    display(Markdown(p.read_text()) if p.exists() else f'{p.name}: not run yet')"""))
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'}})
 out = Path(__file__).resolve().parent/'03_london_all_data.ipynb'
