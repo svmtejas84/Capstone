@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-07 Terrain (Tejas asked to model real terrain): bare-earth terrain (ground-filtered GLO-30 for London because the EA LiDAR DTM service refuses this server; SRTM for Bengaluru) enters every final model as node channels and hour-varying edge/pair features (height difference, ridge barrier, wind × grade). Each is judged against the same model with terrain shuffled across stations and with no terrain. Final models stay unchanged because real terrain never beats shuffled terrain. Routing adopts slope-aware dose (Tobler speed, ACSM ventilation; 100 m minimum run for SRTM grades). `docs/TERRAIN_STUDY.md`.
+
 - 2026-12-07 Explainability of the final models (Tejas asked to finish it): Integrated Gradients for neural models with the average training window as baseline, TreeSHAP for LightGBM, and permutation importance in µg/m³ as the shared faithfulness check, on test samples with frozen 5-seed models. Reported as descriptive, not causal. Frozen Bengaluru record untouched; results go to `bangalore/results/explainability_v5_final/`.
 
 - 2026-12-07 v3 forecast-weather addition (Tejas: "as an addition not a replacement"): ERA5 stays the headline 2025 result. Archived IFS forecasts (latest run and previous day's run) replace only the weather inputs; frozen models, same pairs, no refit or reselection. Per-station mean offset vs ERA5 removed using 2024 (an operator could do this before 2025); precipitation left as forecast.

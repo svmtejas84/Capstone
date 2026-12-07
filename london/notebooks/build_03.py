@@ -166,6 +166,20 @@ Same 2025 sample of 384 issue hours for every London model, 5 seeds each; 384 te
 add(code("""for p in (R3/'explainability.md', LONDON.parent/'bangalore/results/explainability_v5_final/explainability.md'):
     display(Markdown(p.read_text()) if p.exists() else f'{p.name}: not run yet')"""))
 
+add(md(r"""## 9. Terrain: do real hills and valleys change the forecasts?
+
+**Why.** Until now elevation entered the models only as one fixed number per station (and London's came from a surface model that includes buildings). Nothing used terrain *between* stations, where it matters physically: air pushed uphill is slowed and lifted, air drains downhill at night, and a ridge blocks exchange between two stations.
+
+**How** (`model/terrain.py`, `terrain_models.py`, `train_terrain.py`, `lgbm_terrain.py`, `compare_terrain.py`; full write-up `docs/TERRAIN_STUDY.md`):
+* Bare-earth ground (buildings filtered out of the Copernicus DSM) gives each station its ground height and valley/hill position (TPI), and each station pair its height difference, slope and the highest ridge in between.
+* Every final model gets these as inputs that change every hour with the wind (*wind × grade*: positive = air pushed uphill). ST-PIGNN through its graph edges, attention through an extra attention bias, LightGBM through upwind features.
+* Each terrain model is compared with the same model given **no terrain**, and with **shuffled terrain** (real values on the wrong stations). Only beating shuffled terrain shows that the real terrain matters.
+
+**What it found.** Real terrain never beats shuffled terrain, in any model, at any horizon, in London or Bengaluru. The final models stay as they are. Scaling the ST-PIGNN edge input properly (km plus hourly wind) does help at 1–3 h (−0.08 µg/m³ at 1 h, replicated on 2025), which repairs the graph problem found in section 8. Terrain does matter for routing: in Bengaluru a flat-ground dose model under-counts what walkers and cyclists inhale by 12–14%."""))
+add(code("""for p in (R3/'terrain_validation.md', R3/'terrain_test.md', LONDON.parent/'bangalore/final_blr_results/terrain_v6/TERRAIN_RESULTS.md',
+          LONDON.parent/'bangalore/results/terrain_routing_effect.md'):
+    display(Markdown(p.read_text()) if p.exists() else f'{p.name}: not run yet')"""))
+
 nb = nbf.v4.new_notebook(cells=cells, metadata={'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'}})
 out = Path(__file__).resolve().parent/'03_london_all_data.ipynb'
 nbf.write(nb, out)

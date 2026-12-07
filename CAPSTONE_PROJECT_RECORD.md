@@ -31,6 +31,7 @@ The project forecasts hourly PM2.5 at air-quality monitoring stations 1 to 24 ho
 * **Bengaluru (the original study).** The final model is the **ST-PIGNN with a daily-lag input**: a small graph neural network (two GINEConv layers and a GRU) on a 15-station graph. On the Bengaluru test period it reaches MAE 10.58, 12.81, 14.11, 14.94 and 13.92 µg/m³ at 1, 3, 6, 12 and 24 h, the best of 15 compared models at 1, 3 and 24 h. Same-hour-yesterday ties it at 6 h and beats it at 12 h. This test period had been looked at in earlier rounds, so these results are exploratory.
 * **London (independent replication, the only untouched test).** Trained on 2021–2023, every setting chosen on 2024, and 2025 scored once. The Bengaluru model replicates: it beats the best simple baseline (ridge regression) at 1–12 h. The best model is a **blend of LightGBM and a cross-station attention network**. It scores MAE 2.136, 2.794, 3.322, 3.848 and 4.354 µg/m³ and beats the Bengaluru model at every horizon by 3–9% (Holm p = 0.0005). With real archived weather forecasts in place of ERA5 reanalysis, every model loses at most about 1% and every conclusion holds.
 * **Explainability (new).** Integrated Gradients, TreeSHAP and permutation tests show what drives the models. Every final model relies mainly on recent PM2.5 at the station itself, which accounts for about half of its accuracy, and wind is the most useful weather input. The Bengaluru model passes no information between stations: its graph layers receive raw distances in metres, which swamp the neighbour signal. That explains why its graph never beat a randomly rewired one in either city. The London attention model does use other stations, mostly at 1–3 h.
+* **Terrain (new).** Elevation used to enter the models only as one fixed number per station. Real terrain between stations is now modelled in every final model, in both cities: height difference, ridge barriers, and whether the wind pushes air uphill or downhill, hour by hour. It does not improve station forecasts. Real terrain is never better than the same terrain shuffled across stations, so the final models are unchanged. Two things did change. Scaling the graph's edge input properly lets the London ST-PIGNN use its neighbours, cutting its 1 h error by 0.076 µg/m³. And routing is now slope-aware: a flat-ground dose model under-counts what walkers and cyclists inhale by 12–14%.
 * **What is validated and what is not.** Station forecasting is validated. Street-level concentrations, exposure reduction from routing, and the live API using the corrected model are demonstrations or open work, not validated results. Earlier headline numbers (global MAE 53.14, violation rate 1.404%) came from a leaky pipeline and are withdrawn.
 
 ## A2. The final models
@@ -198,14 +199,60 @@ IG measures how far each input moves the forecast away from an average window. P
    * In the first layer, the edge term of each message is about 3,800× (London) and 6,200× (Bengaluru) larger than the sending station's embedding, and 55% of message units are always switched off by the ReLU.
    * Messages therefore act as a near-constant, distance-dependent offset per station, and LayerNorm scales them away. The station's own data reaches the output through the residual path.
    * This explains why the real geography never beat a randomly rewired graph. It is also consistent with Bengaluru's "graph beats self-loops" result: self-loops have zero distance and lose that per-station offset, which would make the gain an offset effect rather than information flowing between stations.
-   * A retrained model with scaled edge features (for example log distance) would be needed to test real spatial message passing.
+   * The terrain study (A6) retrained the model with scaled edge features (distance in km plus hourly wind). In London this lets the graph use its neighbours: 1 h MAE falls from 2.128 to 2.051 on 2024 (5/5 seeds) and from 2.343 to 2.271 on 2025, with smaller gains at 3 h and none at 6–24 h. In Bengaluru the same change helps at 1 h but hurts at 6–12 h.
 3. **The attention model does use other stations, mostly at short horizons.** Scrambling other stations raises its MAE by 52% at 1 h, falling to 6% at 24 h. This matches the self-only control result (other stations help at 1 h). Its attention weights are close to uniform and only weakly related to distance (4-nearest-neighbour weight 0.11 vs 0.095 if uniform; Spearman ρ 0.06–0.24), so it learns a network-wide signal rather than a local plume.
 4. **The daily lag is genuinely used in Bengaluru** (up to 21% of MAE at 6 h), which matches its accuracy gain there.
 5. **The blend** combines a model that reads the whole network (attention) with one that reads the station's own history and network summaries (LightGBM). That is a plausible reason their average beats each alone.
 
 Tables: `london/results/protocol_v3/explainability.md` (`.json`), `bangalore/results/explainability_v5_final/explainability.md` (`.json`). Logs: `london/logs/runs/v3_explainability.log`, `bengaluru_v5_explainability.log`. The walk-through is notebook 03, section 8.
 
-## A6. Main findings
+## A6. Terrain: are we modelling real hills and valleys?
+
+**Before (audit).** Elevation entered the models only as one static number per station: SRTM in Bengaluru, and in London the Copernicus GLO-30 surface model, which includes buildings. Graph edges carried only distance. The wind-direction penalty used bearing, wind and distance, and routing treated every street as flat. Nothing modelled terrain between stations, where it matters physically: air pushed uphill slows and lifts, air drains downhill at night, and ridges block exchange.
+
+**What was built.**
+* **Bare-earth terrain.**
+  * London uses the GLO-30 DSM with buildings filtered out (grey opening over about 210 m), because the Environment Agency LiDAR DTM service refuses this server.
+  * Bengaluru uses SRTM.
+  * Per station: ground height, plus the topographic position index (TPI) at 500 m and 2 km, which places the station in a valley or on a hill.
+  * Per station pair: the height difference, the grade, and the highest ridge rising above the line between the two stations.
+* **Terrain in every final model, varying hour by hour with the wind.** The key input is wind × grade: positive when the wind pushes air uphill, negative when it drains downhill.
+  * ST-PIGNN (both cities): through its graph edges.
+  * London attention: through a learned attention bias.
+  * London LightGBM: through wind-weighted upwind features.
+* **Three equal-size variants per model, 275 fits in all:**
+  * no terrain;
+  * real terrain;
+  * shuffled terrain: real values, wrong stations. Real terrain must beat this to count.
+* **Slope-aware routing.** Walking speed follows Tobler's hiking function and cycling speed a power balance. Breathing rate follows the ACSM oxygen-uptake equations.
+
+**Results.**
+
+| Comparison (2024 validation unless stated) | 1 h | 3 h | 6 h | 12 h | 24 h | Verdict |
+|---|---|---|---|---|---|---|
+| London ST-PIGNN: real − shuffled terrain | +0.001 | +0.000 | −0.017 | +0.018 | −0.005 | No difference |
+| London attention: real − shuffled terrain | +0.003 | +0.008 | −0.010 | +0.009 | +0.006 | No difference |
+| London LightGBM: real − shuffled terrain | +0.001 | +0.000 | −0.005 | +0.000 | −0.001 | No difference |
+| Bengaluru V5: real − shuffled terrain | +0.020 | +0.021 | +0.007 | −0.009 | −0.006 | No difference |
+| London ST-PIGNN: scaled edges − raw-metre edges | **−0.076** | −0.054 | +0.013 | +0.022 | −0.037 | Better at 1 h (5/5 seeds); replicated on 2025 (−0.071) |
+| London: terrain blend − v3 blend | −0.002 | +0.012 | +0.000 | +0.016 | +0.014 | No improvement; v3 blend stays |
+
+Differences are in µg/m³; negative means the first model is better.
+
+| Routing, 300 Bengaluru trips of 2–8 km | Walking | Cycling |
+|---|---|---|
+| Flat model under-counts the true dose (mean / max) | 12.0% / 25.7% | 13.7% / 50.0% |
+| Dose saved by the terrain-aware route (mean / max) | 0.9% / 5.3% | 4.9% / 17.3% |
+
+**Reading.**
+* Terrain does not drive station PM2.5 in these two cities, whose relief is gentle. Station ground spans 65 m in London and 120 m in Bengaluru.
+* Any persistent valley effect is already in each station's own PM2.5 history, which the models lean on most.
+* The final forecasting models therefore stay as they are.
+* Terrain does matter for the person moving through it. Routing now accounts for slope.
+
+Full write-up: `london/docs/TERRAIN_STUDY.md`. Tables: `london/results/protocol_v3/terrain_{validation,test}.md`, `bangalore/final_blr_results/terrain_v6/TERRAIN_RESULTS.md` and `bangalore/results/terrain_routing_effect.md`.
+
+## A7. Main findings
 
 1. **The forecaster works.** On London's untouched 2025 test, the Bengaluru model beats ridge by 0.83, 0.51, 0.50 and 0.38 µg/m³ at 1–12 h (Holm p = 0.0005, 5/5 seeds). It beats persistence at every horizon. At 24 h it ties ridge.
 2. **In Bengaluru, the daily-lag ST-PIGNN is the best of 15 models at 1, 3 and 24 h.** It ties same-hour-yesterday at 6 h and loses to it at 12 h by 0.81.
@@ -215,15 +262,17 @@ Tables: `london/results/protocol_v3/explainability.md` (`.json`), `bangalore/res
 6. **Stronger models exist.** In London a LightGBM + attention blend beats the Bengaluru model by 3–9% at every horizon on the clean test, and the gain survives real forecast weather.
 7. **Every model leans on recent PM2.5 at the same station.** Weather adds a little, and cross-station information matters only at the shortest horizon (attention at 1 h).
 8. **Road-level maps and routing are demonstrations, not validated results.** In station-isolated tests the spatial decoder lost to inverse-distance weighting (MAE 27.36 vs 20.15). The corrected matcher works, but its modelled dose change against the shortest route is about −0.001%.
-9. **Earlier headline numbers are withdrawn.** The global MAE of 53.14 µg/m³ and the 1.404% physical violation rate came from a pipeline with target-hour leakage.
+9. **Real terrain does not improve station forecasts in either city.** It was tested in every final model against shuffled-terrain controls (A6). Slope does change routing doses, by 12–14% for walkers and cyclists, and routing now models it.
+10. **Earlier headline numbers are withdrawn.** The global MAE of 53.14 µg/m³ and the 1.404% physical violation rate came from a pipeline with target-hour leakage.
 
-## A7. Limits on these results
+## A8. Limits on these results
 
 * The Bengaluru test period had been examined in earlier rounds, so the Bengaluru numbers are exploratory. London 2025 is the only clean test.
 * Bengaluru labels are sparse: 7.1% of training station-hours are observed.
 * Operational delays in publishing weather and station data were not measured. The forecast-weather test covers weather, but not station-data latency.
 * Explainability results describe what the trained models use. They are not causal statements about the atmosphere.
 * No roadside measurements exist to validate street-level concentrations or exposure.
+* London terrain comes from a ground-filtered 30 m surface model, not a LiDAR terrain model. Atmospheric stability (boundary-layer height) is not yet an input. Slope-aware routing doses rest on standard physiology equations, not on measured breathing.
 
 ---
 
@@ -316,7 +365,7 @@ v3 observed targets: train 771,330, validation 214,866, test 131,389.
 | Ingestion | `ingestion/ingestor.py` pulls Open-Meteo and AQICN every 15 minutes and publishes to Redis streams `weather:live`, `airquality:live` and `sensors:live`. A second loop refreshes graph toxicity every 5 minutes. |
 | Fusion | `ingestion/data_fusion.py`: inverse-distance weighting from sensors to edge midpoints, with a wind factor |
 | Inference | `gnn/stpignn_inference.py` predicts edge PM2.5 for route subgraphs with the legacy checkpoint `citywide_stpignn_best.pt`, falling back to persistence |
-| Dose | `router/edge_cost.py` with RMV from `shared/physics_config.py` (walking 1.2, cycling 3.5 m³/h) |
+| Dose | `router/edge_cost.py` with RMV from `shared/physics_config.py` (walking 1.2, cycling 3.5 m³/h). It is slope-aware (`router/terrain_cost.py`): SRTM grades from `gnn/graph_builder.attach_elevation` change walking and cycling speed (Tobler; power balance) and breathing rate (ACSM). |
 | Routing | `router/api/routes.py`: NetworkX A* on a dose-weighted graph, up to 3 candidates. A standalone Rust A* crate is in `router/rust_astar/`. |
 | Allocation | `matcher/gale_shapley.py` (route-level batch matching) and `matcher/edge_capacity_da.py` (deferred acceptance with directed-edge quotas) |
 | Audit | `router/stake_audit.py` hashes each recommended route into a Redis audit log, readable at `GET /audit/{stake_hash}` |
@@ -415,6 +464,8 @@ The team's browser acceptance checks all passed: production build, navigation ac
 | Attention across stations | London | Learns which stations to look at instead of a fixed graph | Best single model at 1 h |
 | Attention self-only | London | Control: the same model without cross-station attention | Other stations help only at 1 h |
 | Blend (LightGBM + attention) | London | Combines two different error patterns | Best London model at every horizon |
+| Terrain variants (no terrain / real / shuffled) of ST-PIGNN, attention, LightGBM and Bengaluru V5 | both | Test whether real terrain between stations (height difference, ridges, wind × grade) improves forecasts | Real terrain never beats shuffled terrain; scaled ST-PIGNN edges help at 1 h in London |
+| Slope-aware dose (`router/terrain_cost.py`) | app | Uphill slows walkers and cyclists and raises their breathing rate | Flat model under-counts dose by 12–14% |
 | Dose-aware A* (Python, Rust) | app | Shortest-dose routes with mode-specific RMV | Works as software |
 | Gale-Shapley; edge-capacity deferred acceptance | app | Spread commuters over corridors without exceeding capacity | Corrected matcher admits all 252 requests; dose change about −0.001% |
 
@@ -562,13 +613,15 @@ The headline numbers were withdrawn. Six post-hoc methodological deviations are 
 
 **Explainability of the final models (7 Dec).** Integrated Gradients, TreeSHAP and permutation tests were run for the final London and Bengaluru models (A5).
 
+**Terrain study (7 Dec).** The audit showed elevation was only a static station value. Bare-earth terrain was built for both cities and tested in every final model against shuffled-terrain controls. That took 275 fits: London ST-PIGNN 75, attention 50 and LightGBM 75, plus Bengaluru 75. A container restart and two background time limits interrupted the run, and every stage resumed from its checkpoints. A PyTorch 2.8 inference bug, NaN with per-sample attention masks, was found and worked around. Routing became slope-aware. Results are in A6.
+
 ## E8. Notebooks
 
 | Notebook | What it shows |
 |---|---|
 | `london/notebooks/01_london_replication_training.ipynb` | Protocol v1: data, graph, causal batches, live training monitor, validation, selection, the 2024 verdict |
 | `london/notebooks/02_london_stronger_candidates.ipynb` | Protocol v2: how LightGBM and attention work, their training, the post-test comparison |
-| `london/notebooks/03_london_all_data.ipynb` | Protocol v3: the 71-site universe, network rule, arrays, training monitor, validation, selection, the 2025 test, the forecast-weather addition and explainability |
+| `london/notebooks/03_london_all_data.ipynb` | Protocol v3: the 71-site universe, network rule, arrays, training monitor, validation, selection, the 2025 test, the forecast-weather addition, explainability and terrain |
 | `bangalore/notebooks/production/` | The original Phase-2 notebooks (`stpignn_v1`, `evaluated_wind_advection`), kept for history |
 
 Each London notebook is generated by `build_0N.py` and executed with its outputs.
@@ -594,7 +647,8 @@ Each London notebook is generated by `build_0N.py` and executed with its outputs
 
 | Folder | Contents |
 |---|---|
-| `london/results/protocol_v1/`, `protocol_v2/`, `protocol_v3/` | Selection files, baselines, analysis and comparison tables (`.md` and `.json`), networks, forecast-weather and explainability results |
+| `london/results/protocol_v1/`, `protocol_v2/`, `protocol_v3/` | Selection files, baselines, analysis and comparison tables (`.md` and `.json`), networks, forecast-weather, explainability and terrain results |
+| `london/docs/TERRAIN_STUDY.md`, `bangalore/final_blr_results/terrain_v6/`, `bangalore/results/terrain_routing_effect.md` | Terrain audit, terrain-variant training and results, slope-aware routing effect |
 | `london/results/gate_*`, `l1a`, `l1c`, `d4_meteorology`, `pipeline` | Data-gate reports and the cleaning report |
 | `bangalore/final_blr_results/controlled_validation_v5/` | Latest Bengaluru verdict, model register, tables T1–T8, figures F1–F4, checkpoints, predictions, verified ZIP |
 | `.../controlled_validation_v4_review_closure/`, `controlled_validation_v3/` | Leakage lineage, wind controls, causal array, 415 fits |
@@ -648,6 +702,7 @@ Each London notebook is generated by `build_0N.py` and executed with its outputs
 * Connect the corrected station model to the live API and re-measure latency on Python 3.11.
 * Run an untouched Bengaluru test period once new data accumulates.
 * Collect roadside measurements to validate road-level estimates and exposure.
-* Add LightGBM and attention models to the Bengaluru comparison. Retrain the ST-PIGNN with scaled edge features (for example log distance) so the graph can carry neighbour information.
+* Add LightGBM and attention models to the Bengaluru comparison. Adopt scaled ST-PIGNN edges for London's 1–3 h forecasts.
+* Replace London's ground-filtered DSM with the Environment Agency 1 m LiDAR DTM. Add boundary-layer height (stability) as a weather input.
 * Optional: a 2026 London check on provisional data, labelled provisional.
 * Merge the London branch into main through a pull request.

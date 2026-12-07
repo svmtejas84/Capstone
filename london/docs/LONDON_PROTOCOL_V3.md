@@ -81,3 +81,7 @@ Added at Tejas's request as a sensitivity check, not a replacement. Written afte
 ## Addition after the test: explainability (2026-12-07)
 
 Integrated Gradients (neural models), TreeSHAP (LightGBM) and permutation importance (all) on 384 random 2025 issue hours, frozen 5-seed models (`model/explain_v3.py`, `results/protocol_v3/explainability.md`). The station's own recent PM2.5 carries about half of every model's accuracy; wind is the most useful weather input. The ST-PIGNN passes no information between stations because its GINEConv edge feature is raw distance in metres, which swamps the messages; this explains the RQ1 result. The attention model does use other stations (scrambling them raises MAE by 52% at 1 h, 6% at 24 h).
+
+## Addition after the test: terrain (2026-12-07)
+
+Terrain-aware variants of all three v3 models (ST-PIGNN edges, attention pair bias, LightGBM upwind features), each against shuffled-terrain and no-terrain controls, selected on 2024 and checked on 2025 post-test. Real terrain never beats shuffled terrain; the v3 blend stays the final model. Scaled ST-PIGNN edges improve 1–3 h. Details: `docs/TERRAIN_STUDY.md`; tables `results/protocol_v3/terrain_{validation,test}.md`.

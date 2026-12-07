@@ -18,6 +18,7 @@ from matcher.segment_model import Segment, build_preference_list as build_segmen
 from router.api.dependencies import env_seed_from_state, redis_store
 from router.edge_cost import compute_edge_weight, compute_path_cost
 from router.stake_audit import create_audit, verify_audit
+from router.terrain_cost import speed_factor, ventilation_factor
 from shared.schemas import NeuralModelExplanation, RouteCandidate, RouteExplanation, RouteRequest, RouteResponse, RouteScoreExplanation
 from router.prediction_scaler import ScalerStore
 
@@ -135,15 +136,23 @@ def _edge_length_m(attrs: dict[str, object]) -> float:
 
 
 def _edge_travel_time_s(attrs: dict[str, object], mode: str) -> float:
-	speed_mps = _speed_mps_for_mode(mode)
+	"""Edge time on real terrain: uphill slows walkers and cyclists (grade from SRTM, 0 if unknown)."""
+	grade = float(attrs.get("grade", 0.0))
+	speed_mps = _speed_mps_for_mode(mode) * speed_factor(mode, grade)
 	return _edge_length_m(attrs) / max(0.1, speed_mps)
+
+
+def _edge_dose_from(attrs: dict[str, object], mode: str, concentration: float) -> float:
+	"""Inhaled dose on one edge: concentration x (RMV x slope ventilation factor) x slope-aware time."""
+	grade = float(attrs.get("grade", 0.0))
+	travel_time_s = _edge_travel_time_s(attrs, mode)
+	return compute_edge_weight(concentration_ug_m3=concentration, travel_time_s=travel_time_s, mode=mode) * ventilation_factor(mode, grade)
 
 
 def _edge_dose_weight(graph: nx.MultiDiGraph, u: int, v: int, mode: str, tox_val: float | None = None) -> float:
 	attrs = _first_edge_attrs(graph, u, v)
 	concentration = tox_val if tox_val is not None else float(attrs.get("toxicity", 0.5))
-	travel_time_s = _edge_travel_time_s(attrs, mode)
-	return compute_edge_weight(concentration_ug_m3=concentration, travel_time_s=travel_time_s, mode=mode)
+	return _edge_dose_from(attrs, mode, concentration)
 
 
 def _path_edges(path: list[int]) -> list[tuple[int, int]]:
@@ -419,15 +428,14 @@ def route(req: RouteRequest) -> RouteResponse:
 		route_dose: dict[str, float] = {}
 		route_distance_m: dict[str, float] = {}
 		for rid, edges in route_edges.items():
-			tox_vals = []
-			edge_times_s = []
+			edge_doses = []
 			dist_m = 0.0
 			for u, v in edges:
 				attrs = _first_edge_attrs(graph, u, v)
-				tox_vals.append(float(route_model_concentrations.get((u, v), attrs.get("toxicity", 0.0))))
-				edge_times_s.append(_edge_travel_time_s(attrs, req.mode))
+				concentration = float(route_model_concentrations.get((u, v), attrs.get("toxicity", 0.0)))
+				edge_doses.append(_edge_dose_from(attrs, req.mode, concentration))
 				dist_m += _edge_length_m(attrs)
-			route_dose[rid] = float(compute_path_cost(tox_vals, req.mode, edge_times_s=edge_times_s))
+			route_dose[rid] = float(compute_path_cost(edge_doses, req.mode, weights_are_doses=True))
 			route_distance_m[rid] = float(dist_m)
 
 		requester = Commuter(id="requester", mode=req.mode, id_min=2.0, distance_tolerance_m=8000.0)
