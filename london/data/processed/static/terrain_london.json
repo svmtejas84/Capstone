@@ -1,0 +1,24 @@
+{
+ "city": "london",
+ "raster": "london/data/processed/static/dem/london_glo30_ground_filtered.npz",
+ "source": "data/processed/static/dem/greater_london_10km_copernicus_glo30_dsm.tif | grey opening 7x7 px (~210 m) + 3x3 mean: approximate bare earth",
+ "stations": 42,
+ "ground_m": {
+  "min": 0.6981177926063538,
+  "max": 65.86286926269531,
+  "sd": 18.300771713256836
+ },
+ "previous_minus_ground_m": {
+  "mean": 1.9809598482790447,
+  "max": 7.7299957275390625,
+  "min": -2.3158416748046875
+ },
+ "tpi500_m": {
+  "min": -7.843028545379639,
+  "max": 5.6190505027771
+ },
+ "tpi2000_m": {
+  "min": -15.629619598388672,
+  "max": 12.66360855102539
+ }
+}

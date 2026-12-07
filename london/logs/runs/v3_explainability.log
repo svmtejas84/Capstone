@@ -1,0 +1,127 @@
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 381 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 378 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 366 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 379 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 361 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 375 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 383 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 318 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 328 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 356 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 357 equal to the number of examples.
+  warnings.warn(
+{"h": 1, "seconds": 317, "gnn": {"PM2.5 history": 0.3021305156071629, "PM10": 0.07875849068003535, "NO2": 0.04535780287572886, "wind": 0.152045259311567, "temperature": 0.08545724121698971, "humidity": 0.13421775201744285, "pressure": 0.04342692119065729, "precipitation": 0.03219342901621459, "elevation": 0.0, "calendar": 0.12641258808420147}, "lgbm": {"PM2.5 history": 0.464506292538673, "PM10": 0.016711561612289694, "NO2": 0.033336153957053374, "wind": 0.07330038338437692, "temperature": 0.024029617396246702, "humidity": 0.038209143216117035, "pressure": 0.008062219799272267, "precipitation": 0.032008125971623766, "elevation": 0.0005904989056476341, "other stations PM2.5": 0.17979818838097184, "calendar": 0.06000753578417697, "station identity": 0.06944027905355077}}
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 382 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 378 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 373 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 380 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 359 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 377 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 327 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 314 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 351 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 360 equal to the number of examples.
+  warnings.warn(
+{"h": 3, "seconds": 236, "gnn": {"PM2.5 history": 0.29127797090145213, "PM10": 0.05390450430852915, "NO2": 0.04020428358824047, "wind": 0.11783737736341077, "temperature": 0.20111504287644297, "humidity": 0.07736921096926973, "pressure": 0.06400786674190018, "precipitation": 0.03269908812853619, "elevation": 0.0, "calendar": 0.12158465512221862}, "lgbm": {"PM2.5 history": 0.4422306577979994, "PM10": 0.008462981699979407, "NO2": 0.01811032683183121, "wind": 0.11870376098676932, "temperature": 0.03874596865645074, "humidity": 0.03067458131167432, "pressure": 0.01278351152972627, "precipitation": 0.04266782287924914, "elevation": 0.0004120466849407665, "other stations PM2.5": 0.11478619836075309, "calendar": 0.11309393315186006, "station identity": 0.059328210108766155}}
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 384 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 376 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 362 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 356 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 378 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 382 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 326 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 327 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 379 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 352 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 367 equal to the number of examples.
+  warnings.warn(
+{"h": 6, "seconds": 247, "gnn": {"PM2.5 history": 0.3165798197411576, "PM10": 0.04599300418129502, "NO2": 0.03763308525041491, "wind": 0.1474070808446397, "temperature": 0.1237750635727262, "humidity": 0.046905234599315365, "pressure": 0.09502649855186651, "precipitation": 0.028396002029973527, "elevation": 0.0, "calendar": 0.15828421122861105}, "lgbm": {"PM2.5 history": 0.45340601087195687, "PM10": 0.008486986399424596, "NO2": 0.010720798359993051, "wind": 0.14924722909374494, "temperature": 0.024827291594245043, "humidity": 0.03563869252863946, "pressure": 0.02174603304152697, "precipitation": 0.046495518016067376, "elevation": 0.0006328301554301824, "other stations PM2.5": 0.05559290434312498, "calendar": 0.1440804824408947, "station identity": 0.049125223154951776}}
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 383 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 379 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 366 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 372 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 362 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 375 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 381 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 319 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 314 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 380 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 352 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 361 equal to the number of examples.
+  warnings.warn(
+{"h": 12, "seconds": 226, "gnn": {"PM2.5 history": 0.3648651306474, "PM10": 0.042232903251037145, "NO2": 0.03847010841462488, "wind": 0.19251217303983975, "temperature": 0.048611398584521404, "humidity": 0.058115005906207384, "pressure": 0.13483558637120768, "precipitation": 0.01162661027724246, "elevation": 0.0, "calendar": 0.10873108350791935}, "lgbm": {"PM2.5 history": 0.5513515395136256, "PM10": 0.0015599299864179853, "NO2": 0.0013461155985716538, "wind": 0.14292339227614637, "temperature": 0.01634602350280414, "humidity": 0.036661722856691295, "pressure": 0.031746345308348405, "precipitation": 0.02572582979781876, "elevation": 0.00040561300527672554, "other stations PM2.5": 0.028186439430289846, "calendar": 0.10734713457436311, "station identity": 0.056399914149645944}}
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 383 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 376 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 362 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 382 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 366 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 377 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 384 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 318 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 309 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 379 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 358 equal to the number of examples.
+  warnings.warn(
+/home/jupyter-1nt23cb058/.local/lib/python3.9/site-packages/captum/attr/_utils/batching.py:51: UserWarning: Internal batch size cannot be less than the number of input examples. Defaulting to internal batch size of 346 equal to the number of examples.
+  warnings.warn(
+{"h": 24, "seconds": 194, "gnn": {"PM2.5 history": 0.38447321965089837, "PM10": 0.048321323230554734, "NO2": 0.04770388634724236, "wind": 0.1721485191455152, "temperature": 0.08330039688599834, "humidity": 0.03372746765967022, "pressure": 0.11499790478338938, "precipitation": 0.00838659267916957, "elevation": 0.0, "calendar": 0.10694068961756201}, "lgbm": {"PM2.5 history": 0.5115765551366518, "PM10": 0.00209790693599926, "NO2": 0.003050731854342444, "wind": 0.1439883280621956, "temperature": 0.025693071195072328, "humidity": 0.015361454366464734, "pressure": 0.05877416881251653, "precipitation": 0.03498402062953861, "elevation": 0.0009405363242624981, "other stations PM2.5": 0.051696602557788865, "calendar": 0.08718143142193176, "station identity": 0.06465519270323591}}
+Traceback (most recent call last):
+  File "/home/jupyter-1nt23cb058/Capstone/london/model/explain_v3.py", line 251, in <module>
+    main()
+  File "/home/jupyter-1nt23cb058/Capstone/london/model/explain_v3.py", line 246, in main
+    (RUNS/'explainability.md').write_text(report(res))
+  File "/home/jupyter-1nt23cb058/Capstone/london/model/explain_v3.py", line 202, in report
+    L.append(f'| lookback: {b} ago | ' + ' | '.join(f"{100*res[str(h)][key]['ig_share_by_lookback'][b]:.1f}%" for h in HORIZONS) + ' |')
+  File "/home/jupyter-1nt23cb058/Capstone/london/model/explain_v3.py", line 202, in <genexpr>
+    L.append(f'| lookback: {b} ago | ' + ' | '.join(f"{100*res[str(h)][key]['ig_share_by_lookback'][b]:.1f}%" for h in HORIZONS) + ' |')
+KeyError: '24-47 h'

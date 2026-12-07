@@ -19,7 +19,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from context import SELECTION, LondonContext  # noqa: E402
+from context import SELECTION, LondonContext, tag  # noqa: E402
 from train import TRAIN  # noqa: E402
 
 OUT = TRAIN.parent/'test_predictions'  # --split validation writes validation_predictions
@@ -31,7 +31,7 @@ def sha(path):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--split', choices=['test', 'validation'], default='test'); a = ap.parse_args()
-    out_dir = TRAIN.parent/f'{a.split}_predictions'; contexts = {}
+    out_dir = TRAIN.parent/f'{tag(a.split)}_predictions'; contexts = {}
     if a.split == 'test':
         if not SELECTION.exists():
             sys.exit(f'test is locked until {SELECTION} is committed')

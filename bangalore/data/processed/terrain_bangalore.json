@@ -1,0 +1,24 @@
+{
+ "city": "bangalore",
+ "raster": "bangalore/data/dem/bangalore_srtm1.npz",
+ "source": "../bangalore/data/dem/bangalore_srtm1.tif",
+ "stations": 15,
+ "ground_m": {
+  "min": 804.425048828125,
+  "max": 923.7444458007812,
+  "sd": 31.26960563659668
+ },
+ "previous_minus_ground_m": {
+  "mean": 0.22660725911458332,
+  "max": 1.06640625,
+  "min": -1.05377197265625
+ },
+ "tpi500_m": {
+  "min": -4.75152587890625,
+  "max": 6.18603515625
+ },
+ "tpi2000_m": {
+  "min": -13.9356689453125,
+  "max": 11.961669921875
+ }
+}

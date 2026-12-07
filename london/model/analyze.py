@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from context import HORIZONS, RUNS, SEEDS, SELECTION  # noqa: E402
+from context import HORIZONS, PROTOCOL, RUNS, SEEDS, SELECTION, tag  # noqa: E402
 from train import TRAIN  # noqa: E402
 
 BLOCK = 168
@@ -51,7 +51,7 @@ def ensemble(pred_dir, stage, h, variant, suffix=''):
 
 
 def baseline(split, h, method, t, s):
-    z = np.load(BASE/f'{split}_h{h}.npz')
+    z = np.load(BASE/f'{tag(split)}_h{h}.npz')
     assert np.array_equal(z['time_index'], t) and np.array_equal(z['station_index'], s), 'baseline pairs differ'
     return z[method]
 
@@ -96,7 +96,7 @@ def main():
     if a.split == 'test' and not SELECTION.exists():
         sys.exit(f'test is locked until {SELECTION} is committed')
     sel = json.loads(SELECTION.read_text()) if SELECTION.exists() else None
-    pred_dir = TRAIN.parent/('test_predictions' if a.split == 'test' else 'validation_predictions')
+    pred_dir = TRAIN.parent/f'{tag(a.split)}_predictions'
     best = sel['verdict']['comparator_best_baseline'] if sel else {
         str(r['horizon_hours']): r for r in sorted(json.loads((RUNS/'baselines_validation.json').read_text()), key=lambda r: -r['mae'])}
     out = {}
@@ -137,8 +137,8 @@ def main():
         f = lambda fam: ('fairness', 'original', f'_{fam}_lambda{lam[fam]["lambda_max"]:g}')
         out['rq3_penalty'] = family([(6, f('actual_wind'), f(o)) for o in lam if o != 'actual_wind'] +
                                     [(6, f('actual_wind'), g('original'))])
-    (RUNS/f'analysis_{a.split}.json').write_text(json.dumps(out, indent=2) + '\n')
-    lines = [f'# London protocol v1 analysis ({a.split})', '',
+    (RUNS/f'analysis_{tag(a.split)}.json').write_text(json.dumps(out, indent=2) + '\n')
+    lines = [f'# London protocol {PROTOCOL} analysis ({tag(a.split)})', '',
              'Differences are A minus B in MAE (µg/m³); negative means A is better. 95% CI from 7-day block bootstrap; p from 7-day sign-flip test, Holm-adjusted within each family.', '']
     for fam, rs in out.items():
         lines += [f'## {fam}', '', '| h | A | B | MAE A | MAE B | A − B | 95% CI | Holm p | result |', '|---|---|---|---|---|---|---|---|---|']
@@ -148,7 +148,7 @@ def main():
             lines.append(f"| {r['horizon']} | {r['a']} | {r['b']} | {r['mae_a']:.3f} | {r['mae_b']:.3f} | {r['diff_mae']:+.3f} | "
                          f"[{r['ci_low']:+.3f}, {r['ci_high']:+.3f}] | {r['p_holm']:.4f} | {res} |")
         lines.append('')
-    (RUNS/f'analysis_{a.split}.md').write_text('\n'.join(lines))
+    (RUNS/f'analysis_{tag(a.split)}.md').write_text('\n'.join(lines))
     print('\n'.join(lines))
 
 

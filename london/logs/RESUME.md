@@ -2,6 +2,9 @@
 
 Plan `docs/LONDON_PROTOCOL_V3.md`; notebook `notebooks/03_london_all_data.ipynb` (built by `build_03.py`, executed with results). Every script switches to v3 with `LONDON_PROTOCOL=v3` (default v1 is unchanged). Selection `results/protocol_v3/VALIDATION_SELECTION.json` (commit `e8921b9`, pushed before 2025 was read). Results `results/protocol_v3/comparisons_test.md` and `analysis_test.md`; summary in `logs/EXPERIMENT_LOG.md`.
 * Headline: LightGBM + attention blend beats the Bengaluru model on 2025 at every horizon (3–9%); the Bengaluru model beats ridge at 1–12 h; its graph adds nothing.
+* Forecast-weather addition (2026-12-07): with archived IFS forecasts instead of ERA5 every model loses at most ~1% and every conclusion holds (`results/protocol_v3/weather_sensitivity_test.md`; rerun: `LONDON_WEATHER=ifs_stitched|ifs_day1` with the test scripts, then `model/weather_sensitivity.py`).
+* Explainability (2026-12-07): `model/explain_v3.py` (+ `bangalore/scripts/explain_v5_final.py`) → `results/protocol_v3/explainability.md`. Own recent PM2.5 dominates; the ST-PIGNN graph carries no neighbour information (raw-metre edge features swamp messages); attention uses other stations at 1–6 h. Project-wide record: `../CAPSTONE_PROJECT_RECORD.md`.
+* Terrain study (2026-12-07): `docs/TERRAIN_STUDY.md`. Real terrain does not help any model (vs shuffled terrain); scaled ST-PIGNN edges help at 1–3 h; slope-aware routing changes dose 12–14%. Rerun: `london/model/run_terrain.sh`, then `compare_terrain.py predict|analyze --split validation|test`, `bangalore/final_blr_results/terrain_v6/compare.py`.
 * 2025 is now spent. Open item: a 2026 secondary would need provisional (P) data, a different QA rule, so it is labelled provisional if done. Rerun everything with `london/model/run_v3.sh` (restart-safe).
 
 ---

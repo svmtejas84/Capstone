@@ -2,6 +2,8 @@
 
 **Outcome (2025 scored once, 22:50 UTC):** the blend beats the Bengaluru model at all five horizons (−0.13 to −0.21 µg/m³, 3–9%, Holm p = 0.0005); the Bengaluru model beats ridge at 1–12 h, inconclusive at 24 h; RQ1 graph no benefit. Tables: `results/protocol_v3/comparisons_test.md`, `analysis_test.md`.
 
+**Addition (2026-12-07): forecast weather.** Rescoring the frozen models on 2025 with archived ECMWF IFS forecasts instead of ERA5 costs each model at most about 1% MAE, and every conclusion above holds under both the latest-run and previous-day forecasts. See the section at the end and `results/protocol_v3/weather_sensitivity_test.md`.
+
 
 **Status: plan (amended 14:10 UTC with the 25% training-coverage rule for network stations, still before any 2025 value was read), written before any 2025 PM2.5 value or 2025 model input was examined.** The only 2025 information looked at so far is which station-hours have a valid ratified PM2.5 value (the coverage mask), for the 21 v1 stations. Tejas asked to "use all the data and go with everything" and to see the plan first.
 
@@ -66,4 +68,20 @@ Labels as before: "A better" = CI below 0 and Holm p < 0.05; "B better" = the re
 
 * Many new sites are short or gappy. Masks handle missing inputs, but sites that start late add little training signal.
 * 2025 still has fewer valid hours than earlier years; the CI will be wider than for 2024.
-* All models use retrospective weather, so results are "with perfect weather", as in v1 and Bengaluru.
+* All models use retrospective weather, so results are "with perfect weather", as in v1 and Bengaluru. (Checked after the test: see below.)
+
+## Addition after the test: forecast weather (2026-12-07)
+
+Added at Tejas's request as a sensitivity check, not a replacement. Written after the 2025 ERA5 scoring, so it is reported as an addition.
+
+* **Inputs.** ECMWF IFS 0.25° forecasts archived by Open-Meteo (CC BY 4.0), same 12 grid points, bilinear to stations as ERA5. `ifs_stitched`: each hour from the latest run (lead 0–6 h). `ifs_day1`: from the previous day's run (lead 24–30 h). Only the six weather channels (and the wind used by the penalty masks) change. Per-station mean IFS−ERA5 offset on 2024-03..12 removed, except precipitation. Built by `model/forecast_weather.py`; hashes in `results/protocol_v3/london_v3_weather_*.json`.
+* **Procedure.** Frozen models, same scored pairs, no refit or reselection: `LONDON_WEATHER=<name>` with `score_test.py`, `baselines.py`, `lgbm.py`, `compare_v2.py predict/analyze`, `analyze.py` (outputs named `*_test_<name>`), then `model/weather_sensitivity.py`.
+* **Result.** Change vs ERA5 is at most about +1.3% (Bengaluru model, 6 h); the blend loses 0–0.9%. The primary comparison (blend better than the Bengaluru model at all horizons) and the replication verdict (Bengaluru model better than ridge at 1–12 h) hold under both forecasts. Attention vs the Bengaluru model at 24 h becomes inconclusive.
+
+## Addition after the test: explainability (2026-12-07)
+
+Integrated Gradients (neural models), TreeSHAP (LightGBM) and permutation importance (all) on 384 random 2025 issue hours, frozen 5-seed models (`model/explain_v3.py`, `results/protocol_v3/explainability.md`). The station's own recent PM2.5 carries about half of every model's accuracy; wind is the most useful weather input. The ST-PIGNN passes no information between stations because its GINEConv edge feature is raw distance in metres, which swamps the messages; this explains the RQ1 result. The attention model does use other stations (scrambling them raises MAE by 52% at 1 h, 6% at 24 h).
+
+## Addition after the test: terrain (2026-12-07)
+
+Terrain-aware variants of all three v3 models (ST-PIGNN edges, attention pair bias, LightGBM upwind features), each against shuffled-terrain and no-terrain controls, selected on 2024 and checked on 2025 post-test. Real terrain never beats shuffled terrain; the v3 blend stays the final model. Scaled ST-PIGNN edges improve 1–3 h. Details: `docs/TERRAIN_STUDY.md`; tables `results/protocol_v3/terrain_{validation,test}.md`.

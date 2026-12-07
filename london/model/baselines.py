@@ -21,7 +21,7 @@ import numpy as np
 from sklearn.linear_model import Ridge
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from context import DATA, HORIZONS, RUNS, SELECTION, LondonContext  # noqa: E402
+from context import DATA, HORIZONS, RUNS, SELECTION, LondonContext, tag  # noqa: E402
 from src.stpignn.evaluation import evaluate_arrays  # noqa: E402
 
 OUT=DATA/'baselines'
@@ -72,12 +72,12 @@ def main():
         ctx=LondonContext(h,'original',device='cpu')
         t,s=scored_pairs(ctx,a.split);truth=ctx.y[t,s]
         preds=predictions(ctx,t,s)
-        np.savez_compressed(OUT/f'{a.split}_h{h}.npz',time_index=t,station_index=s,truth=truth,**preds)
+        np.savez_compressed(OUT/f'{tag(a.split)}_h{h}.npz',time_index=t,station_index=s,truth=truth,**preds)
         for name,pred in preds.items():
             r=evaluate_arrays(pred,truth,np.ones(len(truth),bool))
             rows.append(dict(split=a.split,horizon_hours=h,method=name,n=r['n'],mae=r['mae'],rmse=r['rmse'],bias=r['bias']))
             print(json.dumps(rows[-1]),flush=True)
-    (RUNS/f'baselines_{a.split}.json').write_text(json.dumps(rows,indent=2)+'\n')
+    (RUNS/f'baselines_{tag(a.split)}.json').write_text(json.dumps(rows,indent=2)+'\n')
 
 
 if __name__=='__main__':main()

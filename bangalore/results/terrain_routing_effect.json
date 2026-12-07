@@ -1,0 +1,42 @@
+{
+ "edges": 392151,
+ "nodes_with_elevation": 154902,
+ "length_share_abs_grade_over": {
+  "2%": 0.33824837522164514,
+  "4%": 0.11296632563975209,
+  "6%": 0.03535334345524279,
+  "10%": 0.003617115298685584
+ },
+ "grade_p95": 0.05,
+ "grade_max": 0.2037659495040211,
+ "walking": {
+  "pairs": 300,
+  "flat_model_underestimates_dose_pct": {
+   "mean": 12.048238400363083,
+   "p90": 17.08707697212624,
+   "max": 25.65548483219946
+  },
+  "route_changes_pct": 86.66666666666667,
+  "dose_saved_by_terrain_aware_route_pct": {
+   "mean": 0.9136299125280251,
+   "p90": 2.1330671240161423,
+   "max": 5.264292780302626
+  },
+  "mean_climb_m": 67.21503664543951
+ },
+ "cyclist": {
+  "pairs": 300,
+  "flat_model_underestimates_dose_pct": {
+   "mean": 13.665701075686787,
+   "p90": 27.582655761078716,
+   "max": 49.98776958547197
+  },
+  "route_changes_pct": 96.33333333333334,
+  "dose_saved_by_terrain_aware_route_pct": {
+   "mean": 4.8872305591703045,
+   "p90": 10.570424637424725,
+   "max": 17.251258372266253
+  },
+  "mean_climb_m": 67.21503664543951
+ }
+}

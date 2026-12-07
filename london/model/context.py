@@ -29,12 +29,25 @@ from src.stpignn.station_graph import directed_knn_graph  # noqa: E402
 # Set LONDON_PROTOCOL=v3 in the environment to point every script at the v3 data.
 PROTOCOL=os.environ.get('LONDON_PROTOCOL','v1')
 DATA=LONDON/f'data/processed/model/protocol_{PROTOCOL}'
-ARR=DATA/f'london_{PROTOCOL}_causal_arrays.npz'
+# Weather sensitivity (v3 only): LONDON_WEATHER=ifs_stitched|ifs_day1 swaps the 2024-25 ERA5 inputs for
+# archived IFS forecasts (model/forecast_weather.py). Only test scoring of frozen models uses it, and every
+# test output path gets the weather name appended (tag()), so the ERA5 results are never overwritten.
+WEATHER=os.environ.get('LONDON_WEATHER','')
+ARR=DATA/(f'london_{PROTOCOL}_causal_arrays_{WEATHER}.npz' if WEATHER else f'london_{PROTOCOL}_causal_arrays.npz')
 FIT=DATA/f'london_{PROTOCOL}_fit.json'
 RUNS=LONDON/f'results/protocol_{PROTOCOL}'
 SELECTION=RUNS/'VALIDATION_SELECTION.json'
 CONE=np.deg2rad(37.5)
 SEEDS=[11,23,37,51,79]          # Bengaluru V3/V5 seeds
+
+
+def tag(split):
+    """Name used in output paths: 'test' becomes 'test_<weather>' under a weather sensitivity run."""
+    if WEATHER and split!='test':
+        raise ValueError('LONDON_WEATHER is only for rescoring the test year with frozen models')
+    return f'{split}_{WEATHER}' if WEATHER else split
+
+
 HORIZONS=[1,3,6,12,24]
 CFG=dict(neural_batch_size=512,station_graph_neighbours=4,neural_hidden_dim=64,
          neural_weight_decay=.01,neural_max_epochs=30,neural_early_stopping_patience=5)

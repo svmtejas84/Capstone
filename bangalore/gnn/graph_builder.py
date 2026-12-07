@@ -9,6 +9,7 @@ import osmnx as ox
 from shared.geo_utils import haversine_m
 
 _UTM_GRAPH_PATH = Path("data/graphs/bangalore_utm.graphml")
+_NODE_ELEVATION_PATH = Path("data/processed/graph/nodes_elevation_true.parquet")
 
 
 def _bearing_deg(x1: float, y1: float, x2: float, y2: float) -> float:
@@ -18,7 +19,7 @@ def _bearing_deg(x1: float, y1: float, x2: float, y2: float) -> float:
 def load_utm_graph() -> nx.MultiDiGraph:
 	"""Load or fetch Bangalore road graph and ensure UTM Zone 43N projection."""
 	if _UTM_GRAPH_PATH.exists():
-		return ox.load_graphml(_UTM_GRAPH_PATH)
+		return attach_elevation(ox.load_graphml(_UTM_GRAPH_PATH))
 
 	raw = ox.graph_from_place(
 		"Bangalore, India",
@@ -29,7 +30,31 @@ def load_utm_graph() -> nx.MultiDiGraph:
 	projected = ox.projection.project_graph(raw, to_crs="EPSG:32643")
 	_UTM_GRAPH_PATH.parent.mkdir(parents=True, exist_ok=True)
 	ox.save_graphml(projected, _UTM_GRAPH_PATH)
-	return projected
+	return attach_elevation(projected)
+
+
+def attach_elevation(graph: nx.MultiDiGraph, path: Path = _NODE_ELEVATION_PATH) -> nx.MultiDiGraph:
+	"""Put SRTM ground elevation on nodes ("elevation", m) and the signed grade on edges ("grade").
+
+	Routing uses the grade for slope-aware speed and breathing rate (router/terrain_cost.py).
+	Without the elevation file the graph is returned unchanged and every edge counts as flat.
+	"""
+	if not path.exists():
+		return graph
+	import pandas as pd
+
+	from router.terrain_cost import edge_grade
+
+	table = pd.read_parquet(path, columns=["osmid", "elevation_true"])
+	elevation = dict(zip(table.osmid.astype("int64"), table.elevation_true.astype(float)))
+	for nid, attrs in graph.nodes(data=True):
+		z = elevation.get(int(nid))
+		if z is not None:
+			attrs["elevation"] = z
+	for u, v, _k, attrs in graph.edges(keys=True, data=True):
+		length = float(attrs.get("length", attrs.get("length_m", 1.0)))
+		attrs["grade"] = edge_grade(graph.nodes[u].get("elevation"), graph.nodes[v].get("elevation"), length)
+	return graph
 
 
 def to_gnn_digraph(graph: nx.MultiDiGraph) -> nx.DiGraph:

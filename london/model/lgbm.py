@@ -37,7 +37,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from attention import RUNS2, SELECTION2, V2  # noqa: E402
 from baselines import scored_pairs  # noqa: E402
-from context import HORIZONS, SEEDS, LondonContext  # noqa: E402
+from context import HORIZONS, SEEDS, LondonContext, tag  # noqa: E402
 
 OUT = V2/'lgbm'
 PRED = V2/'{split}_predictions'/'lgbm'
@@ -146,7 +146,7 @@ def fit(d, params, seed):
 
 
 def save_pred(split, h, seed, pred, d):
-    out = Path(str(PRED).format(split=split))/f'h{h}_seed{seed}.npz'; out.parent.mkdir(parents=True, exist_ok=True)
+    out = Path(str(PRED).format(split=tag(split)))/f'h{h}_seed{seed}.npz'; out.parent.mkdir(parents=True, exist_ok=True)
     t, s = d.pairs[split]
     np.savez_compressed(out, pred=pred, truth=d.truth[split], time_index=t, station_index=s)
 
