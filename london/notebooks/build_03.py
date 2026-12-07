@@ -27,7 +27,8 @@ Plan: [`docs/LONDON_PROTOCOL_V3.md`](../docs/LONDON_PROTOCOL_V3.md). Running rec
 | 3 | What is trained, and the blend |
 | 4 | Watch training live |
 | 5 | Validation (2024) results |
-| 6 | Selection, then the one 2025 score |"""))
+| 6 | Selection, then the one 2025 score |
+| 7 | Addition: the 2025 test with forecast weather instead of ERA5 |"""))
 
 add(md("""### Setup
 `LONDON_PROTOCOL=v3` must be set **before** the model code is imported: it points every script at the v3 arrays, folders and lock. The same code runs v1 when the variable is absent."""))
@@ -40,7 +41,7 @@ LONDON = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd() / '
 sys.path[:0] = [str(LONDON/'model'), str(LONDON.parent/'bangalore'), str(LONDON/'.deps')]
 import context, monitor, monitor_v2, compare_v2, select_network_v3
 assert context.PROTOCOL == 'v3', 'restart the kernel: model code was imported before the variable was set'
-R3 = LONDON/'results/protocol_v3'
+R3 = LONDON/'results/protocol_v3'; DATA3 = LONDON/'data/processed/model/protocol_v3'
 print('protocol', context.PROTOCOL, '| arrays', context.ARR.name, '| results', R3)"""))
 
 add(md(r"""## 1. The station universe and the network rule
@@ -130,6 +131,24 @@ add(code("""for name in ('VALIDATION_SELECTION.json', 'comparisons_test.md', 'an
         sel = json.loads(p.read_text()); print('selection written', sel['written_utc'], '| blend weights (LightGBM share):',
                                                 {h: v['lgbm_weight'] for h, v in sel['blend'].items()})
 """))
+
+add(md(r"""## 7. Addition: 2025 with forecast weather instead of ERA5
+
+**Why.** Every model above was trained and tested with ERA5 reanalysis as its weather input. ERA5 is a best estimate made with hindsight and is published about five days late, so a live forecaster would have weather *forecasts* instead. This section asks how much of the 2025 result survives that swap. It is an **addition**: the ERA5 numbers in section 6 stay the headline.
+
+**How.** `model/forecast_weather.py` downloads archived ECMWF IFS 0.25° forecasts for 2024–25 from Open-Meteo (CC BY 4.0) on the same 12 grid points and interpolates them to each station exactly as ERA5 was (bilinear, wind as u/v components). Two versions:
+* `ifs_stitched`: each hour from the **latest** IFS run (lead 0 to about 6 h), the closest thing to a live analysis;
+* `ifs_day1`: each hour from **the previous day's** run (lead 24 to about 30 h), a conservative case.
+
+Each station's mean IFS-minus-ERA5 offset on March–December 2024 is removed (not for precipitation). An operator could do this before 2025; it matters mostly for surface pressure, which Open-Meteo reports at its own terrain height. Only the six weather channels change. The **frozen** v3 models are rescored on the same 2025 pairs with `LONDON_WEATHER=<name>`; nothing is refitted or re-chosen. Every output gets the weather name in its file name, so the ERA5 results are never overwritten. `model/weather_sensitivity.py` then compares each model with forecast weather against itself with ERA5 (paired, block bootstrap, Holm across horizons).
+
+**What it found (run 2026-12-07).** Forecast weather costs every model **at most about 1%** of MAE (largest: the Bengaluru model at 6 h, +0.047 µg/m³, +1.3%), and most horizons are statistically indistinguishable from ERA5. Yesterday's forecast is no worse than the latest run. Every 2025 conclusion holds: the blend still beats the Bengaluru model at all five horizons under both forecasts (−0.14 to −0.21 µg/m³, Holm p = 0.0005), and the Bengaluru model still beats ridge at 1–12 h. The one label that moves is attention vs the Bengaluru model at 24 h (from just significant to inconclusive). The reason the gap is so small: these models lean on recent PM2.5, so weather is a minor input over 1–24 h."""))
+add(code("""for name in ('ifs_stitched', 'ifs_day1'):
+    p = DATA3/f'london_v3_weather_{name}.json'
+    if p.exists():
+        m = json.loads(p.read_text()); print(name, '| source', m['source'], '| sha256', m['sha256'][:16], '| all 2025 hours replaced:', m['all_2025_hours_replaced'])
+p = R3/'weather_sensitivity_test.md'
+display(Markdown(p.read_text()) if p.exists() else 'weather sensitivity not run yet')"""))
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'}})
 out = Path(__file__).resolve().parent/'03_london_all_data.ipynb'

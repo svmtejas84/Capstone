@@ -27,7 +27,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analyze import holm, label, paired  # noqa: E402
 from attention import RUNS2, SELECTION2, V2, AttentionContext  # noqa: E402
-from context import HORIZONS, PROTOCOL, SEEDS  # noqa: E402
+from context import HORIZONS, PROTOCOL, SEEDS, WEATHER, tag  # noqa: E402
 from train import TRAIN as TRAIN1  # noqa: E402
 from train_v2 import TRAIN2, cell_name, chosen  # noqa: E402
 
@@ -61,7 +61,7 @@ def predict(split):
             for seed, cell in zip(SEEDS, cells):
                 rec = json.loads((cell/'COMPLETE.json').read_text())
                 assert sha(cell/'best.pt') == rec['checkpoint_sha256'] and rec['array_sha256'] == ctx.array_sha256, cell
-                out = V2/f'{split}_predictions'/('attn_self' if self_only else 'attn')/f'h{h}_seed{seed}.npz'
+                out = V2/f'{tag(split)}_predictions'/('attn_self' if self_only else 'attn')/f'h{h}_seed{seed}.npz'
                 if out.exists():
                     continue
                 model = ctx.make(); model.load_state_dict(torch.load(cell/'best.pt', map_location=ctx.device, weights_only=False)['state_dict'])
@@ -92,9 +92,9 @@ def ensemble(split, model, h):
         a['pred'] = w*a['pred'] + (1 - w)*b['pred']
         return a
     if model == 'v1':
-        files = [V1/f'{split}_predictions'/'graph'/f'h{h}_seed{s}_original.npz' for s in SEEDS]
+        files = [V1/f'{tag(split)}_predictions'/'graph'/f'h{h}_seed{s}_original.npz' for s in SEEDS]
     else:
-        files = [V2/f'{split}_predictions'/model/f'h{h}_seed{s}.npz' for s in SEEDS]
+        files = [V2/f'{tag(split)}_predictions'/model/f'h{h}_seed{s}.npz' for s in SEEDS]
     zs = [np.load(f) for f in files]
     t, s, y = zs[0]['time_index'], zs[0]['station_index'], zs[0]['truth']
     for z in zs[1:]:
@@ -103,7 +103,7 @@ def ensemble(split, model, h):
 
 
 def ridge(split, h, t, s):
-    z = np.load(V1/'baselines'/f'{split}_h{h}.npz')
+    z = np.load(V1/'baselines'/f'{tag(split)}_h{h}.npz')
     assert np.array_equal(z['time_index'], t) and np.array_equal(z['station_index'], s), 'ridge pairs differ'
     return z['ridge']
 
@@ -137,11 +137,14 @@ def analyze(split):
         for r in rows:
             r['result'] = label(r, r['seeds_better']) + f" ({r['seeds_better']}/5 seeds better)"
         out[f'{a}_vs_ridge'] = rows
-    tag = {('v1', 'test'): 'POST-TEST 2024', ('v1', 'validation'): '2023 validation',
+    title = {('v1', 'test'): 'POST-TEST 2024', ('v1', 'validation'): '2023 validation',
            ('v3', 'test'): '2025 test, scored once', ('v3', 'validation'): '2024 validation'}[(PROTOCOL, split)]
-    stem = f'analysis_{split}' if PROTOCOL == 'v1' else f'comparisons_{split}'  # v3: analyze.py owns analysis_*
+    if WEATHER:
+        tag_text = {'ifs_stitched': 'latest IFS forecast run', 'ifs_day1': "previous day's IFS forecast"}[WEATHER]
+        title = f'2025, frozen models, weather inputs = {tag_text} instead of ERA5'
+    stem = f'analysis_{split}' if PROTOCOL == 'v1' else f'comparisons_{tag(split)}'  # v3: analyze.py owns analysis_*
     (RUNS2/f'{stem}.json').write_text(json.dumps(out, indent=2) + '\n')
-    lines = [f"# London protocol {'v2' if PROTOCOL == 'v1' else PROTOCOL} comparisons ({tag})", '',
+    lines = [f"# London protocol {'v2' if PROTOCOL == 'v1' else PROTOCOL} comparisons ({title})", '',
              'Differences are A minus B in MAE (µg/m³) on identical pairs, 5-seed ensembles; negative means A is better. '
              '95% CI from 7-day block bootstrap; p from 7-day sign-flip test, Holm-adjusted within each family.', '']
     if split == 'validation':
