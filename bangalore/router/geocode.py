@@ -86,7 +86,7 @@ def search(query: str, bbox: tuple[float, float, float, float]) -> list[dict[str
 		r.raise_for_status()
 		for item in r.json():
 			remote.append({"display_name": item.get("display_name", query), "lat": float(item["lat"]), "lon": float(item["lon"]), "source": "nominatim"})
-	except Exception:
+	except Exception:  # noqa: BLE001 - fall back on any failure
 		remote = []
 	with _lock:
 		_cache[key] = (time.time(), remote)

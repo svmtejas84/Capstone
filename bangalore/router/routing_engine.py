@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -127,7 +128,7 @@ def plan(net: RoadNetwork, field: ExposureField, origin: tuple[float, float], de
 			"elevation_gain_m": float(np.clip(np.diff(elev), 0, None).sum()) if len(elev) > 1 else 0.0,
 			"edge_toxicities": [round(float(v), 2) for v in c],
 		}
-		route_edges_nodes[rid] = [(int(a), int(b)) for a, b in zip(path[:-1], path[1:])]
+		route_edges_nodes[rid] = [(int(a), int(b)) for a, b in pairwise(path)]
 
 	route_dose = {rid: m["dose_ug"] for rid, m in metrics.items()}
 	route_dist = {rid: m["distance_m"] for rid, m in metrics.items()}

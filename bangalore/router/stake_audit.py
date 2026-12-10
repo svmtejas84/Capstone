@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import threading
 from datetime import UTC, datetime
 from pathlib import Path
@@ -76,8 +77,8 @@ def create_audit(
 	if store is not None:
 		try:
 			store.hset(AUDIT_LOG_KEY, stake_hash, _canonical(payload))
-		except Exception:
-			pass
+		except Exception as exc:  # noqa: BLE001 - Redis is optional; the file log is authoritative
+			logging.getLogger(__name__).debug("redis audit write skipped: %s", exc)
 	return stake_hash, payload
 
 
@@ -89,7 +90,7 @@ def verify_audit(stake_hash: str, store: RedisStore | None = None) -> dict[str, 
 			raw = store.hget(AUDIT_LOG_KEY, stake_hash)
 			if raw:
 				record, location = json.loads(raw), "redis"
-		except Exception:
+		except Exception:  # noqa: BLE001 - fall back on any failure
 			record = None
 	if record is None:
 		with _lock:

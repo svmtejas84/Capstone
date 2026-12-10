@@ -164,7 +164,7 @@ def route(req: RouteRequest) -> dict[str, Any]:
 		total = sum(max(0, int(v)) for v in counts.values())
 		if total > MAX_COHORT:
 			scale = MAX_COHORT / total
-			counts = {k: int(math.floor(max(0, int(v)) * scale)) for k, v in counts.items()}
+			counts = {k: math.floor(max(0, int(v)) * scale) for k, v in counts.items()}
 	try:
 		result = plan(net, field, tuple(req.origin), tuple(req.destination), req.mode, counts)
 	except RoutingError as exc:

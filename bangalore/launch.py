@@ -102,7 +102,7 @@ def wait_http(url: str, timeout: float, proc: subprocess.Popen) -> bool:
 			with urllib.request.urlopen(url, timeout=2) as r:
 				if r.status < 500:
 					return True
-		except Exception:
+		except Exception:  # noqa: BLE001 - fall back on any failure
 			time.sleep(0.4)
 	return False
 
@@ -125,7 +125,7 @@ def stop(proc: subprocess.Popen | None) -> None:
 		else:
 			os.killpg(proc.pid, signal.SIGTERM)
 		proc.wait(timeout=8)
-	except Exception:
+	except Exception:  # noqa: BLE001 - fall back on any failure
 		proc.kill()
 
 
@@ -137,7 +137,7 @@ def main() -> None:
 	ap.add_argument("--offline", action="store_true", help="do not call live air-quality APIs")
 	args = ap.parse_args()
 
-	if sys.version_info < (3, 10):
+	if sys.version_info < (3, 10):  # noqa: UP036 - may run under an old system python
 		fail("Python 3.10 or newer is needed.")
 	if not (ROOT / "router/assets/bangalore_roads.npz").exists():
 		fail("router/assets/bangalore_roads.npz is missing; pull the latest repository.")

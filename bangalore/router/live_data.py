@@ -65,7 +65,7 @@ def _parse_time(value: Any) -> datetime | None:
 	if not value:
 		return None
 	try:
-		dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+		dt = datetime.fromisoformat(str(value))
 	except ValueError:
 		return None
 	if dt.tzinfo is None:
@@ -85,14 +85,14 @@ def _station_meta() -> list[dict[str, Any]]:
 		import pandas as pd
 
 		table = pd.read_parquet(STATION_META)
-	except Exception as exc:
+	except Exception as exc:  # noqa: BLE001 - fall back on any failure
 		logger.warning("station metadata unreadable: %s", exc)
 		return []
 	rows = []
 	for rec in table.to_dict("records"):
 		sensors = rec.get("sensors") or {}
 		rows.append({"id": int(rec["id"]), "name": str(rec["name"]), "lat": float(rec["lat"]), "lon": float(rec["lon"]),
-					 "sensors": {k: int(v) for k, v in sensors.items() if v is not None and v == v}})
+					 "sensors": {k: int(v) for k, v in sensors.items() if v is not None and not pd.isna(v)}})
 	return rows
 
 
@@ -166,13 +166,15 @@ class LiveAirService:
 	# ── fetching ────────────────────────────────────────────────────────
 	def _fetch_all(self) -> dict[str, Any]:
 		started = _now()
-		with httpx.Client(timeout=12.0, headers={"User-Agent": USER_AGENT}, follow_redirects=True) as client:
-			with ThreadPoolExecutor(max_workers=4) as pool:
-				f_openaq = pool.submit(self._fetch_openaq, client)
-				f_waqi = pool.submit(self._fetch_waqi, client)
-				f_cams = pool.submit(self._fetch_open_meteo_aq, client)
-				f_wx = pool.submit(self._fetch_weather, client)
-				openaq, waqi, cams, weather = f_openaq.result(), f_waqi.result(), f_cams.result(), f_wx.result()
+		with (
+			httpx.Client(timeout=12.0, headers={"User-Agent": USER_AGENT}, follow_redirects=True) as client,
+			ThreadPoolExecutor(max_workers=4) as pool,
+		):
+			f_openaq = pool.submit(self._fetch_openaq, client)
+			f_waqi = pool.submit(self._fetch_waqi, client)
+			f_cams = pool.submit(self._fetch_open_meteo_aq, client)
+			f_wx = pool.submit(self._fetch_weather, client)
+			openaq, waqi, cams, weather = f_openaq.result(), f_waqi.result(), f_cams.result(), f_wx.result()
 
 		sources = [openaq[0], waqi[0], cams[0], weather[0]]
 		ground = _dedupe_ground(openaq[1] + waqi[1])
@@ -223,7 +225,7 @@ class LiveAirService:
 				r = client.get(f"https://api.openaq.org/v3/locations/{st['id']}/latest", headers={"X-API-Key": key})
 				r.raise_for_status()
 				by_sensor = {int(row["sensorsId"]): row for row in r.json().get("results", [])}
-			except Exception:
+			except Exception:  # noqa: BLE001 - fall back on any failure
 				errors += 1
 				continue
 			obs: dict[str, Any] = {}
@@ -259,7 +261,7 @@ class LiveAirService:
 			if body.get("status") != "ok":
 				raise RuntimeError(str(body.get("data")))
 			stations = body.get("data", [])[:40]
-		except Exception as exc:
+		except Exception as exc:  # noqa: BLE001 - fall back on any failure
 			src.update(status="error", detail=f"station list failed: {exc}", fetched_at=_iso(_now()))
 			return src, []
 		points: list[dict] = []
@@ -279,8 +281,8 @@ class LiveAirService:
 							   "lat": float(geo[0]), "lon": float(geo[1]), "pm25": round(pm25_from_us_aqi(pm_aqi), 1),
 							   "no2": (iaqi.get("no2") or {}).get("v"), "pm10": None, "aqi": pm_aqi,
 							   "source": "waqi", "kind": "ground", "observed_at": _iso(t)})
-			except Exception:
-				continue
+			except (KeyError, TypeError, ValueError, IndexError):
+				continue  # skip a malformed station record
 		_finish(src, points, f"{len(points)} of {len(stations)} stations had a PM2.5 reading in the last 6 h (US AQI converted to ug/m3)")
 		return src, points
 
@@ -298,7 +300,7 @@ class LiveAirService:
 			r.raise_for_status()
 			body = r.json()
 			rows = body if isinstance(body, list) else [body]
-		except Exception as exc:
+		except Exception as exc:  # noqa: BLE001 - fall back on any failure
 			src.update(status="error", detail=str(exc)[:200], fetched_at=_iso(_now()))
 			return src, []
 		points = []
@@ -322,7 +324,7 @@ class LiveAirService:
 				"wind_speed_unit": "ms", "timezone": "Asia/Kolkata"})
 			r.raise_for_status()
 			cur = r.json().get("current") or {}
-		except Exception as exc:
+		except Exception as exc:  # noqa: BLE001 - fall back on any failure
 			src.update(status="error", detail=str(exc)[:200], fetched_at=_iso(_now()))
 			return src, None
 		weather = {k: cur.get(k) for k in ("wind_speed_10m", "wind_direction_10m", "wind_gusts_10m", "temperature_2m", "relative_humidity_2m", "surface_pressure")}

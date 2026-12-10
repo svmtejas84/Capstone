@@ -17,6 +17,7 @@ import logging
 import threading
 from dataclasses import dataclass, field
 from functools import cached_property
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -199,7 +200,7 @@ class RoadNetwork:
 
 	def path_edges(self, path: list[int]) -> list[int]:
 		ids = []
-		for a, b in zip(path[:-1], path[1:]):
+		for a, b in pairwise(path):
 			eid = self.edge_id(a, b)
 			if eid is None:
 				raise ValueError(f"no arc {a}->{b}")
@@ -230,7 +231,7 @@ def _apply_osm_oneway(net: RoadNetwork) -> None:
 			return
 		net.__dict__["motor_allowed_direction"] = direction
 		net.oneway_source = f"OSM edge table {OSM_EDGES_PATH.name}"
-	except Exception as exc:  # pragma: no cover - optional local file
+	except Exception as exc:  # noqa: BLE001 - pragma: no cover - optional local file
 		logger.warning("could not read %s: %s", OSM_EDGES_PATH, exc)
 
 
