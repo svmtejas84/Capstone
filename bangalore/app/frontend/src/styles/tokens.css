@@ -1,0 +1,111 @@
+/* ============================================================
+   DESIGN TOKENS — "paper" theme
+   Warm beige paper with a Google-Maps-like map surface,
+   Claude-style serif headings (Source Serif 4) and
+   Hanken Grotesk for interface text.
+   ============================================================ */
+
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  /* Surfaces */
+  --paper: #F4ECDD;
+  --ink: #F4ECDD;                         /* page background (legacy name) */
+  --surface-deep: #EFE6D5;
+  --surface-raised: #FFFDF8;
+  --surface-overlay: rgba(255, 253, 248, 0.97);
+  --surface-hover: #F6EFE2;
+
+  /* Text */
+  --text-primary: #2A251F;
+  --text-secondary: #62584C;
+  --text-muted: #978B7B;
+  --text-on-accent: #FFFDF8;
+
+  /* Borders */
+  --border-default: #E3D7C3;
+  --border-subtle: #ECE2D1;
+
+  /* Brand + semantic */
+  --accent: #C96442;                      /* Claude clay */
+  --accent-dim: rgba(201, 100, 66, 0.10);
+  --route-safe: #1F7A55;
+  --route-safe-dim: rgba(31, 122, 85, 0.10);
+  --atmo-cyan: #2C6E8F;
+  --atmo-cyan-dim: rgba(44, 110, 143, 0.10);
+  --caution: #B7791F;
+  --caution-dim: rgba(183, 121, 31, 0.10);
+  --high-risk: #B3412E;
+  --high-risk-dim: rgba(179, 65, 46, 0.08);
+
+  /* CPCB PM2.5 categories (ug/m3): Good 0-30, Satisfactory 31-60, Moderate 61-90,
+     Poor 91-120, Very poor 121-250, Severe 250+ */
+  --aq-good: #3B9C5A;
+  --aq-satisfactory: #9BBF3B;
+  --aq-moderate: #E5B52E;
+  --aq-poor: #E58A2E;
+  --aq-very-poor: #D2452F;
+  --aq-severe: #8E2433;
+
+  /* Charts */
+  --chart-bg: #FFFDF8;
+  --chart-text: #62584C;
+  --chart-grid: #ECE2D1;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(70, 50, 25, 0.10);
+  --shadow-card: 0 1px 2px rgba(70, 50, 25, 0.08), 0 6px 20px rgba(70, 50, 25, 0.10);
+  --shadow-md: 0 2px 6px rgba(70, 50, 25, 0.14);
+  --shadow-lg: 0 8px 28px rgba(70, 50, 25, 0.18);
+  --shadow-xl: 0 12px 40px rgba(70, 50, 25, 0.20);
+
+  color-scheme: light;
+}
+
+/* ── Typography ── */
+:root {
+  --font-display: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: 3.25rem;
+  --text-5xl: 4rem;
+  --text-6xl: 5rem;
+
+  /* Spacing */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-8: 3rem;
+  --sp-10: 4rem;
+  --sp-12: 6rem;
+  --sp-16: 8rem;
+  --sp-24: 12rem;
+  --sp-32: 16rem;
+
+  /* Rounded, map-app geometry */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Z-index */
+  --z-base: 0;
+  --z-floating: 100;
+  --z-nav: 500;
+  --z-modal: 1000;
+
+  --nav-height: 60px;
+}

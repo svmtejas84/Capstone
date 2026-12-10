@@ -1,0 +1,14 @@
+# Runtime dependencies of the web app (backend). Installed by launch.py into bangalore/.venv-app.
+# Deliberately excludes the research stack (torch, osmnx, captum): the app does not need it.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8
+pydantic-settings>=2.4
+python-dotenv>=1.0
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+pyarrow>=14
+pyproj>=3.6
+httpx>=0.27
+redis>=5.0

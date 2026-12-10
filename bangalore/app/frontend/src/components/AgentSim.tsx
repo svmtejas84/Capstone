@@ -1,94 +1,60 @@
-import { useEffect, useMemo, useState } from "react";
-import { RouteRequest, RouteResponse, postRoute } from "../api/client";
-import { usePlumeStream } from "../hooks/usePlumeStream";
+import { useEffect } from 'react';
+import maplibregl from 'maplibre-gl';
+import { useJourneyContext } from '../context/JourneyContext';
+import { toMapCoord } from '../lib/geo';
 
-type Props = {
-	route: RouteResponse | null;
-	request: RouteRequest | null;
-	onRouteUpdate: (route: RouteResponse) => void;
-};
+interface AgentSimProps { map: maplibregl.Map | null; }
 
-function pointOnRoute(points: [number, number][], t: number): [number, number] {
-	if (points.length === 0) return [0, 0];
-	if (points.length === 1) return points[0];
+const SOURCE_ID = 'journey-agent-source';
+const LAYER_ID = 'journey-agent-layer';
 
-	const segCount = points.length - 1;
-	const scaled = Math.max(0, Math.min(0.9999, t)) * segCount;
-	const segIndex = Math.floor(scaled);
-	const localT = scaled - segIndex;
-	const [aLat, aLon] = points[segIndex];
-	const [bLat, bLon] = points[segIndex + 1];
-	return [aLat + (bLat - aLat) * localT, aLon + (bLon - aLon) * localT];
+/** A view of the JourneyRuntime agent; it owns no timers, requests, or route state. */
+export function AgentSim({ map }: AgentSimProps) {
+  const { liveAir, routing } = useJourneyContext();
+  const agent = liveAir.agent;
+
+  useEffect(() => {
+    if (!map || !map.isStyleLoaded() || !agent) return;
+    const data = {
+      type: 'FeatureCollection' as const,
+      features: [{
+        type: 'Feature' as const,
+        properties: {},
+        geometry: { type: 'Point' as const, coordinates: toMapCoord(agent.position) },
+      }],
+    };
+    const source = map.getSource(SOURCE_ID) as maplibregl.GeoJSONSource | undefined;
+    if (source) {
+      source.setData(data);
+      return;
+    }
+    map.addSource(SOURCE_ID, { type: 'geojson', data });
+    map.addLayer({
+      id: LAYER_ID,
+      type: 'circle',
+      source: SOURCE_ID,
+      paint: {
+        'circle-radius': 8,
+        'circle-color': '#FFFFFF',
+        'circle-stroke-width': 3,
+        'circle-stroke-color': '#C96442',
+      },
+    });
+  }, [map, agent]);
+
+  if (!agent) return null;
+  const statusText = agent.status === 'warning' ? 'Exposure zone ahead'
+    : agent.status === 'finished' ? 'Destination reached' : 'Proceeding';
+
+  return (
+    <div className="card" style={{ padding: 'var(--sp-4)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
+      <div style={{ fontSize: 'var(--text-xs)', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)' }}>Simulated trip along your route</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sp-4)' }}>
+        <div><div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>Mode</div><div style={{ fontSize: 'var(--text-sm)' }}>{routing.mode.replace('_', ' ')}</div></div>
+        <div><div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>Progress</div><div style={{ fontSize: 'var(--text-sm)', fontVariantNumeric: 'tabular-nums' }}>{agent.progress.toFixed(0)}%</div></div>
+      </div>
+      <div><div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>Status</div><div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: agent.status === 'warning' ? 'var(--high-risk)' : 'var(--text-primary)' }}>{statusText}</div></div>
+      <div><div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>Wake</div><div style={{ fontSize: 'var(--text-sm)', color: agent.wakeDetected ? 'var(--high-risk)' : 'var(--route-safe)' }}>{agent.wakeDetected ? 'Detected' : 'Clear'}</div></div>
+    </div>
+  );
 }
-
-export function AgentSim({ route, request, onRouteUpdate }: Props) {
-	const plume = usePlumeStream(5000);
-	const [progress, setProgress] = useState(0);
-	const [alert, setAlert] = useState<string>("");
-	const [rerouting, setRerouting] = useState(false);
-
-	const currentPoint = useMemo(() => {
-		if (!route) return null;
-		return pointOnRoute(route.route, progress);
-	}, [route, progress]);
-
-	useEffect(() => {
-		setProgress(0);
-		setAlert("");
-		setRerouting(false);
-	}, [route?.stake_hash]);
-
-	useEffect(() => {
-		if (!route) return;
-		const id = window.setInterval(() => {
-			setProgress((p) => (p >= 1 ? 0 : p + 0.03));
-		}, 600);
-		return () => window.clearInterval(id);
-	}, [route]);
-
-	useEffect(() => {
-		if (!request || !currentPoint || !plume?.wake?.geometry?.coordinates?.[0] || rerouting) return;
-
-		const ring = plume.wake.geometry.coordinates[0];
-		if (ring.length === 0) return;
-
-		let minLat = Number.POSITIVE_INFINITY;
-		let maxLat = Number.NEGATIVE_INFINITY;
-		let minLon = Number.POSITIVE_INFINITY;
-		let maxLon = Number.NEGATIVE_INFINITY;
-		for (const [lon, lat] of ring) {
-			if (lat < minLat) minLat = lat;
-			if (lat > maxLat) maxLat = lat;
-			if (lon < minLon) minLon = lon;
-			if (lon > maxLon) maxLon = lon;
-		}
-
-		const [lat, lon] = currentPoint;
-		const insideWake = lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon;
-		if (!insideWake) return;
-
-		setAlert("Pollution wake intersected route, recalculating...");
-		setRerouting(true);
-		postRoute(request)
-			.then((next) => {
-				onRouteUpdate(next);
-				setAlert("Route adjusted to avoid wake.");
-			})
-			.catch(() => {
-				setAlert("Reroute request failed; retaining current route.");
-			})
-			.finally(() => {
-				setRerouting(false);
-			});
-	}, [currentPoint, plume, request, rerouting, onRouteUpdate]);
-
-	return (
-		<section className="card">
-			<h2>Dynamic Reroute</h2>
-			<p>Progress: {(progress * 100).toFixed(0)}%</p>
-			<p>Agent position: {currentPoint ? `${currentPoint[0].toFixed(5)}, ${currentPoint[1].toFixed(5)}` : "no route yet"}</p>
-			<p>{alert || "Monitoring wake intersection..."}</p>
-		</section>
-	);
-}
-

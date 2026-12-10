@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -47,12 +47,20 @@ class RouteExplanation(BaseModel):
 
 class RouteCandidate(BaseModel):
 	id: str
+	label: str = ""
 	route: list[tuple[float, float]]
 	node_ids: list[int]
+	edge_toxicities: list[float] = Field(default_factory=list)
 	distance_m: float
 	travel_time_s: float
 	mean_concentration_ug_m3: float
+	max_concentration_ug_m3: float = 0.0
 	dose_ug: float
+	dose_vs_fastest_pct: Optional[float] = None
+	time_above_limit_share: float = 0.0
+	elevation_gain_m: float = 0.0
+	capacity: int = 0
+	assigned: dict[str, int] = Field(default_factory=dict)
 	preference_rank: int
 	recommended: bool
 	explanation: RouteExplanation
@@ -67,6 +75,12 @@ class RouteResponse(BaseModel):
 	simulated_commuter_counts: dict[str, int] = Field(default_factory=dict)
 	route_capacities: dict[str, int] = Field(default_factory=dict)
 	candidates: list[RouteCandidate] = Field(default_factory=list)
+	unassigned_commuters: int = 0
+	snap_distance_m: dict[str, float] = Field(default_factory=dict)
+	compute_ms: float = 0.0
+	data: dict[str, Any] = Field(default_factory=dict)
+	model: dict[str, Any] = Field(default_factory=dict)
+	cohort_note: Optional[str] = None
 
 
 class AuditRecord(BaseModel):
