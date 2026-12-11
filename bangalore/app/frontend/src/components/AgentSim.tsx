@@ -37,7 +37,7 @@ export function AgentSim({ map }: AgentSimProps) {
         'circle-radius': 8,
         'circle-color': '#FFFFFF',
         'circle-stroke-width': 3,
-        'circle-stroke-color': '#C96442',
+        'circle-stroke-color': '#2B4C7E',
       },
     });
   }, [map, agent]);
