@@ -12,7 +12,7 @@ From the repository root:
 start.cmd             # Windows
 ```
 
-Needs Python 3.10+ and Node.js 18+. The first run creates `bangalore/.venv-app`, installs `app/requirements.txt` and runs `npm install` (a minute or two); later runs start in seconds. It starts the API on 127.0.0.1:8000 and the app on 127.0.0.1:5173 (or the next free ports), opens the browser, and stops both on Ctrl+C.
+Needs Python 3.11+ and Node.js 18+. The first run creates `bangalore/.venv-app`, installs `app/requirements.txt` and runs `npm install` (a minute or two); later runs start in seconds. It starts the API on 127.0.0.1:8000 and the app on 127.0.0.1:5173 (or the next free ports), opens the browser, and stops both on Ctrl+C.
 Options: `--no-browser`, `--api-port N`, `--web-port N`, `--offline` (never call the live APIs).
 
 ## Live data and keys

@@ -137,8 +137,8 @@ def main() -> None:
 	ap.add_argument("--offline", action="store_true", help="do not call live air-quality APIs")
 	args = ap.parse_args()
 
-	if sys.version_info < (3, 10):  # noqa: UP036 - may run under an old system python
-		fail("Python 3.10 or newer is needed.")
+	if sys.version_info < (3, 11):  # noqa: UP036 - may run under an old system python
+		fail("Python 3.11 or newer is needed.")
 	if not (ROOT / "router/assets/bangalore_roads.npz").exists():
 		fail("router/assets/bangalore_roads.npz is missing; pull the latest repository.")
 
