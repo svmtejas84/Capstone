@@ -98,7 +98,8 @@ Many notebooks contain old absolute paths (`/home/jupyter-1nt23cb058/Capstone/..
 
 ## `app/`
 
-- `app/frontend/`: React and Vite routing UI (`npm install && npm run dev`)
+- `app/frontend/`: React + MapLibre routing UI. Start the whole app with `./start.sh` at the repository root (`launch.py` here); see `app/README.md`.
+- `app/requirements.txt`: backend runtime dependencies installed by the launcher
 - `app/windows_setup/`: Windows setup helpers
 
 ## `docs/`
