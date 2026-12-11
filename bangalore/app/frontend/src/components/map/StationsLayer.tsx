@@ -29,7 +29,7 @@ export function StationsLayer({ map, stations, visible }: { map: maplibregl.Map;
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['case', ['==', ['get', 'ground'], 1], 9, 6], 15, ['case', ['==', ['get', 'ground'], 1], 16, 10]],
         'circle-color': pm25ColorExpression('pm25') as never,
         'circle-opacity': ['case', ['==', ['get', 'ground'], 1], 0.95, 0.45],
-        'circle-stroke-color': '#FFFDF8', 'circle-stroke-width': 2,
+        'circle-stroke-color': '#FBF9F3', 'circle-stroke-width': 2,
       } });
       if (map.getStyle().glyphs) map.addLayer({ id: 'stations-label', type: 'symbol', source: SRC, filter: ['==', ['get', 'ground'], 1],
         layout: { 'text-field': ['get', 'label'], 'text-size': 11, 'text-font': ['Noto Sans Bold', 'Open Sans Bold'], 'text-allow-overlap': true },
@@ -42,7 +42,7 @@ export function StationsLayer({ map, stations, visible }: { map: maplibregl.Map;
         popup.setLngLat(e.lngLat).setHTML(
           `<div style="font-weight:600;margin-bottom:2px">${p.name}</div>
            <div><b style="color:${band.color}">${Number(p.pm25).toFixed(1)} µg/m³</b> PM2.5 · ${band.label}</div>
-           <div style="color:#62584C;font-size:12px;margin-top:4px">${SOURCE_NAME[String(p.source)] ?? p.source} · ${Number(p.ground) ? 'ground monitor' : 'model grid'}<br/>
+           <div style="color:#4D5A5E;font-size:12px;margin-top:4px">${SOURCE_NAME[String(p.source)] ?? p.source} · ${Number(p.ground) ? 'ground monitor' : 'model grid'}<br/>
            Observed ${p.observed_at && p.observed_at !== 'null' ? formatIst(String(p.observed_at), true) : 'time not recorded'}</div>`,
         ).addTo(map);
       });

@@ -1,7 +1,7 @@
 /* ============================================================
-   DESIGN TOKENS — "paper" theme
-   Warm beige paper with a Google-Maps-like map surface,
-   Claude-style serif headings (Source Serif 4) and
+   DESIGN TOKENS — "linen atlas" theme
+   Sand-linen paper with a Google-Maps-like map surface, slate ink
+   and an atlas-navy accent. Serif headings (Source Serif 4) and
    Hanken Grotesk for interface text.
    ============================================================ */
 
@@ -9,30 +9,30 @@
 [data-theme="light"],
 [data-theme="dark"] {
   /* Surfaces */
-  --paper: #F4ECDD;
-  --ink: #F4ECDD;                         /* page background (legacy name) */
-  --surface-deep: #EFE6D5;
-  --surface-raised: #FFFDF8;
-  --surface-overlay: rgba(255, 253, 248, 0.97);
-  --surface-hover: #F6EFE2;
+  --paper: #ECE6D6;
+  --ink: #ECE6D6;                         /* page background (legacy name) */
+  --surface-deep: #E3DCC8;
+  --surface-raised: #FBF9F3;
+  --surface-overlay: rgba(251, 249, 243, 0.97);
+  --surface-hover: #F1ECDF;
 
   /* Text */
-  --text-primary: #2A251F;
-  --text-secondary: #62584C;
-  --text-muted: #978B7B;
-  --text-on-accent: #FFFDF8;
+  --text-primary: #1E2A30;
+  --text-secondary: #4D5A5E;
+  --text-muted: #868B82;
+  --text-on-accent: #FBF9F3;
 
   /* Borders */
-  --border-default: #E3D7C3;
-  --border-subtle: #ECE2D1;
+  --border-default: #D8D0BB;
+  --border-subtle: #E4DDCB;
 
   /* Brand + semantic */
-  --accent: #C96442;                      /* Claude clay */
-  --accent-dim: rgba(201, 100, 66, 0.10);
+  --accent: #2B4C7E;                      /* atlas navy */
+  --accent-dim: rgba(43, 76, 126, 0.10);
   --route-safe: #1F7A55;
   --route-safe-dim: rgba(31, 122, 85, 0.10);
-  --atmo-cyan: #2C6E8F;
-  --atmo-cyan-dim: rgba(44, 110, 143, 0.10);
+  --atmo-cyan: #2A7D86;
+  --atmo-cyan-dim: rgba(42, 125, 134, 0.10);
   --caution: #B7791F;
   --caution-dim: rgba(183, 121, 31, 0.10);
   --high-risk: #B3412E;
@@ -48,16 +48,16 @@
   --aq-severe: #8E2433;
 
   /* Charts */
-  --chart-bg: #FFFDF8;
-  --chart-text: #62584C;
-  --chart-grid: #ECE2D1;
+  --chart-bg: #FBF9F3;
+  --chart-text: #4D5A5E;
+  --chart-grid: #E4DDCB;
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(70, 50, 25, 0.10);
-  --shadow-card: 0 1px 2px rgba(70, 50, 25, 0.08), 0 6px 20px rgba(70, 50, 25, 0.10);
-  --shadow-md: 0 2px 6px rgba(70, 50, 25, 0.14);
-  --shadow-lg: 0 8px 28px rgba(70, 50, 25, 0.18);
-  --shadow-xl: 0 12px 40px rgba(70, 50, 25, 0.20);
+  --shadow-sm: 0 1px 2px rgba(40, 50, 50, 0.10);
+  --shadow-card: 0 1px 2px rgba(40, 50, 50, 0.08), 0 6px 20px rgba(40, 50, 50, 0.10);
+  --shadow-md: 0 2px 6px rgba(40, 50, 50, 0.14);
+  --shadow-lg: 0 8px 28px rgba(40, 50, 50, 0.18);
+  --shadow-xl: 0 12px 40px rgba(40, 50, 50, 0.20);
 
   color-scheme: light;
 }

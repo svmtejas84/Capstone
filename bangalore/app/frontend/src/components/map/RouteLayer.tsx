@@ -68,7 +68,7 @@ export function RouteLayer({ map, candidates, selectedCandidateId, onSelect }: R
           }
         }
       } else {
-        segs.push({ type: 'Feature', properties: { id: candidate.id, color: '#2C6E8F' }, geometry: { type: 'LineString', coordinates: points } });
+        segs.push({ type: 'Feature', properties: { id: candidate.id, color: '#2B4C7E' }, geometry: { type: 'LineString', coordinates: points } });
       }
     });
     (map.getSource(SOURCE_ID) as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: segs });

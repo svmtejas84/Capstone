@@ -25,7 +25,7 @@ interface NavigationMapProps {
 function markerEl(kind: 'origin' | 'destination'): HTMLElement {
   const el = document.createElement('div');
   if (kind === 'origin') {
-    el.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#FFFFFF;border:5px solid #2A251F;box-shadow:0 1px 4px rgba(0,0,0,.35)';
+    el.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#FFFFFF;border:5px solid #1E2A30;box-shadow:0 1px 4px rgba(0,0,0,.35)';
   } else {
     el.innerHTML = `<svg width="30" height="40" viewBox="0 0 30 40"><path d="M15 39s13-13.6 13-23A13 13 0 0 0 2 16c0 9.4 13 23 13 23z" fill="#C5432E" stroke="#8E2A1D" stroke-width="1.5"/><circle cx="15" cy="16" r="5" fill="#7A2418"/></svg>`;
     el.style.cssText = 'width:30px;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))';
@@ -64,11 +64,11 @@ export function NavigationMap({
       const { lat, lng } = e.lngLat;
       const node = document.createElement('div');
       node.style.cssText = 'display:flex;flex-direction:column;gap:6px';
-      node.innerHTML = `<div style="font-size:12px;color:#62584C">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>`;
+      node.innerHTML = `<div style="font-size:12px;color:#4D5A5E">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>`;
       const mk = (label: string, fn: () => void) => {
         const b = document.createElement('button');
         b.textContent = label;
-        b.style.cssText = 'text-align:left;padding:6px 10px;border-radius:8px;border:1px solid #E3D7C3;background:#FFFDF8;font-weight:600;cursor:pointer;font-family:inherit';
+        b.style.cssText = 'text-align:left;padding:6px 10px;border-radius:8px;border:1px solid #D8D0BB;background:#FBF9F3;font-weight:600;cursor:pointer;font-family:inherit';
         b.onclick = () => { fn(); popup.remove(); };
         node.appendChild(b);
       };

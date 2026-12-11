@@ -9,8 +9,8 @@ body {
   background-color: var(--paper);
   /* faint paper grain */
   background-image:
-    radial-gradient(rgba(120, 95, 60, 0.035) 1px, transparent 1px),
-    radial-gradient(rgba(120, 95, 60, 0.025) 1px, transparent 1px);
+    radial-gradient(rgba(60, 70, 65, 0.035) 1px, transparent 1px),
+    radial-gradient(rgba(60, 70, 65, 0.025) 1px, transparent 1px);
   background-size: 22px 22px, 31px 31px;
   background-position: 0 0, 11px 7px;
   color: var(--text-primary);
@@ -98,7 +98,7 @@ input:focus-visible, button:focus-visible, a:focus-visible {
 /* MapLibre */
 .maplibregl-map { font-family: var(--font-ui) !important; }
 .maplibregl-ctrl-attrib {
-  background: rgba(255, 253, 248, 0.85) !important;
+  background: rgba(251, 249, 243, 0.85) !important;
   color: var(--text-muted) !important;
   font-size: 10px !important;
   border-radius: var(--radius-xs) !important;

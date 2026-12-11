@@ -10,22 +10,22 @@
 import type { StyleSpecification, LayerSpecification } from 'maplibre-gl';
 
 export const PAPER = {
-  background: '#F4ECDD',
-  landuse: '#EFE5D3',
+  background: '#ECE6D6',
+  landuse: '#E6E0CD',
   park: '#DCE6C6',
   wood: '#D3E0BD',
   water: '#BFD7DF',
-  building: '#E8DDCA',
-  buildingOutline: '#DCCFB8',
+  building: '#E0D9C6',
+  buildingOutline: '#D3CBB5',
   road: '#FFFFFF',
-  roadCasing: '#E0D3BD',
-  highway: '#FBE6B4',
-  highwayCasing: '#E9C98A',
-  rail: '#D2C5AF',
-  boundary: '#C4B59C',
-  label: '#5B5244',
-  labelMajor: '#3A332A',
-  halo: '#F7F1E5',
+  roadCasing: '#D8D0BC',
+  highway: '#F6E3B0',
+  highwayCasing: '#DDBE84',
+  rail: '#C9C2AE',
+  boundary: '#B9B29E',
+  label: '#4A5459',
+  labelMajor: '#28343A',
+  halo: '#F4F0E4',
 };
 
 const DEFAULT_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
