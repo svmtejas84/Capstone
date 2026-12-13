@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Activity, CheckCircle2, CircleAlert, HeartPulse, Loader2, Server, Smartphone, Wind } from 'lucide-react';
 import {
-  getHealth, getStravaActivities, getStravaActivityExposure, getStravaStatus, postStravaDisconnect,
+  getHealth, getMeta, getStravaActivities, getStravaActivityExposure, getStravaStatus, postStravaDisconnect,
   StravaActivity, StravaStatus, TrackExposure,
 } from '../api/client';
 import { getServer, isNative, normaliseServer, setServer } from '../lib/platform';
@@ -58,7 +58,9 @@ function ServerSection() {
     setCheck({ state: 'busy' });
     try {
       const h = await getHealth();
-      setCheck({ state: 'ok', text: `Connected: ${h.city}, ${h.road_arcs.toLocaleString('en-IN')} road segments, air data ${h.data_mode}.` });
+      const m = await getMeta().catch(() => null);
+      const search = m?.place_search === 'google' ? 'Place search: Google Maps.' : 'Place search: built-in list + OpenStreetMap (add GOOGLE_MAPS_API_KEY to bangalore/.env for Google Maps).';
+      setCheck({ state: 'ok', text: `Connected: ${h.city}, ${h.road_arcs.toLocaleString('en-IN')} road segments, air data ${h.data_mode}. ${search}` });
     } catch (e) {
       setCheck({ state: 'error', text: e instanceof Error ? e.message : 'Not reachable.' });
     }

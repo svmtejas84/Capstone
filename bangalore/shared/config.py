@@ -31,6 +31,10 @@ class Settings(BaseSettings):
 	openaq_api_key: str = ""
 	openaq_url: str = "https://api.openaq.org/v3"
 
+	# Google Maps (optional): place search, place details and reverse geocoding for the app.
+	# Enable "Places API (New)" and "Geocoding API" for the key in Google Cloud.
+	google_maps_api_key: str = ""
+
 	# Strava (optional): create an API app at https://www.strava.com/settings/api with
 	# "Authorization Callback Domain" = fudgerouting (the Android app) - localhost always works for the web app.
 	strava_client_id: str = ""
@@ -61,8 +65,8 @@ def get_settings() -> Settings:
 	settings = Settings()
 	# AQICN and OpenAQ are optional: without keys the app falls back to the keyless
 	# Open-Meteo feeds and says so in its data-provenance panel.
-	for name in ("aqicn_token", "openaq_api_key", "strava_client_id", "strava_client_secret"):
-		if getattr(settings, name) in {"your_token_here", "your_key_here", "your_client_id", "your_client_secret"}:
+	for name in ("aqicn_token", "openaq_api_key", "strava_client_id", "strava_client_secret", "google_maps_api_key"):
+		if getattr(settings, name) in {"your_token_here", "your_key_here", "your_client_id", "your_client_secret", "your_google_maps_key"}:
 			setattr(settings, name, "")
 	return settings
 

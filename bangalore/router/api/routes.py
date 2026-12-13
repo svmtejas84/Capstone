@@ -9,20 +9,23 @@
   POST /route             exposure-aware candidates, recommendation, optional cohort allocation
   GET  /audit/{hash}      re-hash and verify a route's audit record
   GET  /audit             most recent audit records
-  GET  /geocode?q=        place search inside Bengaluru
+  GET  /geocode?q=        place search inside Bengaluru (Google Maps when a key is set)
+  GET  /geocode/place/{id} coordinates of a Google place suggestion
+  GET  /geocode/reverse    name a point (dropped pin, GPS position)
 """
 from __future__ import annotations
 
 import math
 from typing import Any
 
+import httpx
 import numpy as np
 from fastapi import APIRouter, HTTPException, Query
 
+from router import geocode as geo_search
 from router.api.dependencies import live_service, network, redis_store
 from router.exposure import current_field
 from router.geo import destination_point
-from router.geocode import search as geocode_search
 from router.routing_engine import RoutingError, env_seed, plan
 from router.stake_audit import create_audit, recent_audits, verify_audit
 from shared.schemas import RouteRequest, RouteResponse
@@ -73,6 +76,7 @@ def meta() -> dict[str, Any]:
 						 "one_way": net.oneway_source},
 		"exposure_model": field.describe(),
 		"high_pm25_threshold": 60.0,
+		"place_search": geo_search.provider(),
 	}
 
 
@@ -196,5 +200,39 @@ def audit_list(limit: int = Query(20, ge=1, le=200)) -> dict[str, Any]:
 
 
 @router.get("/geocode")
-def geocode(q: str = Query(..., min_length=1)) -> dict[str, Any]:
-	return {"results": geocode_search(q, network().bbox())}
+def geocode(q: str = Query(..., min_length=1), session: str | None = None,
+			lat: float | None = None, lon: float | None = None) -> dict[str, Any]:
+	bbox = network().bbox()
+	if geo_search.google_key():
+		try:
+			near = (lat, lon) if lat is not None and lon is not None else None
+			return {"results": geo_search.google_autocomplete(q, bbox, session, near), "provider": "google"}
+		except (geo_search.GoogleError, httpx.HTTPError) as exc:
+			# Keep search usable if the key is misconfigured or Google is unreachable, and say why.
+			return {"results": geo_search.search(q, bbox), "provider": "osm", "notice": str(exc)}
+	return {"results": geo_search.search(q, bbox), "provider": "osm"}
+
+
+@router.get("/geocode/place/{place_id}")
+def geocode_place(place_id: str, session: str | None = None) -> dict[str, Any]:
+	if not geo_search.google_key():
+		raise HTTPException(status_code=503, detail="GOOGLE_MAPS_API_KEY is not set")
+	try:
+		place = geo_search.google_place(place_id, session)
+	except (geo_search.GoogleError, httpx.HTTPError) as exc:
+		raise HTTPException(status_code=502, detail=str(exc)) from exc
+	lat0, lon0, lat1, lon1 = network().bbox()
+	if not (lat0 <= place["lat"] <= lat1 and lon0 <= place["lon"] <= lon1):
+		raise HTTPException(status_code=422, detail="That place is outside the Bengaluru road network.")
+	return place
+
+
+@router.get("/geocode/reverse")
+def geocode_reverse(lat: float, lon: float) -> dict[str, Any]:
+	fallback = {"display_name": f"{lat:.5f}, {lon:.5f}", "lat": lat, "lon": lon, "source": "coordinates"}
+	if not geo_search.google_key():
+		return fallback
+	try:
+		return geo_search.google_reverse(lat, lon) or fallback
+	except (geo_search.GoogleError, httpx.HTTPError):
+		return fallback

@@ -30,6 +30,10 @@ Options: `--no-browser`, `--api-port N`, `--web-port N`, `--offline` (never call
 
 **Build it yourself:** `cd bangalore/app/frontend && npm run build && npx cap sync android && cd android && ./gradlew assembleDebug` (needs Node 24, JDK 21 and the Android SDK, or open `android/` in Android Studio).
 
+## Place search: Google Maps
+
+Searching for places, naming your GPS position and naming a dropped pin use Google Maps when `GOOGLE_MAPS_API_KEY` is in `bangalore/.env`. The backend calls Places API (New) Autocomplete, Place Details and the Geocoding API, limited to the Bengaluru road-network box, so the key never ships in the web page or the APK. In Google Cloud, enable **Places API (New)** and **Geocoding API** for the key. Each search plus the chosen place is billed as one autocomplete session. Routing, exposure and forecasting still run on the OpenStreetMap (osmnx) road graph. Without a key, search falls back to the built-in locality list plus OpenStreetMap Nominatim.
+
 ## Live data and keys
 
 Put keys in `bangalore/.env` (template: `bangalore/.env.example`):

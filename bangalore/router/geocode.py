@@ -1,6 +1,12 @@
 """Place search limited to Bengaluru.
 
-A built-in list of localities and landmarks answers common searches instantly and
+With GOOGLE_MAPS_API_KEY in bangalore/.env, searches use Google Maps: Places API (New)
+Autocomplete for suggestions, Place Details to resolve the chosen suggestion to
+coordinates, and the Geocoding API to name a dropped pin or the user's GPS position.
+Requests are restricted to the road-network box and go through the backend so the key
+never ships in the web page or the APK. Routing still runs on the OSM road graph.
+
+Without a key it falls back to the original behaviour: a built-in list of localities and landmarks answers common searches instantly and
 offline (coordinates are approximate locality centres). Anything else goes to
 OpenStreetMap Nominatim, bounded to the road-network box, through the backend so
 the browser never calls a third-party service directly. Results are cached.
@@ -98,3 +104,99 @@ def search(query: str, bbox: tuple[float, float, float, float]) -> list[dict[str
 			seen.add(k)
 			out.append(e)
 	return out[:8]
+
+
+# ── Google Maps ────────────────────────────────────────────────────────────
+
+PLACES = "https://places.googleapis.com/v1"
+GEOCODE = "https://maps.googleapis.com/maps/api/geocode/json"
+_g_transport: httpx.BaseTransport | None = None  # tests inject a MockTransport
+_details_cache: dict[str, dict[str, Any]] = {}
+
+
+class GoogleError(RuntimeError):
+	pass
+
+
+def google_key() -> str:
+	from shared.config import get_settings
+	return get_settings().google_maps_api_key
+
+
+def _gclient() -> httpx.Client:
+	return httpx.Client(timeout=8.0, transport=_g_transport)
+
+
+def _check(r: httpx.Response) -> dict[str, Any]:
+	if r.status_code >= 400:
+		try:
+			msg = r.json().get("error", {}).get("message", r.text[:200])
+		except ValueError:
+			msg = r.text[:200]
+		raise GoogleError(f"Google Maps error {r.status_code}: {msg}")
+	return r.json()
+
+
+def google_autocomplete(query: str, bbox: tuple[float, float, float, float], session: str | None,
+						near: tuple[float, float] | None = None) -> list[dict[str, Any]]:
+	lat0, lon0, lat1, lon1 = bbox
+	body: dict[str, Any] = {
+		"input": query, "languageCode": "en", "includedRegionCodes": ["in"],
+		"locationRestriction": {"rectangle": {"low": {"latitude": lat0, "longitude": lon0}, "high": {"latitude": lat1, "longitude": lon1}}},
+	}
+	if session:
+		body["sessionToken"] = session
+	if near:
+		body["origin"] = {"latitude": near[0], "longitude": near[1]}
+	with _gclient() as c:
+		data = _check(c.post(f"{PLACES}/places:autocomplete", json=body, headers={"X-Goog-Api-Key": google_key()}))
+	out = []
+	for sug in data.get("suggestions", []):
+		pp = sug.get("placePrediction")
+		if not pp:
+			continue
+		fmt = pp.get("structuredFormat") or {}
+		main = (fmt.get("mainText") or {}).get("text") or (pp.get("text") or {}).get("text", "")
+		secondary = (fmt.get("secondaryText") or {}).get("text")
+		out.append({"display_name": f"{main}, {secondary}" if secondary else main, "name": main, "secondary": secondary,
+					"place_id": pp.get("placeId"), "lat": None, "lon": None, "source": "google",
+					"distance_m": pp.get("distanceMeters")})
+	return out[:8]
+
+
+def google_place(place_id: str, session: str | None) -> dict[str, Any]:
+	if place_id in _details_cache:
+		return _details_cache[place_id]
+	params = {"languageCode": "en"}
+	if session:
+		params["sessionToken"] = session
+	with _gclient() as c:
+		data = _check(c.get(f"{PLACES}/places/{place_id}", params=params,
+							headers={"X-Goog-Api-Key": google_key(), "X-Goog-FieldMask": "id,displayName,formattedAddress,location"}))
+	loc = data.get("location") or {}
+	if "latitude" not in loc:
+		raise GoogleError("Google returned no location for this place")
+	name = (data.get("displayName") or {}).get("text") or data.get("formattedAddress") or place_id
+	addr = data.get("formattedAddress")
+	res = {"display_name": name if not addr or addr.startswith(name) else f"{name}, {addr}", "name": name,
+		   "lat": float(loc["latitude"]), "lon": float(loc["longitude"]), "place_id": data.get("id", place_id), "source": "google"}
+	_details_cache[place_id] = res
+	return res
+
+
+def google_reverse(lat: float, lon: float) -> dict[str, Any] | None:
+	with _gclient() as c:
+		data = _check(c.get(GEOCODE, params={"latlng": f"{lat},{lon}", "key": google_key(), "language": "en",
+											   "result_type": "street_address|premise|point_of_interest|route|sublocality"}))
+	if data.get("status") not in ("OK", "ZERO_RESULTS"):
+		raise GoogleError(f"Google Geocoding: {data.get('status')} {data.get('error_message', '')}".strip())
+	results = data.get("results") or []
+	if not results:
+		return None
+	addr = results[0].get("formatted_address", "")
+	short = ", ".join(addr.split(", ")[:2]) if addr else f"{lat:.5f}, {lon:.5f}"
+	return {"display_name": short, "address": addr, "lat": lat, "lon": lon, "place_id": results[0].get("place_id"), "source": "google"}
+
+
+def provider() -> str:
+	return "google" if google_key() else "osm"

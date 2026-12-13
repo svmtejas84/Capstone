@@ -123,3 +123,52 @@ def test_strava_web_callback_redirects_to_settings(strava_mock) -> None:
 		assert res.status_code in (302, 307) and res.headers["location"] == "/settings?strava=connected"
 		res = client.get("/api/integrations/strava/callback", params={"error": "access_denied"}, follow_redirects=False)
 		assert "strava=error" in res.headers["location"]
+
+
+@pytest.fixture
+def google_mock(monkeypatch):
+	from router import geocode
+	monkeypatch.setattr(get_settings(), "google_maps_api_key", "gkey")
+	geocode._details_cache.clear()
+
+	def handler(request: httpx.Request) -> httpx.Response:
+		if request.url.path == "/v1/places:autocomplete":
+			body = json.loads(request.content)
+			assert request.headers["X-Goog-Api-Key"] == "gkey"
+			assert body["locationRestriction"]["rectangle"]["low"]["latitude"] < 12.9 and body["sessionToken"] == "s1"
+			return httpx.Response(200, json={"suggestions": [{"placePrediction": {"placeId": "PID1", "text": {"text": "Phoenix Marketcity, Whitefield Main Road"},
+				"structuredFormat": {"mainText": {"text": "Phoenix Marketcity"}, "secondaryText": {"text": "Whitefield Main Road, Bengaluru"}}}}]})
+		if request.url.path == "/v1/places/PID1":
+			assert "location" in request.headers["X-Goog-FieldMask"]
+			return httpx.Response(200, json={"id": "PID1", "displayName": {"text": "Phoenix Marketcity"},
+											 "formattedAddress": "Whitefield Main Road, Mahadevapura, Bengaluru", "location": {"latitude": 12.9975, "longitude": 77.6969}})
+		if request.url.path == "/v1/places/FAR":
+			return httpx.Response(200, json={"id": "FAR", "displayName": {"text": "Mysuru Palace"}, "location": {"latitude": 12.3051, "longitude": 76.6551}})
+		if request.url.path == "/maps/api/geocode/json":
+			return httpx.Response(200, json={"status": "OK", "results": [{"formatted_address": "80 Feet Rd, Koramangala, Bengaluru, Karnataka 560034, India", "place_id": "R1"}]})
+		return httpx.Response(404, json={"error": {"message": "not mocked"}})
+
+	monkeypatch.setattr(geocode, "_g_transport", httpx.MockTransport(handler))
+
+
+def test_google_place_search_resolve_and_reverse(google_mock) -> None:
+	with _client() as client:
+		body = client.get("/api/geocode", params={"q": "phoenix", "session": "s1"}).json()
+		assert body["provider"] == "google"
+		hit = body["results"][0]
+		assert hit["place_id"] == "PID1" and hit["lat"] is None and hit["display_name"].startswith("Phoenix Marketcity")
+		place = client.get("/api/geocode/place/PID1", params={"session": "s1"}).json()
+		assert abs(place["lat"] - 12.9975) < 1e-6 and place["source"] == "google"
+		assert client.get("/api/geocode/place/FAR").status_code == 422
+		rev = client.get("/api/geocode/reverse", params={"lat": 12.935, "lon": 77.624}).json()
+		assert rev["display_name"] == "80 Feet Rd, Koramangala"
+		assert client.get("/api/meta").json()["place_search"] == "google"
+
+
+def test_place_search_falls_back_without_google_key(monkeypatch) -> None:
+	monkeypatch.setattr(get_settings(), "google_maps_api_key", "")
+	with _client() as client:
+		body = client.get("/api/geocode", params={"q": "Koramangala"}).json()
+		assert body["provider"] == "osm" and body["results"][0]["lat"] is not None
+		assert client.get("/api/geocode/place/PID1").status_code == 503
+		assert client.get("/api/geocode/reverse", params={"lat": 12.9, "lon": 77.6}).json()["source"] == "coordinates"
