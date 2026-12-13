@@ -1,4 +1,4 @@
-# Urban Toxicity Navigation — Frontend
+# Fudge Routing — Frontend
 
 Web client for **Urban Toxicity Navigation (Bengaluru v1)**, a React + TypeScript + MapLibre GL single-page application that connects to the FastAPI routing and air-quality backend.
 

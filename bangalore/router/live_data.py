@@ -35,7 +35,7 @@ CACHE_PATH = ROOT / "data/live/latest_snapshot.json"
 OFFLINE_PATH = ROOT / "router/assets/offline_snapshot.json"
 STATION_META = ROOT / "data/raw/stations/meta.parquet"
 
-USER_AGENT = "toxicity-nav-bengaluru/1.0 (research prototype)"
+USER_AGENT = "fudge-routing/1.0 (research prototype)"
 STALE_AFTER = timedelta(hours=6)
 
 # WAQI publishes US EPA AQI sub-indices; invert them with the EPA PM2.5 breakpoints it uses.

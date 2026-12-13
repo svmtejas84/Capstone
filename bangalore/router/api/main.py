@@ -22,7 +22,7 @@ async def lifespan(_: FastAPI):
 
 def create_app() -> FastAPI:
 	settings = get_settings()
-	app = FastAPI(title="Bengaluru toxicity-aware navigation API", version="0.2.0", lifespan=lifespan)
+	app = FastAPI(title="Fudge Routing API (Bengaluru)", version="0.2.0", lifespan=lifespan)
 
 	origins = {settings.frontend_origin, "http://localhost:5173", "http://127.0.0.1:5173"}
 	app.add_middleware(

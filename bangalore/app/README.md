@@ -1,4 +1,4 @@
-# Clean Air Routes · Bengaluru web app
+# Fudge Routing · Bengaluru web + Android app
 
 Toxicity-aware directions for Bengaluru: a FastAPI backend (`bangalore/router/`) and a React + MapLibre frontend (`app/frontend/`).
 The UI design comes from the `frontend` branch of `tharun242005/urban-toxicity-navigation`; everything behind it is wired to this repository's Bengaluru backend.

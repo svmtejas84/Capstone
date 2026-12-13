@@ -25,7 +25,7 @@ export function TopNav() {
           <span style={{ width: 30, height: 30, borderRadius: 9, background: 'var(--accent)', display: 'grid', placeItems: 'center' }}>
             <Wind size={17} color="#FBF9F3" />
           </span>
-          <span style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', fontWeight: 600 }}>Clean Air Routes</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', fontWeight: 600 }}>Fudge Routing</span>
           <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: 4 }}>Bengaluru</span>
         </NavLink>
 
