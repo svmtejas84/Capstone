@@ -121,6 +121,11 @@ class RoadNetwork:
 		return cKDTree(np.column_stack([self.x, self.y]))
 
 	@cached_property
+	def _mid_tree(self) -> cKDTree:
+		"""Segment midpoints, for matching GPS fixes to roads."""
+		return cKDTree(np.column_stack([self.mid_x, self.mid_y]))
+
+	@cached_property
 	def _edge_lookup(self) -> dict[tuple[int, int], int]:
 		return {(int(a), int(b)): i for i, (a, b) in enumerate(zip(self.u.tolist(), self.v.tolist()))}
 

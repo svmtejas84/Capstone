@@ -7,14 +7,17 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// CI passes the workflow run number so every APK can install over the previous one.
+def fudgeVersionCode = (System.getenv("FUDGE_VERSION_CODE") ?: "1").toInteger()
+
 android {
     namespace = "app.fudgerouting"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "app.fudgerouting"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode (System.getenv("FUDGE_VERSION_CODE") ?: "1").toInteger()
-        versionName "1.0." + (System.getenv("FUDGE_VERSION_CODE") ?: "0")
+        versionCode = fudgeVersionCode
+        versionName = "1.0." + fudgeVersionCode
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

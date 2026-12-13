@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from router.api.dependencies import init_store
+from router.api.integrations import router as integrations_router
 from router.api.middleware import install_middleware
 from router.api.routes import router
 from shared.config import get_settings
@@ -24,7 +25,9 @@ def create_app() -> FastAPI:
 	settings = get_settings()
 	app = FastAPI(title="Fudge Routing API (Bengaluru)", version="0.2.0", lifespan=lifespan)
 
-	origins = {settings.frontend_origin, "http://localhost:5173", "http://127.0.0.1:5173"}
+	# Web dev server, plus the Android app's WebView origins (the app also uses native HTTP, which skips CORS).
+	origins = {settings.frontend_origin, "http://localhost:5173", "http://127.0.0.1:5173",
+			   "https://localhost", "http://localhost", "capacitor://localhost"}
 	app.add_middleware(
 		CORSMiddleware,
 		allow_origins=sorted(origins),
@@ -38,6 +41,8 @@ def create_app() -> FastAPI:
 	app.include_router(router)
 	# The frontend dev server proxies /api/* to this app; serve the same routes there too.
 	app.include_router(router, prefix="/api")
+	app.include_router(integrations_router)
+	app.include_router(integrations_router, prefix="/api")
 
 	return app
 
