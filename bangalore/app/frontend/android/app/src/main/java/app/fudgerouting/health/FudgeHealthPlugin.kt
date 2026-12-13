@@ -88,7 +88,7 @@ class FudgeHealthPlugin : Plugin() {
     }
 
     @PluginMethod
-    fun requestPermissions(call: PluginCall) {
+    fun requestHealthAccess(call: PluginCall) {
         if (client() == null) {
             call.reject("Health Connect is not available on this phone")
             return
