@@ -1,5 +1,7 @@
 # Fudge Routing · Bengaluru web + Android app
 
+Run `./start.sh` for the web app, `./start.sh --lan` when the Android app should connect.
+
 Toxicity-aware directions for Bengaluru: a FastAPI backend (`bangalore/router/`) and a React + MapLibre frontend (`app/frontend/`).
 The UI design comes from the `frontend` branch of `tharun242005/urban-toxicity-navigation`; everything behind it is wired to this repository's Bengaluru backend.
 
@@ -14,6 +16,19 @@ start.cmd             # Windows
 
 Needs Python 3.11+ and Node.js 18+. The first run creates `bangalore/.venv-app`, installs `app/requirements.txt` and runs `npm install` (a minute or two); later runs start in seconds. It starts the API on 127.0.0.1:8000 and the app on 127.0.0.1:5173 (or the next free ports), opens the browser, and stops both on Ctrl+C.
 Options: `--no-browser`, `--api-port N`, `--web-port N`, `--offline` (never call the live APIs).
+
+## Android app (Samsung Galaxy)
+
+**Install:** open the latest release, [android-latest](https://github.com/svmtejas84/Capstone/releases/tag/android-latest), on the phone, download `FudgeRouting.apk` and open it (allow "Install unknown apps" for the browser once). Every push to `main` that touches the frontend rebuilds it (`.github/workflows/android.yml`).
+
+**Connect it to the backend:** on the laptop run `./start.sh --lan`. It prints an address such as `192.168.1.20:8000`; enter it in the app under *Settings > Server*, with the phone on the same Wi-Fi. If the phone cannot connect, allow Python through the laptop firewall for private networks.
+
+**What the app adds:**
+- *Navigate* tab: Google-Maps-style turn-by-turn guidance on the cleanest, balanced or fastest route. It follows the GPS, plans again from where you are when you leave the route, and every two minutes (or whenever the air data refreshes) switches to a route that would cut the rest of the trip's PM2.5 dose by 10% or more. "Simulate" runs a trip along the route for demos.
+- *Samsung Health*: through Health Connect, which is how Samsung Health exchanges data with other apps (Samsung's own SDK is partner-only). Finished trips are saved as workouts with their GPS route and distance; heart rate from a Galaxy Watch is read during a trip. In Samsung Health turn on *Settings > Health Connect*. Native code: `frontend/android/app/src/main/java/app/fudgerouting/health/FudgeHealthPlugin.kt`.
+- *Strava*: connect once, upload walks and rides, and see the PM2.5 you breathed on recent activities. Create an API app at strava.com/settings/api with *Authorization Callback Domain* `fudgerouting`, and add `STRAVA_CLIENT_ID` / `STRAVA_CLIENT_SECRET` to `bangalore/.env`. The secret never leaves the backend.
+
+**Build it yourself:** `cd bangalore/app/frontend && npm run build && npx cap sync android && cd android && ./gradlew assembleDebug` (needs Node 24, JDK 21 and the Android SDK, or open `android/` in Android Studio).
 
 ## Live data and keys
 

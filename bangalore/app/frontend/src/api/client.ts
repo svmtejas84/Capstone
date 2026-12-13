@@ -2,10 +2,10 @@
    API CLIENT — typed interface to the Bengaluru FastAPI backend
    (bangalore/router/api/routes.py). In development Vite proxies
    /api/* to http://127.0.0.1:8000, so the browser only ever talks
-   to its own origin.
+   to its own origin. The Android app calls the server the user set
+   in Settings (see lib/platform.ts).
    ============================================================ */
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+import { apiBase, isNative } from '../lib/platform';
 
 /* ── Request types ── */
 
@@ -248,7 +248,9 @@ export class ApiError extends Error {
 }
 
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const url = `${API_BASE}${path}`;
+  const base = apiBase();
+  if (!base) throw new ApiError('Set the Fudge Routing server in Settings first.', 0);
+  const url = `${base}${path}`;
   let response: Response;
   try {
     response = await fetch(url, {
@@ -256,7 +258,9 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
       headers: { 'Content-Type': 'application/json', ...options?.headers },
     });
   } catch {
-    throw new ApiError('Cannot reach the routing service. Is the backend running?', 0);
+    throw new ApiError(isNative()
+      ? `Cannot reach the server at ${base.replace(/\/api$/, '')}. Is ./start.sh --lan running, and is the phone on the same Wi-Fi?`
+      : 'Cannot reach the routing service. Is the backend running?', 0);
   }
 
   if (!response.ok) {
@@ -285,3 +289,65 @@ export const postRoute = (request: RouteRequest) =>
 export const getAudit = (stakeHash: string) => apiFetch<AuditResponse>(`/audit/${encodeURIComponent(stakeHash)}`);
 export const getRecentAudits = (limit = 10) => apiFetch<{ records: AuditSummary[] }>(`/audit?limit=${limit}`);
 export const geocode = (q: string) => apiFetch<{ results: GeocodeResult[] }>(`/geocode?q=${encodeURIComponent(q)}`);
+
+/* ── Recorded trips and Strava ── */
+
+export interface TrackPoint { lat: number; lon: number; t: number; alt?: number | null }
+
+export interface TrackExposure {
+  mode: string;
+  points: number;
+  matched_share: number;
+  distance_m: number;
+  duration_s: number;
+  mean_concentration_ug_m3: number;
+  max_concentration_ug_m3: number;
+  time_above_limit_share: number;
+  dose_ug: number;
+  rmv_m3_per_h: number;
+  segments: [[number, number], [number, number], number][];
+}
+
+export interface StravaStatus {
+  configured: boolean;
+  connected: boolean;
+  athlete: { id: number | null; name: string | null; city: string | null; profile: string | null } | null;
+  scope: string | null;
+  mobile_redirect: string;
+}
+
+export interface StravaActivity {
+  id: number;
+  name: string;
+  sport_type: string;
+  start_date: string;
+  distance_m: number;
+  moving_time_s: number;
+  has_map: boolean;
+  url: string;
+}
+
+export interface StravaUpload {
+  upload_id: number;
+  status: string;
+  error: string | null;
+  activity_id: number | null;
+  sport_type?: string;
+  url?: string;
+}
+
+export const postTrackExposure = (mode: TransportMode, points: TrackPoint[]) =>
+  apiFetch<TrackExposure>('/exposure/track', { method: 'POST', body: JSON.stringify({ mode, points }) });
+export const getStravaStatus = () => apiFetch<StravaStatus>('/integrations/strava/status');
+export const getStravaAuthorizeUrl = (redirectUri: string, mobile: boolean) =>
+  apiFetch<{ url: string }>(`/integrations/strava/authorize?redirect_uri=${encodeURIComponent(redirectUri)}&mobile=${mobile}`);
+export const postStravaExchange = (code: string, scope: string | null) =>
+  apiFetch<StravaStatus>('/integrations/strava/exchange', { method: 'POST', body: JSON.stringify({ code, scope }) });
+export const postStravaDisconnect = () => apiFetch<StravaStatus>('/integrations/strava/disconnect', { method: 'POST' });
+export const postStravaUpload = (body: { name: string; description: string; mode: TransportMode; points: TrackPoint[] }) =>
+  apiFetch<StravaUpload>('/integrations/strava/upload', { method: 'POST', body: JSON.stringify(body) });
+export const getStravaUpload = (id: number, sportType?: string) =>
+  apiFetch<StravaUpload>(`/integrations/strava/uploads/${id}${sportType ? `?sport_type=${sportType}` : ''}`);
+export const getStravaActivities = () => apiFetch<{ activities: StravaActivity[] }>('/integrations/strava/activities');
+export const getStravaActivityExposure = (id: number) =>
+  apiFetch<{ activity: StravaActivity; exposure: TrackExposure }>(`/integrations/strava/activities/${id}/exposure`);
