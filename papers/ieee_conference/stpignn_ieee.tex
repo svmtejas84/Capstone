@@ -37,8 +37,8 @@ air quality forecasting, graph neural networks, PM2.5, data leakage, replication
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[font=\scriptsize,
- item/.style={draw,rounded corners=1.5pt,align=center,text width=#1,minimum height=5.2mm,inner sep=1.5pt,fill=white},item/.default=31mm,
- blk/.style={draw,inner sep=2.5pt,fill=#1},
+ item/.style={draw=black,line width=0.5pt,rounded corners=2pt,align=center,text width=#1,minimum height=5.2mm,inner sep=1.5pt,fill=white},item/.default=31mm,
+ blk/.style={draw=black,line width=0.6pt,inner sep=2.5pt,fill=#1},
  ttl/.style={font=\scriptsize\bfseries,align=center},
  arr/.style={-{Latex[length=1.6mm]},thick}]
 % block 1
@@ -47,24 +47,24 @@ air quality forecasting, graph neural networks, PM2.5, data leakage, replication
 \node[item,below=0.9mm of a1] (a2) {London: LAQN ratified \pmtf{}, PM\textsubscript{10}, NO\textsubscript{2}};
 \node[item,below=0.9mm of a2] (a3) {ERA5 weather (Open-Meteo / CDS)};
 \node[item,below=0.9mm of a3] (a4) {Station elevation (SRTM / GLO-30)};
-\begin{scope}[on background layer]\node[blk=blue!6,fit=(t1)(a4)] (B1) {};\end{scope}
+\begin{scope}[on background layer]\node[blk=white,fit=(t1)(a4)] (B1) {};\end{scope}
 % block 2
 \node[ttl] (t2) at (4.3,0) {2. Graph construction};
 \node[item,below=1.2mm of t2] (b1) {Missingness-aware preprocessing (value / valid / age)};
 \node[item,below=0.9mm of b1] (b2) {Directed 4-NN station graph (15 / 42 stations)};
 \node[item,below=0.9mm of b2] (b3) {Causal window $12\,\text{h}\times N\times C$ ($C{=}18$ / $21$)};
-\begin{scope}[on background layer]\node[blk=blue!6,fit=(t2)(b3)] (B2) {};\end{scope}
+\begin{scope}[on background layer]\node[blk=white,fit=(t2)(b3)] (B2) {};\end{scope}
 % block 3
 \node[ttl] (t3) at (8.6,0) {3. ST-PIGNN engine};
 \node[item,below=1.2mm of t3] (c1) {GINEConv spatial message passing};
 \node[item,below=0.9mm of c1] (c2) {GRU temporal encoding (12\,h)};
-\node[item,below=0.9mm of c2,fill=orange!12] (c3) {Residual multi-horizon \pmtf{} forecasts: 1\,$|$\,3\,$|$\,6\,$|$\,12\,$|$\,24\,h};
-\begin{scope}[on background layer]\node[blk=green!8,fit=(t3)(c3)] (B3) {};\end{scope}
+\node[item,below=0.9mm of c2,fill=white] (c3) {Residual multi-horizon \pmtf{} forecasts: 1\,$|$\,3\,$|$\,6\,$|$\,12\,$|$\,24\,h};
+\begin{scope}[on background layer]\node[blk=white,fit=(t3)(c3)] (B3) {};\end{scope}
 % block 4
 \node[ttl,anchor=north] (t4) at ([yshift=-5mm]B3.south) {4. Physics regularization\\(training only)};
 \node[item,below=1.2mm of t4] (d1) {75$^\circ$ ($\pm37.5^\circ$) wind-directional edge mask};
 \node[item,below=0.9mm of d1] (d2) {One-sided directional hinge penalty $\lambda R_D$};
-\begin{scope}[on background layer]\node[blk=purple!8,fit=(t4)(d2)] (B4) {};\end{scope}
+\begin{scope}[on background layer]\node[blk=white,fit=(t4)(d2)] (B4) {};\end{scope}
 \draw[arr] (B1.east)--(B2.west);
 \draw[arr] (B2.east)--(B3.west);
 \draw[arr,dashed] (B4.north)--node[right,font=\tiny]{penalizes total loss}(B3.south);
