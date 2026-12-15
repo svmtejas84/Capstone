@@ -43,10 +43,10 @@ air quality forecasting, graph neural networks, PM2.5, data leakage, replication
  arr/.style={-{Latex[length=1.6mm]},thick}]
 % block 1
 \node[ttl] (t1) at (0,0) {1. Data ingestion};
-\node[item,below=1.2mm of t1] (a1) {Bengaluru: \mbox{OpenAQ}/CPCB \pmtf{}};
+\node[item,below=1.2mm of t1] (a1) {Bengaluru: \mbox{OpenAQ}/CPCB \pmtf{} and co-pollutants};
 \node[item,below=0.9mm of a1] (a2) {London: LAQN ratified \pmtf{}, PM\textsubscript{10}, NO\textsubscript{2}};
 \node[item,below=0.9mm of a2] (a3) {ERA5 weather (Open-Meteo / CDS)};
-\node[item,below=0.9mm of a3] (a4) {Elevation (SRTM / GLO-30); OSM roads};
+\node[item,below=0.9mm of a3] (a4) {Station elevation (SRTM / GLO-30)};
 \begin{scope}[on background layer]\node[blk=blue!6,fit=(t1)(a4)] (B1) {};\end{scope}
 % block 2
 \node[ttl] (t2) at (4.3,0) {2. Graph construction};
@@ -65,30 +65,23 @@ air quality forecasting, graph neural networks, PM2.5, data leakage, replication
 \node[item,below=1.2mm of t4] (d1) {75$^\circ$ ($\pm37.5^\circ$) wind-directional edge mask};
 \node[item,below=0.9mm of d1] (d2) {One-sided directional hinge penalty $\lambda R_D$};
 \begin{scope}[on background layer]\node[blk=purple!8,fit=(t4)(d2)] (B4) {};\end{scope}
-% block 5
-\node[ttl] (t5) at (12.9,0) {5. Exposure-aware routing\\(not evaluated here)};
-\node[item,below=1.2mm of t5] (e1) {Modelled inhaled dose $C\times\mathrm{RMV}\times t$};
-\node[item,below=0.9mm of e1] (e2) {Dose-aware A* routing};
-\node[item,below=0.9mm of e2] (e3) {Capacity-aware allocation};
-\begin{scope}[on background layer]\node[blk=gray!10,fit=(t5)(e3)] (B5) {};\end{scope}
 \draw[arr] (B1.east)--(B2.west);
 \draw[arr] (B2.east)--(B3.west);
 \draw[arr,dashed] (B4.north)--node[right,font=\tiny]{penalizes total loss}(B3.south);
-\draw[arr] (B3.east)--node[above,font=\tiny]{forecasts}(B3.east-|B5.west);
-\draw[->,thin] (b1)--(b2); \draw[->,thin] (b2)--(b3); \draw[->,thin] (c1)--(c2); \draw[->,thin] (c2)--(c3); \draw[->,thin] (d1)--(d2); \draw[->,thin] (e1)--(e2); \draw[->,thin] (e2)--(e3);
+\draw[->,thin] (b1)--(b2); \draw[->,thin] (b2)--(b3); \draw[->,thin] (c1)--(c2); \draw[->,thin] (c2)--(c3); \draw[->,thin] (d1)--(d2);
 \end{tikzpicture}
-\caption{System architecture, shared by both cities (Bengaluru / London values where they differ). Blocks 1--3 produce the multi-horizon forecasts evaluated in this paper. The GRU output is added to the last observed \pmtf{} (the anchor), so an untrained model equals persistence; the optional daily lag enters as three channels on the last row. Block 4, the wind-directed penalty, acts on predictions only during training. The road network and the exposure-aware routing in block 5 belong to the wider system and are not evaluated here.}
+\caption{System architecture, shared by both cities (Bengaluru / London values where they differ). Blocks 1--3 produce the multi-horizon forecasts evaluated in this paper. The GRU output is added to the last observed \pmtf{} (the anchor), so an untrained model equals persistence; the optional daily lag enters as three channels on the last row. Block 4, the wind-directed penalty, acts on predictions only during training. With $\lambda=0$ (the final models), block 4 is inactive.}
 \label{fig:arch}
 \end{figure*}
 
 \section{Introduction}
-People who walk or cycle breathe faster than people in closed cars, so on the same street they inhale a larger dose, $D = C \times \mathrm{RMV} \times t$, of the pollution around them~\cite{bigazzi2015,panchal2022,marinello2023}. Exposure-aware route planners have been built for Wuhan~\cite{jiang2024uahns}, Changsha~\cite{zou2020healthier}, Melbourne~\cite{zhong2023route} and Helsinki~\cite{poom2020journey}, and all of them depend on a concentration estimate for the time of travel. Our wider project builds such a planner for Bengaluru: a dose-aware A*~\cite{hart1968} router over the 154,902-node OpenStreetMap graph~\cite{boeing2017osmnx} with capacity-feasible deferred-acceptance matching~\cite{gale1962}. This paper concerns the component that everything else rests on: forecasting \pmtf{} at monitoring stations 1 to 24 hours ahead.
+People who walk or cycle breathe faster than people in closed cars, so on the same street they inhale a larger dose, $D = C \times \mathrm{RMV} \times t$, of the pollution around them~\cite{bigazzi2015,panchal2022,marinello2023}. Exposure-aware route planners have been built for Wuhan~\cite{jiang2024uahns}, Changsha~\cite{zou2020healthier}, Melbourne~\cite{zhong2023route} and Helsinki~\cite{poom2020journey}, and all of them depend on a concentration estimate for the time of travel. This paper concerns that input: forecasting \pmtf{} at monitoring stations 1 to 24 hours ahead, which our dose-aware routing prototype for Bengaluru consumes.
 
-Graph neural networks are a natural fit for station networks~\cite{wang2020pm25gnn,li2018dcrnn,wu2019gwn}, and physics-guided variants add advection and diffusion structure~\cite{hettige2024airphynet}. Two problems are often under-reported, however. First, \emph{leakage}~\cite{kaufman2012leakage}: a feature that silently contains information from after the issue time inflates accuracy. Our own first Bengaluru pipeline reported a global MAE of 53.14\,\ugm{} and a ``physical violation rate'' of 1.404\%. A line-by-line audit found target-hour pollutant values in the inputs, station histories copied onto road nodes, and a weather feed shifted by 5.5\,h by a time-zone error. Those numbers are withdrawn, and every result here comes from the rebuilt, timestamp-causal pipeline. Second, \emph{replication}: a model tuned on one sparse city and one reused test period has not been shown to work anywhere else.
+Graph neural networks are a natural fit for station networks~\cite{wang2020pm25gnn,li2018dcrnn,wu2019gwn}, and physics-guided variants add advection and diffusion structure~\cite{hettige2024airphynet}. Two problems are often under-reported, however. First, \emph{leakage}~\cite{kaufman2012leakage}: a feature that silently contains information from after the issue time inflates accuracy. An earlier, unpublished internal version of our own Bengaluru pipeline produced flattering scores; a line-by-line audit traced them to target-hour pollutant values in the inputs, station histories copied onto road nodes, and a weather feed shifted by 5.5\,h by a time-zone error. Every result here comes from the rebuilt, timestamp-causal pipeline. Second, \emph{replication}: a model tuned on one sparse city and one reused test period has not been shown to work anywhere else.
 
 Bengaluru is data-poor. Only 15 regulatory monitors carry usable series, 11 have labels in the test period, and 84.9\% of 6-hour training input slots are imputed. We therefore asked whether the method holds up in a data-rich environment, under a stricter protocol than was possible at home. London's LAQN provides ratified hourly data at dozens of sites, which lets us train on three years, select every setting on a fourth, and score a fifth exactly once.
 
-\textbf{Contributions.} (i) An issue-time-causal forecasting protocol with test locks, matched baselines, five seeds, and block-bootstrap inference. (ii) ST-PIGNN, a small GINEConv--GRU residual forecaster with a causal daily-lag input. (iii) An independent replication in London with two single-use tests, which shows that the model beats strong simple baselines and survives operational forecast weather. (iv) Controlled ablations and attribution, which show that the station graph and the wind penalty are not the source of the gain, together with a diagnosis of why the graph carries no neighbour information.
+\textbf{Contributions.} (i) An issue-time-causal forecasting protocol with test locks, matched baselines, five seeds, and block-bootstrap inference. (ii) ST-PIGNN, a small GINEConv--GRU residual forecaster with a causal daily-lag input. (iii) An independent replication in London with two single-use tests, which shows that the model beats strong simple baselines and survives operational forecast weather. (iv) Controlled ablations and attribution, which show that the station graph and the wind penalty are not the source of the gain, together with a diagnosis of why the graph carries no neighbour information. Code, frozen selection files, verification scripts and result tables are public at \url{https://github.com/svmtejas84/Capstone}.
 
 \section{Related Work}
 \textbf{Graph forecasting of air quality.} PM2.5-GNN~\cite{wang2020pm25gnn} encodes wind-dependent edge weights between cities. DCRNN~\cite{li2018dcrnn} and Graph WaveNet~\cite{wu2019gwn} combine diffusion or adaptive adjacency with temporal models. AirPhyNet~\cite{hettige2024airphynet} builds advection--diffusion differential equations into the network. Lightweight recurrent designs such as AiM~\cite{chatterjee2025aim} show that small models can compete on urban grids. Our spatial layer is GINEConv~\cite{hu2020gine}, an edge-aware form of GIN~\cite{xu2019gin}, and our temporal layer is a GRU~\cite{cho2014gru}. Missingness is handled with value, mask and age channels, in the spirit of GRU-D~\cite{che2018grud}.
@@ -106,7 +99,7 @@ Each station is linked to its four nearest neighbours (Bengaluru: 15 stations, 6
 \begin{equation}
 R_D=\frac{\sum m_{ij}\big[\max\!\big(0,\tfrac{\hat y_j-\hat y_i}{s_p}\big)\,\sigma(d_{ij}/1000)\big]^2}{\max(1,\sum m_{ij})},
 \end{equation}
-added as $\lambda R_D$ to the masked MSE loss and ramped up over five epochs. It does not conserve mass.
+added as $\lambda R_D$ to the masked MSE loss and ramped up over five epochs. It does not conserve mass. The final models in both cities use $\lambda=0$; the penalty is evaluated only as an ablation (Section~V-C). We keep the name ST-PIGNN for continuity with the wider project, although Section~V-C shows that neither the graph nor the penalty drives the evaluated accuracy.
 
 
 
@@ -124,7 +117,7 @@ All methods are scored on identical (hour, station) pairs at each horizon. We re
 
 \section{Results}
 \subsection{Bengaluru: Exploratory Benchmark}
-Table~\ref{tab:blr} lists all 15 methods. ST-PIGNN with the daily lag is the most accurate model at 1, 3 and 24\,h. Its $R^2$ is 0.41, 0.27, 0.20, 0.17 and 0.34 across the horizons. The daily lag improves every horizon, by 0.31, 0.85, 1.39, 0.44 and 0.39\,\ugm{}. All five 95\% CIs exclude zero, all five seeds agree (Fig.~\ref{fig:blrlag}), and all five are significant after Holm correction. Against same-hour-yesterday, the lagged model is better at 1, 3 and 24\,h, ties at 6\,h ($-0.03$, CI $[-0.75, 0.87]$) and is worse at 12\,h ($+0.81$, CI $[0.14, 1.68]$). At 24\,h the reading from 24\,h before the target falls at the issue time, which the strict-prior rule bars, so the 24\,h gain comes from the age and fallback channels rather than from an observed reading. The standard graph baselines (GCN, ST GRU-GCN), which ignore edge attributes, are clearly worse than ST-PIGNN at 3--12\,h.
+Table~\ref{tab:blr} lists all 15 methods, including a same-architecture no-graph control (self-loops only) and a 36\,h window. ST-PIGNN with the daily lag is the most accurate model at 1, 3 and 24\,h. Its $R^2$ is 0.41, 0.27, 0.20, 0.17 and 0.34 across the horizons. The daily lag improves every horizon, by 0.31, 0.85, 1.39, 0.44 and 0.39\,\ugm{}. All five 95\% CIs exclude zero, all five seeds agree (Fig.~\ref{fig:blrlag}), and all five are significant after Holm correction. Against same-hour-yesterday, the lagged model is better at 1, 3 and 24\,h, ties at 6\,h ($-0.03$, CI $[-0.75, 0.87]$) and is worse at 12\,h ($+0.81$, CI $[0.14, 1.68]$). At 24\,h the reading from 24\,h before the target falls at the issue time, which the strict-prior rule bars, so the 24\,h gain comes from the age and fallback channels rather than from an observed reading. The standard graph baselines (GCN, ST GRU-GCN), which ignore edge attributes, are clearly worse than ST-PIGNN at 3--12\,h.
 
 \begin{table}[t]
 \centering
@@ -147,7 +140,9 @@ GRU only (no graph) & 11.15 & 13.71 & 15.73 & 16.16 & 14.76\\
 Vanilla GCN & 11.53 & 14.63 & 17.53 & 19.42 & 14.92\\
 ST GRU-GCN & 11.53 & 14.65 & 17.42 & 19.33 & 15.00\\
 Adaptive-graph ST & 10.97 & 14.50 & 16.01 & 17.18 & 14.33\\
+ST-PIGNN, self-loops (no graph) & 10.91 & 13.78 & 15.69 & 16.27 & 14.67\\
 ST-PIGNN (12\,h window) & 10.90 & 13.67 & 15.49 & 15.38 & 14.30\\
+ST-PIGNN, 36\,h window & 10.79 & 13.32 & 14.80 & 15.37 & 14.36\\
 ST-PIGNN + daily lag & \textbf{10.58} & \textbf{12.81} & \textbf{14.11} & 14.94 & \textbf{13.92}\\
 \bottomrule
 \end{tabular}
@@ -168,11 +163,11 @@ ST-PIGNN + daily lag & \textbf{10.58} & \textbf{12.81} & \textbf{14.11} & 14.94 
 \end{figure*}
 
 \subsection{London: The Method Works in a Data-Rich City}
-Table~\ref{tab:ldn} and Fig.~\ref{fig:ldn} give the single-use 2025 test. ST-PIGNN beats ridge at 1, 3, 6 and 12\,h, by 26\%, 15\%, 13\% and 9\%, with every Holm $p=0.0005$ and all five seeds individually better. At 24\,h it ties ridge ($-0.056$, CI $[-0.187, 0.063]$, 5/5 seeds better). It is also below persistence at every horizon, by 11\% at 1\,h and 15\% at 24\,h. This matters because in 2025 ridge is \emph{worse} than persistence at 1\,h (3.169 vs 2.641), so beating ridge alone would not be enough. The 2024 single-use test of protocol v1, with different stations and training years, gives the same verdict at all five horizons: $-0.18$, $-0.22$, $-0.23$, $-0.18$ and $-0.10$\,\ugm{} versus ridge (8\%, 8\%, 7\%, 5\% and 3\%; Holm $p=0.0005$, 5/5 seeds). The daily lag helps a little in London, by $-0.032$, $-0.044$ and $-0.028$\,\ugm{} at 3, 6 and 24\,h (about 1\%, all significant). With 70\% coverage, the recent history already carries most of what yesterday's reading adds in Bengaluru, where inputs are mostly imputed.
+Table~\ref{tab:ldn} and Fig.~\ref{fig:ldn} give the single-use 2025 test. ST-PIGNN beats ridge at 1, 3, 6 and 12\,h, by 26\%, 15\%, 13\% and 9\%, with every Holm $p=0.0005$ and all five seeds individually better. At 24\,h it ties ridge ($-0.056$, CI $[-0.187, 0.063]$, 5/5 seeds better). It is also below persistence at every horizon, by 11\% at 1\,h and 15\% at 24\,h. This matters because in 2025 ridge is \emph{worse} than persistence at 1\,h (3.169 vs 2.641), so beating ridge alone would not be enough. The 2024 single-use test of protocol v1, with different stations and training years, gives the same verdict at all five horizons: $-0.18$, $-0.22$, $-0.23$, $-0.18$ and $-0.10$\,\ugm{} versus ridge (8\%, 8\%, 7\%, 5\% and 3\%; Holm $p=0.0005$, 5/5 seeds). The daily lag helps a little in London, by $-0.032$, $-0.044$ and $-0.028$\,\ugm{} at 3, 6 and 24\,h (about 1\%, all significant). With 70\% coverage, the recent history already carries most of what yesterday's reading adds in Bengaluru, where inputs are mostly imputed. The same-capacity no-graph control (self-loops only) scores within 0.01\,\ugm{} of ST-PIGNN at 1--6\,h (Table~\ref{tab:ldn}), so the London gain over ridge should be read as the gain of a nonlinear recurrent residual forecaster, not of graph message passing.
 
 \begin{table}[t]
 \centering
-\caption{London 2025 test MAE (\ugm{}), scored once after the selection file was pushed. 13 stations, 107,571 pairs per horizon. Last row: ST-PIGNN minus ridge; bold means CI excludes 0 and Holm $p<0.05$ (CIs in Fig.~\ref{fig:ldn}b).}
+\caption{London 2025 test MAE (\ugm{}), scored once after the selection file was pushed. 13 stations, 107,571 pairs per horizon. No-graph control: ST-PIGNN with self-loops only. Last row: ST-PIGNN minus ridge; bold means CI excludes 0 and Holm $p<0.05$ (CIs in Fig.~\ref{fig:ldn}b).}
 \label{tab:ldn}
 \footnotesize
 \setlength{\tabcolsep}{2.9pt}
@@ -185,6 +180,7 @@ Climatology & 5.207 & 5.207 & 5.207 & 5.207 & 5.207\\
 Same-hour-yesterday & 5.198 & 5.198 & 5.198 & 5.198 & 5.280\\
 Persistence & 2.641 & 3.371 & 4.077 & 4.779 & 5.280\\
 Ridge (lags + weather) & 3.169 & 3.453 & 3.988 & 4.355 & 4.558\\
+No-graph control & 2.342 & 2.947 & 3.495 & 4.048 & 4.553\\
 ST-PIGNN & 2.343 & 2.942 & 3.489 & \textbf{3.975} & 4.502\\
 ST-PIGNN + daily lag & \textbf{2.334} & \textbf{2.911} & \textbf{3.445} & 3.976 & \textbf{4.474}\\
 \midrule
@@ -233,7 +229,7 @@ Table~\ref{tab:abl} tests each design choice against matched controls. In both c
 \textbf{Terrain.} We also gave every model bare-earth terrain between stations: height difference, grade, ridge height, and wind $\times$ grade (positive when wind pushes air uphill). A shuffled-terrain control (real values on the wrong stations) used the same capacity. Across 150 ST-PIGNN fits in the two cities, real terrain never beat shuffled terrain by more than 0.02\,\ugm{}. Both cities have gentle relief, with station ground spanning 65\,m in London and 120\,m in Bengaluru.
 
 \section{Discussion and Limitations}
-The evidence supports a specific claim. A compact residual recurrent forecaster, built and tuned in a sparse city under strict causality, transfers unchanged to a dense network and beats the strongest simple baseline on two separate single-use test years. It does so by reading the station's own recent history and the weather (chiefly wind), not by learning dispersion across the graph. The physics-motivated parts, the geographic graph and the wind penalty, did not earn their place in either city, and we name them as such rather than as validated physics. The Bengaluru benchmark is exploratory. A clean Bengaluru test needs data collected after March 2026, and with only 11 labelled stations its station-level conclusions are fragile. London terrain comes from a building-filtered 30\,m surface model, not LiDAR, and boundary-layer height is not yet an input. None of these results validate street-level concentrations or exposure reductions from routing. In station-isolated tests our road-level spatial decoder lost to inverse-distance weighting (MAE 27.36 vs 20.15), so road-level maps remain demonstrations until roadside measurements are available.
+The evidence supports a specific claim. A compact residual recurrent forecaster, built and tuned in a sparse city under strict causality, transfers unchanged to a dense network and beats the strongest simple baseline on two separate single-use test years. It does so by reading the station's own recent history and the weather (chiefly wind), not by learning dispersion across the graph. The physics-motivated parts, the geographic graph and the wind penalty, did not earn their place in either city, and we name them as such rather than as validated physics. Three gaps in the baseline suite remain. In London we compare against simple baselines, ridge and the no-graph control, but did not rerun the MLP, TCN and recurrent baselines of Table~\ref{tab:blr}, gradient-boosted trees, or published spatio-temporal GNNs such as DCRNN, Graph WaveNet and AirPhyNet; the London result therefore establishes that the recipe transfers and beats strong simple baselines, not that it is state of the art. In Bengaluru the daily lag was added only to ST-PIGNN, so its benefit is not separated from the backbone. The edge-scaled model was evaluated after the 2025 test had been opened and needs a fresh holdout. The Bengaluru benchmark is exploratory. A clean Bengaluru test needs data collected after March 2026, and with only 11 labelled stations its station-level conclusions are fragile. London terrain comes from a building-filtered 30\,m surface model, not LiDAR, and boundary-layer height is not yet an input. None of these results validate street-level concentrations or exposure reductions from routing. In station-isolated tests our road-level spatial decoder lost to inverse-distance weighting (MAE 27.36 vs 20.15), so road-level maps remain demonstrations until roadside measurements are available.
 
 \section{Conclusion}
 We presented ST-PIGNN and a leakage-free protocol for station \pmtf{} forecasting. In data-sparse Bengaluru it is the best of 15 methods at 1, 3 and 24\,h on an exploratory test. In data-rich London it beats ridge regression by 9--26\% at 1--12\,h on a test year scored once, matches it at 24\,h, beats persistence everywhere, and is robust to operational forecast weather. Attribution shows that the model is a learned persistence-plus-correction forecaster whose graph carried no neighbour information because of unscaled edge features. Scaling them restores cross-station use at short horizons. Next steps are an untouched Bengaluru test, roadside validation of exposure, and serving the corrected model in the routing service.
@@ -246,9 +242,6 @@ We presented ST-PIGNN and a leakage-free protocol for station \pmtf{} forecastin
 \bibitem{zou2020healthier} B.~Zou \emph{et al.}, ``Healthier routes planning: A new method and online implementation for minimizing air pollution exposure risk,'' \emph{Comput. Environ. Urban Syst.}, vol.~80, art.~101456, 2020.
 \bibitem{zhong2023route} S.~Zhong and R.~O. Sinnott, ``Real-time route planning to reduce pedestrian pollution exposure in urban settings,'' in \emph{Proc. IEEE/ACM 10th Int. Conf. Big Data Comput., Appl. Technol. (BDCAT)}, 2023, doi: 10.1145/3632366.3632381.
 \bibitem{poom2020journey} A.~Poom, J.~Helle, and T.~Toivonen, ``Journey planners can promote active, healthy and sustainable urban travel,'' Urbaria Summaries Series 2020/6, Univ. of Helsinki, 2020.
-\bibitem{hart1968} P.~E. Hart, N.~J. Nilsson, and B.~Raphael, ``A formal basis for the heuristic determination of minimum cost paths,'' \emph{IEEE Trans. Syst. Sci. Cybern.}, vol.~4, no.~2, pp.~100--107, 1968.
-\bibitem{boeing2017osmnx} G.~Boeing, ``OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street networks,'' \emph{Comput. Environ. Urban Syst.}, vol.~65, pp.~126--139, 2017.
-\bibitem{gale1962} D.~Gale and L.~S. Shapley, ``College admissions and the stability of marriage,'' \emph{Amer. Math. Monthly}, vol.~69, no.~1, pp.~9--15, 1962.
 \bibitem{wang2020pm25gnn} S.~Wang, Y.~Li, J.~Zhang, Q.~Meng, L.~Meng, and F.~Gao, ``PM2.5-GNN: A domain knowledge enhanced graph neural network for PM2.5 forecasting,'' in \emph{Proc. 28th Int. Conf. Advances in Geographic Information Systems (SIGSPATIAL)}, 2020, doi: 10.1145/3397536.3422208.
 \bibitem{li2018dcrnn} Y.~Li, R.~Yu, C.~Shahabi, and Y.~Liu, ``Diffusion convolutional recurrent neural network: Data-driven traffic forecasting,'' in \emph{Proc. ICLR}, 2018.
 \bibitem{wu2019gwn} Z.~Wu, S.~Pan, G.~Long, J.~Jiang, and C.~Zhang, ``Graph WaveNet for deep spatial-temporal graph modeling,'' in \emph{Proc. IJCAI}, 2019, pp.~1907--1913.
