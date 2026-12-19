@@ -53,13 +53,15 @@ export function LocationInput({ label, value, onChange, placeholder = 'Search Be
   const handleUseCurrentLocation = async () => {
     try {
       setShowDropdown(false);
+      setResolveError(null);
       setQuery('Detecting location…');
       const [lat, lon] = await getCurrentLocation();
       onChange({ display_name: 'Your location', lat, lon });
       const name = await nameForPoint(lat, lon, 'Your location');
       if (name !== 'Your location') onChange({ display_name: `Your location (${name})`, lat, lon });
-    } catch {
+    } catch (e) {
       setQuery('');
+      setResolveError(e instanceof Error ? e.message : 'Could not get your location.');
     }
   };
 
@@ -82,7 +84,7 @@ export function LocationInput({ label, value, onChange, placeholder = 'Search Be
       </div>
 
       {resolveError && !showDropdown && (
-        <div style={{ position: 'absolute', top: 'calc(100% + 2px)', left: 24, fontSize: 'var(--text-xs)', color: 'var(--high-risk)' }}>{resolveError}</div>
+        <div role="alert" style={{ position: 'absolute', top: 'calc(100% + 2px)', left: 24, right: 0, zIndex: 20, fontSize: 'var(--text-xs)', lineHeight: 1.35, color: 'var(--high-risk)', background: 'var(--surface-raised)', padding: '4px 6px', borderRadius: 6 }}>{resolveError}</div>
       )}
       {showDropdown && (
         <div className="card" style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 24, right: 0, zIndex: 30, maxHeight: 280, overflowY: 'auto', padding: 4, background: 'var(--surface-raised)' }}>

@@ -10,6 +10,7 @@
    - Records the track for the arrival summary, Samsung Health and Strava.
    ============================================================ */
 import { Geolocation } from '@capacitor/geolocation';
+import { locate } from '../lib/locate';
 import { postRoute, RouteCandidate, RouteResponse, TrackPoint, TransportMode } from '../api/client';
 import { airAhead, buildGeometry, haversine, LatLon, Maneuver, maneuvers, project, RouteGeometry } from '../lib/navigation';
 import { isNative } from '../lib/platform';
@@ -141,18 +142,8 @@ class NavigationSession {
   }
 
   async currentPosition(): Promise<LatLon> {
-    if (isNative()) {
-      const perm = await Geolocation.checkPermissions().catch(() => null);
-      if (!perm || perm.location !== 'granted') await Geolocation.requestPermissions();
-      const p = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000 });
-      return [p.coords.latitude, p.coords.longitude];
-    }
-    return new Promise((resolve, reject) => {
-      if (!navigator.geolocation) return reject(new Error('This browser has no location access.'));
-      navigator.geolocation.getCurrentPosition(p => resolve([p.coords.latitude, p.coords.longitude]),
-        e => reject(new Error(e.code === e.PERMISSION_DENIED ? 'Location permission was denied.' : 'Could not get your location.')),
-        { enableHighAccuracy: true, timeout: 15000 });
-    });
+    const fix = await locate({ requireCity: true });
+    return [fix.lat, fix.lon];
   }
 
   private async startGps() {
