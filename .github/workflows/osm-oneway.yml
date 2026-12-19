@@ -1,0 +1,42 @@
+name: OSM one-way streets
+
+# Refreshes bangalore/router/assets/bangalore_oneway.npz from OpenStreetMap and commits it
+# to the branch that ran it. Run it by hand from the Actions tab to pick up new OSM edits.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - bangalore/scripts/fetch_osm_oneway.py
+      - .github/workflows/osm-oneway.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: osm-oneway-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: bangalore
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install osmnx
+        run: pip install "osmnx>=2.0" numpy
+      - name: Fetch one-way streets
+        run: python -m scripts.fetch_osm_oneway
+      - name: Commit the result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add router/assets/bangalore_oneway.npz
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Refresh OSM one-way streets"
+          git push
