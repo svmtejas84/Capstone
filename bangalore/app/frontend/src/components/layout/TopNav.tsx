@@ -5,11 +5,13 @@ import { DataFreshnessChip } from '../data/DataFreshness';
 
 const navLinks = [
   { to: '/navigate', label: 'Directions' },
+  { to: '/go', label: 'Navigate' },
   { to: '/environment', label: 'Live air' },
   { to: '/insights', label: 'Insights' },
   { to: '/equilibrium', label: 'Allocation' },
   { to: '/audit', label: 'Audit' },
   { to: '/how-it-works', label: 'Methodology' },
+  { to: '/settings', label: 'Settings' },
 ];
 
 export function TopNav() {
@@ -25,8 +27,8 @@ export function TopNav() {
           <span style={{ width: 30, height: 30, borderRadius: 9, background: 'var(--accent)', display: 'grid', placeItems: 'center' }}>
             <Wind size={17} color="#FBF9F3" />
           </span>
-          <span style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', fontWeight: 600 }}>Clean Air Routes</span>
-          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: 4 }}>Bengaluru</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', fontWeight: 600, whiteSpace: 'nowrap' }}>Fudge Routing</span>
+          <span className="nav-city" style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: 4 }}>Bengaluru</span>
         </NavLink>
 
         <div className="desktop-nav" style={{ display: 'flex', gap: 4, alignItems: 'center', marginLeft: 12 }}>
@@ -59,7 +61,11 @@ export function TopNav() {
       )}
 
       <style>{`
-        @media (max-width: 1100px) {
+        @media (max-width: 520px) {
+          .nav-city { display: none; }
+          nav { gap: 10px !important; padding: 0 12px !important; }
+        }
+        @media (max-width: 1240px) {
           .desktop-nav { display: none !important; }
           .mobile-nav-controls { display: flex !important; }
         }

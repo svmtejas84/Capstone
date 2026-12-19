@@ -8,6 +8,7 @@ import { MapControls } from './MapControls';
 import { MapLegend } from './MapLegend';
 import { RouteCandidate } from '../../api/client';
 import { usePaperMap } from '../../hooks/usePaperMap';
+import { nameForPoint } from '../../api/geocoder';
 import { journeyRuntime } from '../../runtime/JourneyRuntime';
 import { useDataStatus } from '../../hooks/useDataStatus';
 
@@ -73,8 +74,15 @@ export function NavigationMap({
         node.appendChild(b);
       };
       const place = { display_name: `Dropped pin (${lat.toFixed(4)}, ${lng.toFixed(4)})`, lat, lon: lng };
-      mk('Directions from here', () => journeyRuntime.setOrigin(place));
-      mk('Directions to here', () => journeyRuntime.setDestination(place));
+      const head = node.firstChild as HTMLDivElement;
+      // Name the pin with Google Maps (reverse geocoding) when the server has a key.
+      void nameForPoint(lat, lng, place.display_name).then(name => {
+        if (name === place.display_name) return;
+        place.display_name = name;
+        head.innerHTML = `<div style="font-weight:600;color:#1E2A30">${name.replace(/</g, '&lt;')}</div><div style="font-size:12px;color:#4D5A5E">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>`;
+      });
+      mk('Directions from here', () => journeyRuntime.setOrigin({ ...place }));
+      mk('Directions to here', () => journeyRuntime.setDestination({ ...place }));
       popup.setLngLat(e.lngLat).setDOMContent(node).addTo(map);
     };
     map.on('click', onClick);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start the Bengaluru clean-air routing app with one command.
+"""Start Fudge Routing (Bengaluru clean-air routing) with one command.
 
     python3 bangalore/launch.py          (or ./start.sh / start.cmd from the repository root)
 
@@ -9,7 +9,8 @@ What it does, using only the standard library:
   3. starts the FastAPI backend (uvicorn) and the Vite frontend, picking free ports
   4. waits for both, opens the browser, and stops both on Ctrl+C
 
-Options: --no-browser, --api-port N, --web-port N, --offline (skip live API calls).
+Options: --no-browser, --api-port N, --web-port N, --offline (skip live API calls),
+         --lan (listen on the Wi-Fi network so the Fudge Routing Android app can connect).
 Keys for live ground monitors go in bangalore/.env (see .env.example): OPENAQ_API_KEY, AQICN_TOKEN.
 Without them the app still runs on keyless Open-Meteo data.
 """
@@ -129,12 +130,26 @@ def stop(proc: subprocess.Popen | None) -> None:
 		proc.kill()
 
 
+def lan_ip() -> str | None:
+	"""The address other devices on the Wi-Fi use to reach this computer."""
+	s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+	try:
+		s.connect(("192.168.0.1", 9))  # no packet is sent for UDP connect; this just picks the outgoing interface
+		ip = s.getsockname()[0]
+		return None if ip.startswith("127.") else ip
+	except OSError:
+		return None
+	finally:
+		s.close()
+
+
 def main() -> None:
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--no-browser", action="store_true")
 	ap.add_argument("--api-port", type=int, default=8000)
 	ap.add_argument("--web-port", type=int, default=5173)
 	ap.add_argument("--offline", action="store_true", help="do not call live air-quality APIs")
+	ap.add_argument("--lan", action="store_true", help="listen on the local network for the Android app")
 	args = ap.parse_args()
 
 	if sys.version_info < (3, 11):  # noqa: UP036 - may run under an old system python
@@ -148,9 +163,11 @@ def main() -> None:
 	web_port = free_port(args.web_port)
 	api_url = f"http://127.0.0.1:{api_port}"
 	web_url = f"http://127.0.0.1:{web_port}"
+	# Google sign-in only accepts http://localhost origins (never a bare IP), so show and open that.
+	open_url = f"http://localhost:{web_port}"
 
 	env = dict(os.environ)
-	env["FRONTEND_ORIGIN"] = web_url
+	env["FRONTEND_ORIGIN"] = open_url
 	env["PYTHONUNBUFFERED"] = "1"
 	if args.offline:
 		env["TOXICITY_LIVE_DATA"] = "0"
@@ -160,17 +177,27 @@ def main() -> None:
 	api = web = None
 	try:
 		say(f"Starting backend on {api_url}")
-		api = spawn([str(py), "-m", "uvicorn", "router.api.main:app", "--host", "127.0.0.1", "--port", str(api_port), "--log-level", "warning"], ROOT, env)
+		host = "0.0.0.0" if args.lan else "127.0.0.1"
+		api = spawn([str(py), "-m", "uvicorn", "router.api.main:app", "--host", host, "--port", str(api_port), "--log-level", "warning"], ROOT, env)
 		if not wait_http(f"{api_url}/health", 90, api):
 			fail("the backend did not start; see the messages above.")
 		say(f"Starting frontend on {web_url}")
 		web_env = dict(env, TOXICITY_API_URL=api_url, FRONTEND_PORT=str(web_port))
-		web = spawn([npm, "run", "dev", "--", "--port", str(web_port), "--strictPort"], FRONTEND, web_env)
+		web_args = [npm, "run", "dev", "--", "--port", str(web_port), "--strictPort"] + (["--host", "0.0.0.0"] if args.lan else [])
+		web = spawn(web_args, FRONTEND, web_env)
 		if not wait_http(web_url, 60, web):
 			fail("the frontend did not start; see the messages above.")
-		say(f"Ready: {web_url}   (backend API docs: {api_url}/docs)   Ctrl+C to stop")
+		say(f"Ready: {open_url}   (backend API docs: {api_url}/docs)   Ctrl+C to stop")
+		if args.lan:
+			ip = lan_ip()
+			if ip:
+				say(f"Android app: open Fudge Routing > Settings > Server and enter  {ip}:{api_port}")
+				say(f"Phone browser on the same Wi-Fi: http://{ip}:{web_port}")
+			else:
+				say("Could not find this computer's Wi-Fi address; use the IP shown in your network settings.")
+			say("If the phone cannot connect, allow Python through the firewall for private networks.")
 		if not args.no_browser:
-			webbrowser.open(web_url)
+			webbrowser.open(open_url)
 		while api.poll() is None and web.poll() is None:
 			time.sleep(0.5)
 		if api.poll() is not None:

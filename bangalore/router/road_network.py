@@ -7,9 +7,11 @@ from SciPy's compiled Dijkstra on a sparse matrix, which answers a city-wide
 query in a fraction of a second.
 
 Source: router/assets/bangalore_roads.npz, built by scripts/build_routing_graph.py
-from files already in the repository. If the OSM edge table
-data/graphs/bangalore_utm_edges.parquet exists locally (it is not in git), its
-directed (u, v) pairs restore one-way restrictions for motorised modes.
+from files already in the repository. That graph stores every street both ways, so
+one-way rules come from router/assets/bangalore_oneway.npz (OpenStreetMap one-way
+tags, built by scripts/fetch_osm_oneway.py): cars, two-wheelers and cyclists may not
+go against them. Without it, a local OSM edge table
+data/graphs/bangalore_utm_edges.parquet is used if present.
 """
 from __future__ import annotations
 
@@ -31,6 +33,7 @@ logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_PATH = ROOT / "router/assets/bangalore_roads.npz"
 OSM_EDGES_PATH = ROOT / "data/graphs/bangalore_utm_edges.parquet"
+ONEWAY_PATH = ROOT / "router/assets/bangalore_oneway.npz"
 
 MODES = ("jogger", "cyclist", "two_wheeler", "car")
 
@@ -78,6 +81,7 @@ class RoadNetwork:
 	categories: list[str]
 	oneway_source: str = "none (tensor arcs are symmetrised)"
 	_mode_cache: dict[str, ModeWeights] = field(default_factory=dict)
+	_routable_cache: dict[int, tuple[np.ndarray, np.ndarray]] = field(default_factory=dict)
 	_lock: threading.Lock = field(default_factory=threading.Lock)
 
 	@property
@@ -121,11 +125,20 @@ class RoadNetwork:
 		return cKDTree(np.column_stack([self.x, self.y]))
 
 	@cached_property
+	def _mid_tree(self) -> cKDTree:
+		"""Segment midpoints, for matching GPS fixes to roads."""
+		return cKDTree(np.column_stack([self.mid_x, self.mid_y]))
+
+	@cached_property
 	def _edge_lookup(self) -> dict[tuple[int, int], int]:
 		return {(int(a), int(b)): i for i, (a, b) in enumerate(zip(self.u.tolist(), self.v.tolist()))}
 
 	@cached_property
 	def motor_allowed_direction(self) -> np.ndarray:
+		return np.ones(self.n_edges, dtype=bool)
+
+	@cached_property
+	def cycle_allowed_direction(self) -> np.ndarray:
 		return np.ones(self.n_edges, dtype=bool)
 
 	def edge_id(self, a: int, b: int) -> int | None:
@@ -134,16 +147,35 @@ class RoadNetwork:
 	def bbox(self) -> tuple[float, float, float, float]:
 		return (float(self.lat.min()), float(self.lon.min()), float(self.lat.max()), float(self.lon.max()))
 
+	def routable_nodes(self, allowed_edges: np.ndarray) -> np.ndarray:
+		"""Nodes in the largest strongly connected part of the usable arcs.
+
+		With one-way streets some corners can be entered but not left (or the reverse);
+		snapping a start or end there would make the route impossible.
+		"""
+		key = id(allowed_edges)
+		hit = self._routable_cache.get(key)
+		if hit is not None and hit[0] is allowed_edges:
+			return hit[1]
+		from scipy.sparse.csgraph import connected_components
+
+		a = np.asarray(allowed_edges, dtype=bool)
+		matrix = sparse.csr_matrix((np.ones(int(a.sum())), (self.u[a], self.v[a])), shape=(self.n_nodes, self.n_nodes))
+		_, labels = connected_components(matrix, directed=True, connection="strong")
+		touched = np.zeros(self.n_nodes, dtype=bool)
+		touched[self.u[a]] = True
+		touched[self.v[a]] = True
+		main = np.bincount(labels[touched]).argmax() if touched.any() else 0
+		mask = (labels == main) & touched
+		self._routable_cache[key] = (allowed_edges, mask)
+		return mask
+
 	def nearest_node(self, lat: float, lon: float, allowed_edges: np.ndarray | None = None) -> tuple[int, float]:
 		"""Nearest node (index, metres) that touches at least one usable arc."""
 		from router.geo import wgs84_to_utm
 
 		x, y = wgs84_to_utm(lon, lat)
-		usable = None
-		if allowed_edges is not None:
-			usable = np.zeros(self.n_nodes, dtype=bool)
-			usable[self.u[allowed_edges]] = True
-			usable[self.v[allowed_edges]] = True
+		usable = None if allowed_edges is None else self.routable_nodes(allowed_edges)
 		dist, idx = self._kdtree.query([x, y], k=16)
 		for d, i in zip(np.atleast_1d(dist), np.atleast_1d(idx)):
 			if usable is None or usable[int(i)]:
@@ -159,6 +191,8 @@ class RoadNetwork:
 			forbidden = _FORBIDDEN.get(mode, set())
 			allowed = ~np.isin(names, list(forbidden)) if forbidden else np.ones(self.n_edges, dtype=bool)
 			grade = self.grade
+			if mode == "cyclist":
+				allowed &= self.cycle_allowed_direction
 			if mode in ("two_wheeler", "car"):
 				allowed &= self.motor_allowed_direction
 				kmh = np.array([_MOTOR_KMH.get(n, 17.0) for n in self.categories], dtype=np.float64)[self.highway]
@@ -212,6 +246,39 @@ _NETWORK: RoadNetwork | None = None
 _NETWORK_LOCK = threading.Lock()
 
 
+def _apply_oneway_asset(net: RoadNetwork, path: Path = ONEWAY_PATH) -> bool:
+	"""Forbid travel against OSM one-way streets (scripts/fetch_osm_oneway.py builds the file).
+
+	An arc a->b is closed to vehicles when OSM has b->a as a one-way arc and no a->b arc.
+	Cyclists may still use it where OSM marks a contraflow cycle lane. Walkers are never limited.
+	"""
+	if not path.exists():
+		return False
+	try:
+		data = np.load(path, allow_pickle=False)
+		ou, ov = data["oneway_u"].tolist(), data["oneway_v"].tolist()
+		contra = data["bicycle_contraflow"].tolist() if "bicycle_contraflow" in data.files else [False] * len(ou)
+		oneway = set(zip(ou, ov))
+		contraflow = {pair for pair, c in zip(zip(ou, ov), contra) if c}
+		osm_u = net.osmid[net.u].tolist()
+		osm_v = net.osmid[net.v].tolist()
+		motor = np.ones(net.n_edges, dtype=bool)
+		cycle = np.ones(net.n_edges, dtype=bool)
+		for i, (a, b) in enumerate(zip(osm_u, osm_v)):
+			if (b, a) in oneway and (a, b) not in oneway:
+				motor[i] = False
+				cycle[i] = (b, a) in contraflow
+		net.__dict__["motor_allowed_direction"] = motor
+		net.__dict__["cycle_allowed_direction"] = cycle
+		fetched = str(data["fetched"]) if "fetched" in data.files else "unknown date"
+		net.oneway_source = f"OpenStreetMap one-way tags ({fetched}): {int((~motor).sum())} arcs closed against traffic"
+		logger.info("one-way: %d of %d arcs closed to vehicles", int((~motor).sum()), net.n_edges)
+		return True
+	except Exception as exc:  # noqa: BLE001 - a broken optional asset must not stop the app
+		logger.warning("could not read %s: %s", path, exc)
+		return False
+
+
 def _apply_osm_oneway(net: RoadNetwork) -> None:
 	if not OSM_EDGES_PATH.exists():
 		return
@@ -250,7 +317,8 @@ def load_network(path: Path = ASSET_PATH) -> RoadNetwork:
 			elevation=data["elevation"], u=data["u"].astype(np.int64), v=data["v"].astype(np.int64),
 			length=data["length"], highway=data["highway"], categories=[str(c) for c in data["highway_categories"]],
 		)
-		_apply_osm_oneway(net)
+		if not _apply_oneway_asset(net):
+			_apply_osm_oneway(net)
 		_ = net._kdtree
 		logger.info("road network: %d nodes, %d arcs", net.n_nodes, net.n_edges)
 		_NETWORK = net

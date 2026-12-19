@@ -10,16 +10,24 @@ import { EquilibriumPage } from './pages/EquilibriumPage';
 import { AuditPage } from './pages/AuditPage';
 import { HowItWorksPage } from './pages/HowItWorksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { GoPage } from './pages/GoPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { NativeBridge } from './components/layout/NativeBridge';
 
 export default function App() {
   return (
     <ThemeProvider>
       <JourneyProvider>
         <BrowserRouter>
+        <NativeBridge />
         <Routes>
           <Route element={<AppShell />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/navigate" element={<NavigatePage />} />
+            <Route path="/go" element={<GoPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/insights" element={<InsightsPage />} />
             <Route path="/environment" element={<EnvironmentPage />} />
             <Route path="/equilibrium" element={<EquilibriumPage />} />

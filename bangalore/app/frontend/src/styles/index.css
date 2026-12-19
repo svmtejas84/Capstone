@@ -132,3 +132,65 @@ input:focus-visible, button:focus-visible, a:focus-visible {
 @media (max-width: 768px) {
   .side-panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 52dvh; padding: 12px; }
 }
+
+/* ── Fudge Routing: forms, settings, live navigation, phone layout ── */
+.btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
+.input {
+  border: 1px solid var(--border-default); border-radius: 12px; padding: 10px 12px;
+  background: var(--surface-raised); color: var(--text-primary); font: inherit; min-width: 0;
+}
+.input:focus { outline: 2px solid var(--accent-dim); border-color: var(--accent); }
+.spin { animation: fudge-spin 1s linear infinite; }
+@keyframes fudge-spin { to { transform: rotate(360deg); } }
+
+.page-narrow {
+  width: 100%; max-width: 760px; margin: 0 auto; padding: 24px 16px 40px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+/* Turn banner, Google-Maps-style, in the accent colour */
+.nav-banner {
+  position: absolute; z-index: 30; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px));
+  max-width: 520px; margin: 0 auto;
+  background: var(--accent); color: var(--text-on-accent); border-radius: 18px; padding: 14px 16px;
+  box-shadow: var(--shadow-lg);
+}
+.nav-toast {
+  position: absolute; z-index: 31; left: 16px; right: 16px; top: calc(124px + env(safe-area-inset-top, 0px));
+  max-width: 500px; margin: 0 auto; color: #fff; border-radius: 14px; padding: 10px 14px;
+  font-size: var(--text-sm); font-weight: 600; box-shadow: var(--shadow-md); text-align: center;
+}
+.nav-sheet {
+  position: absolute; z-index: 30; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto;
+  border-radius: 22px 22px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 12px;
+}
+@media (min-width: 769px) { .nav-sheet { bottom: 16px; border-radius: 22px; } }
+
+.nav-puck { width: 64px; height: 64px; position: relative; pointer-events: none; }
+.nav-puck-dot {
+  position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+  background: var(--accent); border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.35);
+}
+.nav-puck-cone {
+  position: absolute; left: 50%; top: 2px; width: 0; height: 0; margin-left: -14px;
+  border-left: 14px solid transparent; border-right: 14px solid transparent;
+  border-bottom: 30px solid rgba(43, 76, 126, 0.28);
+}
+
+/* Bottom tab bar (phones and the Android app) */
+.tab-bar { display: none; }
+@media (max-width: 768px) {
+  .tab-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); position: sticky; bottom: 0; z-index: 400;
+    background: rgba(246, 242, 232, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border-default);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .tab-bar a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--text-secondary); padding: 4px 0; border-radius: 12px; }
+  .tab-bar a.active { color: var(--accent); }
+  .tab-bar a.active svg { background: var(--accent-dim); border-radius: 999px; padding: 3px 12px; box-sizing: content-box; }
+  .go-setup { max-height: 70dvh; }
+  footer { display: none !important; }
+}
+.native-app nav { padding-top: env(safe-area-inset-top, 0px); height: calc(var(--nav-height) + env(safe-area-inset-top, 0px)) !important; }

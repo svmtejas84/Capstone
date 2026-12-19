@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { ShieldCheck, Info } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ShieldCheck, Info, Navigation } from 'lucide-react';
 import { RouteResponse } from '../../api/client';
 import { RouteCandidateCard } from './RouteCandidateCard';
 import { formatIst, relativeTime } from '../../lib/time';
@@ -12,6 +12,7 @@ interface RouteResultPanelProps {
 }
 
 export function RouteResultPanel({ response, selectedCandidateId, onCandidateSelect }: RouteResultPanelProps) {
+  const navigate = useNavigate();
   const selected = response.candidates.find(c => c.id === selectedCandidateId) || response.candidates[0];
   if (!selected) return null;
   const fastest = response.candidates.find(c => c.label === 'Fastest');
@@ -36,6 +37,9 @@ export function RouteResultPanel({ response, selectedCandidateId, onCandidateSel
           <RouteCandidateCard key={candidate.id} candidate={candidate} isSelected={candidate.id === selected.id} onSelect={() => onCandidateSelect(candidate.id)} />
         ))}
       </div>
+      <button className="btn-primary" onClick={() => navigate('/go')} style={{ display: 'flex', gap: 8 }}>
+        <Navigation size={16} /> Start navigation on {selected.label || 'this route'}
+      </button>
       <div style={{ display: 'flex', gap: 8, fontSize: 'var(--text-xs)', color: 'var(--text-muted)', borderTop: '1px solid var(--border-subtle)', paddingTop: 10, lineHeight: 1.5 }}>
         <Info size={14} style={{ flexShrink: 0, marginTop: 2 }} />
         <span>

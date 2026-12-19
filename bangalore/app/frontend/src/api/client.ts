@@ -2,10 +2,11 @@
    API CLIENT — typed interface to the Bengaluru FastAPI backend
    (bangalore/router/api/routes.py). In development Vite proxies
    /api/* to http://127.0.0.1:8000, so the browser only ever talks
-   to its own origin.
+   to its own origin. The Android app calls the server the user set
+   in Settings (see lib/platform.ts).
    ============================================================ */
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+import { apiBase, isNative } from '../lib/platform';
+import { sessionExpired, sessionToken, type Account } from '../lib/auth';
 
 /* ── Request types ── */
 
@@ -233,10 +234,15 @@ export interface HealthResponse {
 
 export interface GeocodeResult {
   display_name: string;
-  lat: number;
-  lon: number;
+  lat: number | null;               // null for a Google suggestion until it is resolved
+  lon: number | null;
+  name?: string;
+  secondary?: string | null;
+  place_id?: string | null;
   source?: string;
 }
+
+export interface Place { display_name: string; lat: number; lon: number; source?: string; place_id?: string | null }
 
 /* ── Error wrapper ── */
 
@@ -248,15 +254,20 @@ export class ApiError extends Error {
 }
 
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const url = `${API_BASE}${path}`;
+  const base = apiBase();
+  if (!base) throw new ApiError('Set the Fudge Routing server in Settings first.', 0);
+  const url = `${base}${path}`;
   let response: Response;
   try {
+    const token = sessionToken();
     response = await fetch(url, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options?.headers },
     });
   } catch {
-    throw new ApiError('Cannot reach the routing service. Is the backend running?', 0);
+    throw new ApiError(isNative()
+      ? `Cannot reach the server at ${base.replace(/\/api$/, '')}. Is ./start.sh --lan running, and is the phone on the same Wi-Fi?`
+      : 'Cannot reach the routing service. Is the backend running?', 0);
   }
 
   if (!response.ok) {
@@ -267,6 +278,7 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
       body = await response.text().catch(() => null);
     }
     const detail = (body as { detail?: unknown } | null)?.detail;
+    if (response.status === 401 && path.startsWith('/auth/me')) sessionExpired();
     throw new ApiError(typeof detail === 'string' ? detail : `API error ${response.status}`, response.status, body);
   }
   return response.json() as Promise<T>;
@@ -275,6 +287,7 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
 /* ── API functions ── */
 
 export const getHealth = () => apiFetch<HealthResponse>('/health');
+export const getMeta = () => apiFetch<{ place_search?: 'google' | 'osm'; [k: string]: unknown }>('/meta');
 export const getDataStatus = () => apiFetch<DataStatus>('/data/status');
 export const refreshData = () => apiFetch<DataStatus>('/data/refresh', { method: 'POST' });
 export const getPlume = () => apiFetch<PlumeResponse>('/plume');
@@ -284,4 +297,84 @@ export const postRoute = (request: RouteRequest) =>
   apiFetch<RouteResponse>('/route', { method: 'POST', body: JSON.stringify(request) });
 export const getAudit = (stakeHash: string) => apiFetch<AuditResponse>(`/audit/${encodeURIComponent(stakeHash)}`);
 export const getRecentAudits = (limit = 10) => apiFetch<{ records: AuditSummary[] }>(`/audit?limit=${limit}`);
-export const geocode = (q: string) => apiFetch<{ results: GeocodeResult[] }>(`/geocode?q=${encodeURIComponent(q)}`);
+export const geocode = (q: string, session?: string, near?: [number, number] | null) =>
+  apiFetch<{ results: GeocodeResult[]; provider: 'google' | 'osm'; notice?: string }>(
+    `/geocode?q=${encodeURIComponent(q)}${session ? `&session=${session}` : ''}${near ? `&lat=${near[0]}&lon=${near[1]}` : ''}`);
+export const geocodePlace = (placeId: string, session?: string) =>
+  apiFetch<Place>(`/geocode/place/${encodeURIComponent(placeId)}${session ? `?session=${session}` : ''}`);
+export const reverseGeocode = (lat: number, lon: number) =>
+  apiFetch<Place>(`/geocode/reverse?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}`);
+
+/* ── Recorded trips and Strava ── */
+
+export interface TrackPoint { lat: number; lon: number; t: number; alt?: number | null }
+
+export interface TrackExposure {
+  mode: string;
+  points: number;
+  matched_share: number;
+  distance_m: number;
+  duration_s: number;
+  mean_concentration_ug_m3: number;
+  max_concentration_ug_m3: number;
+  time_above_limit_share: number;
+  dose_ug: number;
+  rmv_m3_per_h: number;
+  segments: [[number, number], [number, number], number][];
+}
+
+export interface StravaStatus {
+  configured: boolean;
+  connected: boolean;
+  athlete: { id: number | null; name: string | null; city: string | null; profile: string | null } | null;
+  scope: string | null;
+  mobile_redirect: string;
+}
+
+export interface StravaActivity {
+  id: number;
+  name: string;
+  sport_type: string;
+  start_date: string;
+  distance_m: number;
+  moving_time_s: number;
+  has_map: boolean;
+  url: string;
+}
+
+export interface StravaUpload {
+  upload_id: number;
+  status: string;
+  error: string | null;
+  activity_id: number | null;
+  sport_type?: string;
+  url?: string;
+}
+
+export const postTrackExposure = (mode: TransportMode, points: TrackPoint[]) =>
+  apiFetch<TrackExposure>('/exposure/track', { method: 'POST', body: JSON.stringify({ mode, points }) });
+export const getStravaStatus = () => apiFetch<StravaStatus>('/integrations/strava/status');
+export const getStravaAuthorizeUrl = (redirectUri: string, mobile: boolean) =>
+  apiFetch<{ url: string }>(`/integrations/strava/authorize?redirect_uri=${encodeURIComponent(redirectUri)}&mobile=${mobile}`);
+export const postStravaExchange = (code: string, scope: string | null) =>
+  apiFetch<StravaStatus>('/integrations/strava/exchange', { method: 'POST', body: JSON.stringify({ code, scope }) });
+export const postStravaDisconnect = () => apiFetch<StravaStatus>('/integrations/strava/disconnect', { method: 'POST' });
+export const postStravaUpload = (body: { name: string; description: string; mode: TransportMode; points: TrackPoint[] }) =>
+  apiFetch<StravaUpload>('/integrations/strava/upload', { method: 'POST', body: JSON.stringify(body) });
+export const getStravaUpload = (id: number, sportType?: string) =>
+  apiFetch<StravaUpload>(`/integrations/strava/uploads/${id}${sportType ? `?sport_type=${sportType}` : ''}`);
+export const getStravaActivities = () => apiFetch<{ activities: StravaActivity[] }>('/integrations/strava/activities');
+export const getStravaActivityExposure = (id: number) =>
+  apiFetch<{ activity: StravaActivity; exposure: TrackExposure }>(`/integrations/strava/activities/${id}/exposure`);
+
+/* ── Accounts (Sign in with Google) ── */
+
+export interface ServerTrip { name: string; mode: TransportMode; start: number; end: number; distance_m: number; dose_ug: number; mean_pm25: number | null; simulated: boolean }
+
+export const getAuthConfig = () => apiFetch<{ google_client_id: string | null; enabled: boolean }>('/auth/config');
+export const postGoogleSignIn = (idToken: string) =>
+  apiFetch<{ token: string; user: Account }>('/auth/google', { method: 'POST', body: JSON.stringify({ id_token: idToken }) });
+export const getMe = () => apiFetch<Account>('/auth/me');
+export const deleteMe = () => apiFetch<{ deleted: boolean }>('/auth/me', { method: 'DELETE' });
+export const getServerTrips = () => apiFetch<{ trips: ServerTrip[] }>('/trips');
+export const postServerTrip = (trip: ServerTrip) => apiFetch<{ saved: boolean; trips: number }>('/trips', { method: 'POST', body: JSON.stringify(trip) });

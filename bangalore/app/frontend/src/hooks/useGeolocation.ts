@@ -1,37 +1,24 @@
 import { useState, useCallback } from 'react';
+import { locate } from '../lib/locate';
 
 export function useGeolocation() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const getCurrentLocation = useCallback((): Promise<[number, number]> => {
-    return new Promise((resolve, reject) => {
-      if (!navigator.geolocation) {
-        setError('Geolocation is not supported by your browser');
-        reject(new Error('Geolocation not supported'));
-        return;
-      }
-
-      setLoading(true);
-      setError(null);
-
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setLoading(false);
-          // Return as backend format [lat, lon]
-          resolve([position.coords.latitude, position.coords.longitude]);
-        },
-        (err) => {
-          setLoading(false);
-          const msg = err.code === err.PERMISSION_DENIED
-            ? 'Location permission denied'
-            : 'Unable to retrieve your location';
-          setError(msg);
-          reject(new Error(msg));
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      );
-    });
+  /** Resolves [lat, lon] inside Bengaluru, or rejects with a message the user can act on. */
+  const getCurrentLocation = useCallback(async (): Promise<[number, number]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const fix = await locate({ requireCity: true });
+      return [fix.lat, fix.lon];
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Could not get your location.';
+      setError(msg);
+      throw new Error(msg);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   return { getCurrentLocation, loading, error };
