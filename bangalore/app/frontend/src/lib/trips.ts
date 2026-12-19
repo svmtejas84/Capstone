@@ -1,5 +1,6 @@
 /* Finished trips, kept on this device only (last 25). */
-import type { TransportMode } from '../api/client';
+import { postServerTrip, type TransportMode } from '../api/client';
+import { sessionToken } from './auth';
 
 export interface TripRecord {
   name: string;
@@ -26,4 +27,6 @@ export function saveTrip(t: TripRecord): void {
   const trips = loadTrips().filter(x => x.start !== t.start);
   trips.unshift(t);
   localStorage.setItem(KEY, JSON.stringify(trips.slice(0, 25)));
+  // Signed in with Google: also keep it in the account on the server.
+  if (sessionToken()) void postServerTrip(t).catch(() => {});
 }

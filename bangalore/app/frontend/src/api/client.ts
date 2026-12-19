@@ -6,6 +6,7 @@
    in Settings (see lib/platform.ts).
    ============================================================ */
 import { apiBase, isNative } from '../lib/platform';
+import { sessionExpired, sessionToken, type Account } from '../lib/auth';
 
 /* ── Request types ── */
 
@@ -258,9 +259,10 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const url = `${base}${path}`;
   let response: Response;
   try {
+    const token = sessionToken();
     response = await fetch(url, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...options?.headers },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options?.headers },
     });
   } catch {
     throw new ApiError(isNative()
@@ -276,6 +278,7 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
       body = await response.text().catch(() => null);
     }
     const detail = (body as { detail?: unknown } | null)?.detail;
+    if (response.status === 401 && path.startsWith('/auth/me')) sessionExpired();
     throw new ApiError(typeof detail === 'string' ? detail : `API error ${response.status}`, response.status, body);
   }
   return response.json() as Promise<T>;
@@ -363,3 +366,15 @@ export const getStravaUpload = (id: number, sportType?: string) =>
 export const getStravaActivities = () => apiFetch<{ activities: StravaActivity[] }>('/integrations/strava/activities');
 export const getStravaActivityExposure = (id: number) =>
   apiFetch<{ activity: StravaActivity; exposure: TrackExposure }>(`/integrations/strava/activities/${id}/exposure`);
+
+/* ── Accounts (Sign in with Google) ── */
+
+export interface ServerTrip { name: string; mode: TransportMode; start: number; end: number; distance_m: number; dose_ug: number; mean_pm25: number | null; simulated: boolean }
+
+export const getAuthConfig = () => apiFetch<{ google_client_id: string | null; enabled: boolean }>('/auth/config');
+export const postGoogleSignIn = (idToken: string) =>
+  apiFetch<{ token: string; user: Account }>('/auth/google', { method: 'POST', body: JSON.stringify({ id_token: idToken }) });
+export const getMe = () => apiFetch<Account>('/auth/me');
+export const deleteMe = () => apiFetch<{ deleted: boolean }>('/auth/me', { method: 'DELETE' });
+export const getServerTrips = () => apiFetch<{ trips: ServerTrip[] }>('/trips');
+export const postServerTrip = (trip: ServerTrip) => apiFetch<{ saved: boolean; trips: number }>('/trips', { method: 'POST', body: JSON.stringify(trip) });

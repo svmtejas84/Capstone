@@ -34,6 +34,16 @@ Options: `--no-browser`, `--api-port N`, `--web-port N`, `--offline` (never call
 
 Searching for places, naming your GPS position and naming a dropped pin use Google Maps when `GOOGLE_MAPS_API_KEY` is in `bangalore/.env`. The backend calls Places API (New) Autocomplete, Place Details and the Geocoding API, limited to the Bengaluru road-network box, so the key never ships in the web page or the APK. In Google Cloud, enable **Places API (New)** and **Geocoding API** for the key. Each search plus the chosen place is billed as one autocomplete session. Routing, exposure and forecasting still run on the OpenStreetMap (osmnx) road graph. Without a key, search falls back to the built-in locality list plus OpenStreetMap Nominatim.
 
+## Google sign-in
+
+Settings > Account has **Sign in with Google** (web and Android). The backend verifies the Google ID token and keeps a small account file per user in `data/live/accounts/`, so trips you finish are saved to your account and follow you between the browser and the phone. Sign-in is optional; everything else works without it.
+
+1. In Google Cloud (same project as the Maps key), set up the **OAuth consent screen** (External, testing mode) and add your Google account as a test user.
+2. Create an OAuth client of type **Web application**. Authorised JavaScript origins: `http://localhost:5173` (add more ports if the launcher picks another). Put its client ID in `bangalore/.env` as `GOOGLE_OAUTH_CLIENT_ID`. The APK uses this same ID.
+3. For the APK, also create an OAuth client of type **Android**: package `app.fudgerouting`, SHA-1 of the signing key. Run `bash app/frontend/android/make-signing-key.sh` once: it makes a permanent release key, prints its SHA-1, and stores the four `FUDGE_KEYSTORE_*` / `FUDGE_KEY_*` GitHub secrets so CI signs every APK with it (and updates install over the old one).
+
+Open the web app at `http://localhost:…` (the launcher does this); Google refuses sign-in from `127.0.0.1`.
+
 ## Live data and keys
 
 Put keys in `bangalore/.env` (template: `bangalore/.env.example`):

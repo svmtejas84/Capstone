@@ -163,9 +163,11 @@ def main() -> None:
 	web_port = free_port(args.web_port)
 	api_url = f"http://127.0.0.1:{api_port}"
 	web_url = f"http://127.0.0.1:{web_port}"
+	# Google sign-in only accepts http://localhost origins (never a bare IP), so show and open that.
+	open_url = f"http://localhost:{web_port}"
 
 	env = dict(os.environ)
-	env["FRONTEND_ORIGIN"] = web_url
+	env["FRONTEND_ORIGIN"] = open_url
 	env["PYTHONUNBUFFERED"] = "1"
 	if args.offline:
 		env["TOXICITY_LIVE_DATA"] = "0"
@@ -185,7 +187,7 @@ def main() -> None:
 		web = spawn(web_args, FRONTEND, web_env)
 		if not wait_http(web_url, 60, web):
 			fail("the frontend did not start; see the messages above.")
-		say(f"Ready: {web_url}   (backend API docs: {api_url}/docs)   Ctrl+C to stop")
+		say(f"Ready: {open_url}   (backend API docs: {api_url}/docs)   Ctrl+C to stop")
 		if args.lan:
 			ip = lan_ip()
 			if ip:
@@ -195,7 +197,7 @@ def main() -> None:
 				say("Could not find this computer's Wi-Fi address; use the IP shown in your network settings.")
 			say("If the phone cannot connect, allow Python through the firewall for private networks.")
 		if not args.no_browser:
-			webbrowser.open(web_url)
+			webbrowser.open(open_url)
 		while api.poll() is None and web.poll() is None:
 			time.sleep(0.5)
 		if api.poll() is not None:
