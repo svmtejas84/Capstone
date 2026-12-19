@@ -23,6 +23,7 @@ dependencies = [
 	"osmnx>=1.8.0",
 	"scipy>=1.11.0",
 	"captum>=0.7.0",
+	"PyJWT[crypto]>=2.8",
 ]
 
 [project.optional-dependencies]

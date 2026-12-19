@@ -3,6 +3,7 @@ package app.fudgerouting;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
+import app.fudgerouting.auth.FudgeAuthPlugin;
 import app.fudgerouting.health.FudgeHealthPlugin;
 import com.getcapacitor.BridgeActivity;
 
@@ -14,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(FudgeHealthPlugin.class);
+        registerPlugin(FudgeAuthPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         showPrivacyIfAsked(getIntent());

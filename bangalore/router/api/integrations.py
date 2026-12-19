@@ -1,4 +1,10 @@
-"""Strava endpoints and GPS-track exposure.
+"""Accounts, Strava endpoints and GPS-track exposure.
+
+  GET  /auth/config                             is Google sign-in set up? (web client ID)
+  POST /auth/google                             exchange a Google ID token for a session
+  GET  /auth/me                                 the signed-in user
+  DELETE /auth/me                               delete the account and its trips
+  GET  /trips  POST /trips                      the signed-in user's trip history
 
   POST /exposure/track                          PM2.5 dose along a recorded trip
   GET  /integrations/strava/status              configured? connected? who?
@@ -15,11 +21,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
-from router import strava
+from router import accounts, strava
 from router.api.dependencies import live_service, network
 from router.exposure import current_field
 from router.track_exposure import track_exposure
@@ -50,6 +56,64 @@ class UploadRequest(BaseModel):
 	mode: str
 	points: list[TrackPoint]
 	commute: bool = True
+
+
+class GoogleSignIn(BaseModel):
+	id_token: str
+
+
+class TripRecord(BaseModel):
+	name: str
+	mode: str
+	start: float
+	end: float
+	distance_m: float
+	dose_ug: float
+	mean_pm25: float | None = None
+	simulated: bool = False
+
+
+def _user(authorization: str | None) -> dict[str, Any]:
+	token = authorization.split(" ", 1)[1] if authorization and authorization.lower().startswith("bearer ") else None
+	try:
+		return accounts.session_user(token)
+	except accounts.AuthError as exc:
+		raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+
+
+@router.get("/auth/config")
+def auth_config() -> dict[str, Any]:
+	cid = accounts.client_id()
+	return {"google_client_id": cid or None, "enabled": bool(cid)}
+
+
+@router.post("/auth/google")
+def auth_google(req: GoogleSignIn) -> dict[str, Any]:
+	try:
+		return accounts.sign_in(req.id_token)
+	except accounts.AuthError as exc:
+		raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+
+
+@router.get("/auth/me")
+def auth_me(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+	return accounts.public(_user(authorization))
+
+
+@router.delete("/auth/me")
+def auth_delete(authorization: str | None = Header(default=None)) -> dict[str, bool]:
+	accounts.delete_account(_user(authorization))
+	return {"deleted": True}
+
+
+@router.get("/trips")
+def get_trips(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+	return {"trips": accounts.trips(_user(authorization))}
+
+
+@router.post("/trips")
+def post_trip(trip: TripRecord, authorization: str | None = Header(default=None)) -> dict[str, Any]:
+	return accounts.add_trip(_user(authorization), trip.model_dump())
 
 
 def _fail(exc: strava.StravaError) -> HTTPException:

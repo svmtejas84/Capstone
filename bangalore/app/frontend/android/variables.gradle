@@ -16,4 +16,6 @@ ext {
     cordovaAndroidVersion = '15.1.0'
     healthConnectVersion = '1.1.0'
     coroutinesVersion = '1.10.2'
+    credentialsVersion = '1.5.0'
+    googleIdVersion = '1.1.1'
 }
