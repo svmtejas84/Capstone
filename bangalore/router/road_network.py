@@ -81,6 +81,7 @@ class RoadNetwork:
 	categories: list[str]
 	oneway_source: str = "none (tensor arcs are symmetrised)"
 	_mode_cache: dict[str, ModeWeights] = field(default_factory=dict)
+	_routable_cache: dict[int, tuple[np.ndarray, np.ndarray]] = field(default_factory=dict)
 	_lock: threading.Lock = field(default_factory=threading.Lock)
 
 	@property
@@ -146,16 +147,35 @@ class RoadNetwork:
 	def bbox(self) -> tuple[float, float, float, float]:
 		return (float(self.lat.min()), float(self.lon.min()), float(self.lat.max()), float(self.lon.max()))
 
+	def routable_nodes(self, allowed_edges: np.ndarray) -> np.ndarray:
+		"""Nodes in the largest strongly connected part of the usable arcs.
+
+		With one-way streets some corners can be entered but not left (or the reverse);
+		snapping a start or end there would make the route impossible.
+		"""
+		key = id(allowed_edges)
+		hit = self._routable_cache.get(key)
+		if hit is not None and hit[0] is allowed_edges:
+			return hit[1]
+		from scipy.sparse.csgraph import connected_components
+
+		a = np.asarray(allowed_edges, dtype=bool)
+		matrix = sparse.csr_matrix((np.ones(int(a.sum())), (self.u[a], self.v[a])), shape=(self.n_nodes, self.n_nodes))
+		_, labels = connected_components(matrix, directed=True, connection="strong")
+		touched = np.zeros(self.n_nodes, dtype=bool)
+		touched[self.u[a]] = True
+		touched[self.v[a]] = True
+		main = np.bincount(labels[touched]).argmax() if touched.any() else 0
+		mask = (labels == main) & touched
+		self._routable_cache[key] = (allowed_edges, mask)
+		return mask
+
 	def nearest_node(self, lat: float, lon: float, allowed_edges: np.ndarray | None = None) -> tuple[int, float]:
 		"""Nearest node (index, metres) that touches at least one usable arc."""
 		from router.geo import wgs84_to_utm
 
 		x, y = wgs84_to_utm(lon, lat)
-		usable = None
-		if allowed_edges is not None:
-			usable = np.zeros(self.n_nodes, dtype=bool)
-			usable[self.u[allowed_edges]] = True
-			usable[self.v[allowed_edges]] = True
+		usable = None if allowed_edges is None else self.routable_nodes(allowed_edges)
 		dist, idx = self._kdtree.query([x, y], k=16)
 		for d, i in zip(np.atleast_1d(dist), np.atleast_1d(idx)):
 			if usable is None or usable[int(i)]:

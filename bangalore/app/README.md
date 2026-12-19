@@ -44,6 +44,10 @@ Settings > Account has **Sign in with Google** (web and Android). The backend ve
 
 Open the web app at `http://localhost:…` (the launcher does this); Google refuses sign-in from `127.0.0.1`.
 
+## One-way streets
+
+Cars, two-wheelers and cyclists are routed only with the traffic on one-way streets (OpenStreetMap tags, about 18,600 one-way stretches in Bengaluru, stored in `router/assets/bangalore_oneway.npz`). Walkers may use either direction. Contraflow cycle lanes marked in OSM are allowed for cyclists. To pick up newer OSM edits, run the **OSM one-way streets** workflow from the GitHub Actions tab; it re-downloads the tags and commits the file. Turn bans (no right turn, no U-turn) and lane guidance are not modelled yet.
+
 ## Live data and keys
 
 Put keys in `bangalore/.env` (template: `bangalore/.env.example`):
