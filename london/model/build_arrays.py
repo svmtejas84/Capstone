@@ -21,8 +21,9 @@ import pyarrow.parquet as pq
 from pyproj import Transformer
 
 ROOT=Path(__file__).resolve().parents[1]
-CLEAN=ROOT/'data/processed/cleaned/london_pm25'
 PROTOCOL=os.environ.get('LONDON_PROTOCOL','v1')  # v3: docs/LONDON_PROTOCOL_V3.md
+# v4 accepts provisional LAQN values too (pipeline/clean_rp.py)
+CLEAN=ROOT/('data/processed/cleaned/london_pm25_rp' if PROTOCOL=='v4' else 'data/processed/cleaned/london_pm25')
 NETWORK=ROOT/f'results/protocol_{PROTOCOL}/network.csv'
 OUT=ROOT/f'data/processed/model/protocol_{PROTOCOL}'
 PERIODS={'v1':{'train':('2021-01-01T00:00:00Z','2022-12-31T23:00:00Z'),
@@ -30,8 +31,13 @@ PERIODS={'v1':{'train':('2021-01-01T00:00:00Z','2022-12-31T23:00:00Z'),
                'test':('2024-01-01T00:00:00Z','2024-12-31T23:00:00Z')},
          'v3':{'train':('2021-01-01T00:00:00Z','2023-12-31T23:00:00Z'),
                'validation':('2024-01-01T00:00:00Z','2024-12-31T23:00:00Z'),
-               'test':('2025-01-01T00:00:00Z','2025-12-31T23:00:00Z')}}[PROTOCOL]
+               'test':('2025-01-01T00:00:00Z','2025-12-31T23:00:00Z')},
+         # v4 (docs/PROTOCOL_V4.md): 2025 becomes validation; the untouched test is 2026 up to the last ERA5 month
+         'v4':{'train':('2021-01-01T00:00:00Z','2024-12-31T23:00:00Z'),
+               'validation':('2025-01-01T00:00:00Z','2025-12-31T23:00:00Z'),
+               'test':('2026-01-01T00:00:00Z','2026-10-31T23:00:00Z')}}[PROTOCOL]
 LAST_YEAR=int(PERIODS['test'][1][:4])
+END=pd.Timestamp(PERIODS['test'][1]).tz_convert(None)  # last hour in the arrays
 EMBARGO_HOURS=24
 POLLUTANT_INPUTS=[('pm25','pm25_target','pm25_target_valid','pm25_target_age_h'),
                   ('pm10','PM10m_clean','PM10m_valid','PM10m_age_h'),
@@ -63,8 +69,8 @@ def grid(frame,column,times,stations,dtype=np.float32):
 def main():
     network=pd.read_csv(NETWORK);stations=sorted(network.site_code)
     frame=load(stations)
-    times=pd.date_range('2021-01-01',periods=(pd.Timestamp(f'{LAST_YEAR+1}-01-01')-pd.Timestamp('2021-01-01'))//pd.Timedelta('1h'),
-                        freq='h',tz='UTC')
+    times=pd.date_range('2021-01-01',END,freq='h',tz='UTC')
+    frame=frame[frame.utc_timestamp<=times[-1]]
     if frame.duplicated(['source_station_id','utc_timestamp']).any():
         raise ValueError('duplicate station-hour')
     if len(frame)!=len(times)*len(stations):

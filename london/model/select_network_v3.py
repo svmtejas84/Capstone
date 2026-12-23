@@ -8,24 +8,31 @@ never a concentration. Rules (docs/LONDON_PROTOCOL_V3.md, fixed before running):
   * scored_validation: in_network and >= 50% valid hours in 2024.
   * scored_test:       in_network and >= 50% valid hours in 2025.
   * Exact-coordinate aliases: only the one with more training coverage stays (v1 decision 3).
-Writes results/protocol_v3/network.csv.
+Writes results/protocol_<LONDON_PROTOCOL>/network.csv (v3 by default).
 """
+import os
 from pathlib import Path
 
 import pandas as pd
 import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
-CLEAN = ROOT/'data/processed/cleaned/london_pm25'
-OUT = ROOT/'results/protocol_v3/network.csv'
-PERIODS = {'train': (2021, 2023), 'validation': (2024, 2024), 'test': (2025, 2025)}
+PROTOCOL = os.environ.get('LONDON_PROTOCOL', 'v3')  # v4 shifts every period one year later (docs/PROTOCOL_V4.md)
+# v4 accepts provisional LAQN values too (pipeline/clean_rp.py)
+CLEAN = ROOT/('data/processed/cleaned/london_pm25_rp' if PROTOCOL == 'v4' else 'data/processed/cleaned/london_pm25')
+OUT = ROOT/f'results/protocol_{PROTOCOL}/network.csv'
+PERIODS = {'v3': {'train': (2021, 2023), 'validation': (2024, 2024), 'test': (2025, 2025)},
+           'v4': {'train': (2021, 2024), 'validation': (2025, 2025), 'test': (2026, 2026)}}[PROTOCOL]
+LAST = {'v3': None, 'v4': '2026-10-31 23:00'}[PROTOCOL]  # v4 test ends with the last ERA5 month
 
 
 def main():
     frames = [pq.read_table(CLEAN/f'year={y}'/f'london_pm25_clean_{y}.parquet',
                             columns=['source_station_id', 'utc_timestamp', 'pm25_target_valid']).to_pandas().assign(year=y)
-              for y in range(2021, 2026)]
+              for y in range(2021, PERIODS['test'][1] + 1)]
     d = pd.concat(frames, ignore_index=True)
+    if LAST:
+        d = d[pd.to_datetime(d.utc_timestamp, utc=True) <= pd.Timestamp(LAST, tz='UTC')]
     cov = pd.DataFrame({k: d[d.year.between(a, b)].groupby('source_station_id').pm25_target_valid.mean()
                         for k, (a, b) in PERIODS.items()}).fillna(0).rename(columns=lambda k: f'valid_share_{k}')
     ident = pd.read_csv(ROOT/'results/l1a/station_identity_register.csv').set_index('source_site_code')
