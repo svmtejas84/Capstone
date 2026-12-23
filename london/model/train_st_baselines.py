@@ -18,7 +18,7 @@ from context import DATA, HORIZONS, PROTOCOL, RUNS, SEEDS  # noqa: E402
 from st_baselines import STBaselineContext  # noqa: E402
 from train import atomic_json, train_cell  # noqa: E402
 
-assert PROTOCOL == 'v4'
+assert PROTOCOL.startswith('v4')
 TRAIN = DATA/'training_st'
 ARCHS, LRS = ['gwnet', 'dcrnn'], [0.0003, 0.001]
 GRID_FILE = RUNS/'st_baselines_grid_selection.json'

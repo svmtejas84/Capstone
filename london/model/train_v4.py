@@ -23,7 +23,7 @@ from context import DATA, HORIZONS, PROTOCOL, RUNS, SEEDS  # noqa: E402
 from stpignn_v2 import V2Context  # noqa: E402
 from train import atomic_json, train_cell  # noqa: E402
 
-assert PROTOCOL == 'v4', 'ST-PIGNN v2 is defined on protocol v4 (LONDON_PROTOCOL=v4)'
+assert PROTOCOL.startswith('v4'), 'ST-PIGNN v2 is defined on protocol v4 (LONDON_PROTOCOL=v4 or v4_blr)'
 TRAIN = DATA/'training_v2'
 LOOKBACKS, LRS, LAMBDAS = [24, 48], [0.0003, 0.001], [0.0, 0.1]
 GRID_FILE = RUNS/'v2_grid_selection.json'

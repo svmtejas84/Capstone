@@ -89,4 +89,15 @@ best validation MAE from epoch 10. Seeds are 11, 23, 37, 51 and 79, and every re
 
 ## Amendments
 
-(none yet)
+**Amendment 1 (23 Dec 2026, before any Bengaluru 2026 value was read): Bengaluru data and layout.**
+* The first 2026 pull failed: `pull_stations.py` sends `date_from`, which OpenAQ v3 ignores (the parameter is
+  `datetime_from`), and several stored sensor ids stopped reporting in 2018-2022. `scripts/pull_stations_2026.py`
+  now uses the current sensor of each location, the correct parameter and monthly requests. 12 stations have 2026
+  PM2.5 in every month; 2026 weather comes from the Open-Meteo archive as before.
+* Arrays: `bangalore/final_blr_results/journal_v4/build_data_v4.py` runs the V5 pipeline to 22 Dec 2026 (15 stations,
+  as V5). On the shared training period, targets and features are identical to V5 (maximum difference 0.0).
+  Splits: train 2022-01-01 to 2025-06-29, validation 2025-07-01 to 2026-03-28, **test 2026-04-01 to 2026-12-22**.
+* `model/convert_bengaluru_v4.py` puts them in the London layout so every v4 model and script runs unchanged with
+  `LONDON_PROTOCOL=v4_blr`. PM10 and NO2 have no observation mask in the Bengaluru arrays (train-filled), so their
+  valid flag is 1 and age 0. Scoring follows the Bengaluru V5 rule: every station is an input and every observed
+  station-hour is scored, because Bengaluru coverage is too sparse for London's 50% station rule.

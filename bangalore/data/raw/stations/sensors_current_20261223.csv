@@ -1,0 +1,104 @@
+location,name,param,sensor,first,last
+412,"Peenya, Bengaluru - KSPCB",no2,1518,2016-03-22,2018-02-22
+412,"Peenya, Bengaluru - KSPCB",so2,13853,2017-06-19,2018-02-22
+412,"Peenya, Bengaluru - KSPCB",pm25,13852,2017-02-18,2018-02-22
+412,"Peenya, Bengaluru - KSPCB",co,722,2016-03-22,2018-02-22
+594,"BTM Layout, Bengaluru - KSPCB",co,1048,2016-03-22,2018-02-22
+594,"BTM Layout, Bengaluru - KSPCB",pm25,13836,2017-02-18,2018-02-22
+594,"BTM Layout, Bengaluru - KSPCB",o3,4886,2016-06-16,2018-02-22
+594,"BTM Layout, Bengaluru - KSPCB",no2,1427,2016-03-22,2018-02-22
+594,"BTM Layout, Bengaluru - KSPCB",so2,13837,2017-06-19,2018-02-22
+797,City Railway Station - KSPCB,so2,14096,2017-06-19,2018-02-21
+797,City Railway Station - KSPCB,no2,1383,2016-03-22,2018-02-22
+797,City Railway Station - KSPCB,co,1384,2016-03-21,2018-02-22
+797,City Railway Station - KSPCB,pm10,1382,2016-03-21,2018-02-22
+2589,SaneguravaHalli - KSPCB,no2,5349,2016-03-21,2018-02-21
+2589,SaneguravaHalli - KSPCB,so2,14129,2017-06-19,2018-02-21
+2589,SaneguravaHalli - KSPCB,pm10,5348,2016-03-21,2018-02-21
+2589,SaneguravaHalli - KSPCB,co,5350,2016-03-21,2018-02-21
+2592,"BWSSB Kadabesanahalli, Bengaluru - KSPCB",no2,5380,2016-03-22,2018-02-22
+2592,"BWSSB Kadabesanahalli, Bengaluru - KSPCB",pm25,13898,2017-02-12,2018-02-22
+2592,"BWSSB Kadabesanahalli, Bengaluru - KSPCB",o3,5375,2016-06-16,2017-02-12
+2592,"BWSSB Kadabesanahalli, Bengaluru - KSPCB",co,5381,2016-03-22,2018-02-22
+2592,"BWSSB Kadabesanahalli, Bengaluru - KSPCB",so2,13888,2017-06-19,2018-02-22
+5547,"BWSSB Kadabesanahalli, Bengaluru - CPCB",no2,14636,2018-03-09,2022-08-02
+5547,"BWSSB Kadabesanahalli, Bengaluru - CPCB",o3,14640,2018-03-09,2022-08-02
+5547,"BWSSB Kadabesanahalli, Bengaluru - CPCB",so2,14634,2018-03-10,2022-08-02
+5547,"BWSSB Kadabesanahalli, Bengaluru - CPCB",co,14637,2018-03-09,2022-08-02
+5547,"BWSSB Kadabesanahalli, Bengaluru - CPCB",pm10,1303004,2021-04-27,2022-08-02
+5547,"BWSSB Kadabesanahalli, Bengaluru - CPCB",pm25,14641,2018-03-09,2022-08-02
+5548,"BTM Layout, Bengaluru - CPCB",o3,12235359,2018-03-09,2026-12-21
+5548,"BTM Layout, Bengaluru - CPCB",pm10,12235360,2021-05-10,2026-12-21
+5548,"BTM Layout, Bengaluru - CPCB",pm25,12235361,2018-03-09,2026-12-21
+5548,"BTM Layout, Bengaluru - CPCB",co,12235356,2018-03-09,2026-12-21
+5548,"BTM Layout, Bengaluru - CPCB",so2,12235363,2018-03-09,2026-12-21
+5548,"BTM Layout, Bengaluru - CPCB",no2,12235358,2018-03-09,2026-12-21
+5574,"City Railway Station, Bengaluru - KSPCB",pm10,12235377,2018-03-09,2026-12-23
+5574,"City Railway Station, Bengaluru - KSPCB",co,12235374,2018-03-09,2026-12-23
+5574,"City Railway Station, Bengaluru - KSPCB",no2,12235376,2018-03-09,2026-12-23
+5574,"City Railway Station, Bengaluru - KSPCB",so2,12235378,2018-03-10,2026-12-23
+5607,"Peenya, Bengaluru - CPCB",pm25,12235370,2018-03-09,2026-12-14
+5607,"Peenya, Bengaluru - CPCB",o3,12235368,2020-11-30,2026-12-14
+5607,"Peenya, Bengaluru - CPCB",pm10,12235369,2021-04-27,2026-12-14
+5607,"Peenya, Bengaluru - CPCB",co,12235365,2018-03-09,2026-12-14
+5607,"Peenya, Bengaluru - CPCB",no2,12235367,2018-03-09,2026-12-14
+5607,"Peenya, Bengaluru - CPCB",so2,12235372,2018-03-09,2026-12-14
+5644,"Sanegurava Halli, Bengaluru - KSPCB",pm10,12235382,2018-03-09,2026-12-19
+5644,"Sanegurava Halli, Bengaluru - KSPCB",no2,12235381,2018-03-09,2026-12-19
+5644,"Sanegurava Halli, Bengaluru - KSPCB",so2,12235384,2018-03-09,2026-12-19
+5644,"Sanegurava Halli, Bengaluru - KSPCB",co,12235379,2018-03-09,2026-12-19
+6973,"Jayanagar 5th Block, Bengaluru - KSPCB",pm10,12235266,2018-08-10,2026-12-23
+6973,"Jayanagar 5th Block, Bengaluru - KSPCB",pm25,12235267,2018-08-10,2026-12-23
+6973,"Jayanagar 5th Block, Bengaluru - KSPCB",o3,12235265,2018-08-10,2026-12-23
+6973,"Jayanagar 5th Block, Bengaluru - KSPCB",so2,12235269,2018-08-10,2026-12-23
+6973,"Jayanagar 5th Block, Bengaluru - KSPCB",no2,12235264,2018-08-10,2026-12-23
+6973,"Jayanagar 5th Block, Bengaluru - KSPCB",co,12235262,2018-08-10,2026-12-23
+6974,"Bapuji Nagar, Bengaluru - KSPCB",pm10,12235239,2018-08-10,2026-12-23
+6974,"Bapuji Nagar, Bengaluru - KSPCB",pm25,12235240,2018-08-10,2026-12-23
+6974,"Bapuji Nagar, Bengaluru - KSPCB",o3,12235238,2018-08-10,2026-12-23
+6974,"Bapuji Nagar, Bengaluru - KSPCB",no2,12235237,2018-08-10,2026-12-23
+6974,"Bapuji Nagar, Bengaluru - KSPCB",co,12235235,2018-08-12,2026-12-23
+6974,"Bapuji Nagar, Bengaluru - KSPCB",so2,12235242,2018-08-10,2026-12-23
+6975,"Silk Board, Bengaluru - KSPCB",pm10,12235284,2018-08-10,2026-12-23
+6975,"Silk Board, Bengaluru - KSPCB",o3,12235283,2018-08-10,2026-12-23
+6975,"Silk Board, Bengaluru - KSPCB",pm25,12235285,2018-08-10,2026-12-23
+6975,"Silk Board, Bengaluru - KSPCB",no2,12235282,2018-08-10,2026-12-23
+6975,"Silk Board, Bengaluru - KSPCB",co,12235280,2018-08-10,2026-12-23
+6975,"Silk Board, Bengaluru - KSPCB",so2,12235287,2018-08-10,2026-12-23
+6983,"Hombegowda Nagar, Bengaluru - KSPCB",pm10,12235257,2018-08-10,2026-12-23
+6983,"Hombegowda Nagar, Bengaluru - KSPCB",pm25,12235258,2018-08-10,2026-12-23
+6983,"Hombegowda Nagar, Bengaluru - KSPCB",o3,12235256,2018-08-10,2026-12-23
+6983,"Hombegowda Nagar, Bengaluru - KSPCB",co,12235253,2018-08-10,2026-12-23
+6983,"Hombegowda Nagar, Bengaluru - KSPCB",so2,12235260,2018-08-10,2026-12-23
+6983,"Hombegowda Nagar, Bengaluru - KSPCB",no2,12235255,2018-08-10,2026-12-23
+6984,"Hebbal, Bengaluru - KSPCB",pm10,12235248,2018-08-10,2026-12-23
+6984,"Hebbal, Bengaluru - KSPCB",o3,12235247,2018-08-10,2026-12-23
+6984,"Hebbal, Bengaluru - KSPCB",pm25,12235249,2018-08-10,2026-12-23
+6984,"Hebbal, Bengaluru - KSPCB",so2,12235251,2018-08-10,2026-12-23
+6984,"Hebbal, Bengaluru - KSPCB",co,12235244,2018-08-10,2026-12-23
+6984,"Hebbal, Bengaluru - KSPCB",no2,12235246,2018-08-10,2026-12-23
+229473,blore_India_07_14_official,pm25,1321837,,
+2498781,SiriJaya,pm10,7971081,2024-03-06,2025-01-13
+2498781,SiriJaya,pm25,7951363,2024-03-01,2025-05-19
+2498781,SiriJaya,pm10,7979259,2024-03-08,2024-03-09
+3409385,"RVCE-Mailasandra, Bengaluru - KSPCB",pm25,12237573,2025-02-18,2026-12-07
+3409385,"RVCE-Mailasandra, Bengaluru - KSPCB",o3,12237571,2025-02-18,2026-12-07
+3409385,"RVCE-Mailasandra, Bengaluru - KSPCB",pm10,12237572,2025-02-18,2026-12-07
+3409385,"RVCE-Mailasandra, Bengaluru - KSPCB",co,12237568,2025-02-18,2026-12-07
+3409385,"RVCE-Mailasandra, Bengaluru - KSPCB",no2,12237570,2025-02-18,2026-12-07
+3409385,"RVCE-Mailasandra, Bengaluru - KSPCB",so2,12237575,2025-02-18,2026-12-07
+3409388,"Kasturi Nagar, Bengaluru - KSPCB",o3,12237598,2025-02-18,2026-11-20
+3409388,"Kasturi Nagar, Bengaluru - KSPCB",pm10,12237599,2025-02-18,2026-11-20
+3409388,"Kasturi Nagar, Bengaluru - KSPCB",pm25,12237600,2025-02-18,2026-11-20
+3409388,"Kasturi Nagar, Bengaluru - KSPCB",so2,12237602,2025-02-18,2026-11-20
+3409388,"Kasturi Nagar, Bengaluru - KSPCB",no2,12237597,2025-02-18,2026-11-20
+3409388,"Kasturi Nagar, Bengaluru - KSPCB",co,12237595,2025-02-18,2026-11-20
+3409393,"Shivapura_Peenya, Bengaluru - KSPCB",pm10,12237644,2025-02-18,2026-12-23
+3409393,"Shivapura_Peenya, Bengaluru - KSPCB",o3,12237643,2025-02-18,2026-12-23
+3409393,"Shivapura_Peenya, Bengaluru - KSPCB",pm25,12237645,2025-02-18,2026-12-23
+3409393,"Shivapura_Peenya, Bengaluru - KSPCB",so2,12237647,2025-02-18,2026-12-23
+3409393,"Shivapura_Peenya, Bengaluru - KSPCB",co,12237640,2025-02-18,2026-12-20
+3409393,"Shivapura_Peenya, Bengaluru - KSPCB",no2,12237642,2025-02-18,2026-12-23
+6119271,Kumaraswamy Layout,pm25,14551750,2025-11-04,2026-04-23
+6146655,Bellandur,pm25,14754075,2025-11-29,2025-12-10
+6206921,Koramangala,pm25,15203555,2026-01-19,2026-12-23
