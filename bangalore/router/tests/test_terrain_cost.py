@@ -46,8 +46,10 @@ def test_grade_is_clipped_and_handles_missing():
 
 def test_attach_elevation_sets_signed_grades(tmp_path):
     g = nx.MultiDiGraph()
-    g.add_node(1); g.add_node(2)
-    g.add_edge(1, 2, length=200.0); g.add_edge(2, 1, length=200.0)
+    g.add_node(1)
+    g.add_node(2)
+    g.add_edge(1, 2, length=200.0)
+    g.add_edge(2, 1, length=200.0)
     path = tmp_path / "elev.parquet"
     pd.DataFrame({"osmid": [1, 2], "elevation_true": [880.0, 890.0]}).to_parquet(path)
     attach_elevation(g, path)
