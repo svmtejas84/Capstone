@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Iterable, Sequence, Dict
+from typing import Sequence, Dict
 import math
 
 

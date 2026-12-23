@@ -23,6 +23,11 @@ dependencies = [
 	"osmnx>=1.8.0",
 	"scipy>=1.11.0",
 	"captum>=0.7.0",
+	"torch>=2.4,<2.9",  # torch-geometric 2.6 needs torch.jit.script, removed in later torch
+	"torch-geometric>=2.5,<2.7",
+	"pandas>=2.1",
+	"pyarrow>=14",
+	"pyproj>=3.6",
 ]
 
 [project.optional-dependencies]
@@ -39,6 +44,13 @@ packages = ["ingestion", "gnn", "matcher", "router", "shared"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# CI lints the application code. Research evidence (final_blr_results/, scripts/, notebooks/, results/,
+# deprecated/) is frozen and checksummed, so it is not reformatted to satisfy the linter.
+extend-exclude = ["final_blr_results", "scripts", "notebooks", "results", "deprecated"]
+
+[tool.ruff.lint]
+# Pin ruff's classic default rules so a new ruff release cannot turn on hundreds of new checks.
+select = ["E4", "E7", "E9", "F"]
 
 [tool.pytest.ini_options]
 addopts = "-q"

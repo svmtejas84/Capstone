@@ -31,9 +31,12 @@ def test_missingness_gate_no_future_target_argument_and_bounds():
     rel = observation_reliability(flag)
     assert edge_reliability(rel,edge).max().item() <= 1
     assert rgdr_penalty(pred,edge,mask,length,rel).item() == 0
-    with pytest.raises(ValueError): observation_reliability(torch.tensor([[0.5]]))
-    with pytest.raises(ValueError): edge_reliability(torch.tensor([[1.1,0.,0.]]),edge)
-    with pytest.raises(ValueError): observation_reliability(torch.tensor([[float("nan")]]))
+    with pytest.raises(ValueError):
+        observation_reliability(torch.tensor([[0.5]]))
+    with pytest.raises(ValueError):
+        edge_reliability(torch.tensor([[1.1,0.,0.]]),edge)
+    with pytest.raises(ValueError):
+        observation_reliability(torch.tensor([[float("nan")]]))
 
 
 def test_zero_weight_fully_missing_finite_gradient():
@@ -54,8 +57,10 @@ def test_gradient_batch_invariance_and_fixed_seed():
     first=rgdr_penalty(pred[:1],edge,mask[:1],length,rel[:1])
     second=rgdr_penalty(pred[1:],edge,mask[1:],length,rel[1:])
     torch.testing.assert_close(loss,(first+second)/2,rtol=0,atol=1e-7)
-    torch.manual_seed(11); a=torch.rand(2,3)
-    torch.manual_seed(11); b=torch.rand(2,3)
+    torch.manual_seed(11)
+    a=torch.rand(2,3)
+    torch.manual_seed(11)
+    b=torch.rand(2,3)
     torch.testing.assert_close(a,b)
 
 

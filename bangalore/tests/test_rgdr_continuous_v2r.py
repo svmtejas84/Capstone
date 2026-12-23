@@ -16,7 +16,8 @@ def test_cutoff_age_cannot_use_future_observation():
     assert age[1, 0] == 0 and np.isinf(age[1, 1])
     assert age[2, 0] == 1 and age[2, 1] == 0
     assert age[3, 0] == 2 and age[3, 1] == 1
-    changed = obs.copy(); changed[4] = False
+    changed = obs.copy()
+    changed[4] = False
     np.testing.assert_array_equal(observed_age_hours(changed, np.array([3])), age[[3]])
 
 

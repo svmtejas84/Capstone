@@ -1,7 +1,6 @@
 """Advection masks and auditable penalty variants in physical units."""
 from __future__ import annotations
 
-import numpy as np
 import torch
 import torch.nn.functional as F
 
