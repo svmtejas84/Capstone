@@ -1,26 +1,22 @@
-import { useState } from "react";
-import { postRoute, RouteRequest, RouteResponse } from "../api/client";
+import { useCallback } from 'react';
+import { RouteRequest } from '../api/client';
+import { useJourneyContext } from '../context/JourneyContext';
 
 export function useRouteResult() {
-	const [data, setData] = useState<RouteResponse | null>(null);
-	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState<string | null>(null);
+  const context = useJourneyContext();
 
-	const requestRoute = async (payload: RouteRequest): Promise<RouteResponse> => {
-		setLoading(true);
-		setError(null);
-		try {
-			const result = await postRoute(payload);
-			setData(result);
-			return result;
-		} catch (e) {
-			setError("Failed to fetch route");
-			throw e;
-		} finally {
-			setLoading(false);
-		}
-	};
+  const fetchRoute = useCallback(async (request: RouteRequest) => {
+    return context.planRoute(request);
+  }, [context.planRoute]);
 
-	return { data, loading, error, requestRoute };
+  return {
+    ...context.routing,
+    setOrigin: context.setOrigin,
+    setDestination: context.setDestination,
+    setMode: context.setMode,
+    setRouteData: context.setRouteData,
+    setSelectedCandidateId: context.setSelectedCandidateId,
+    fetchRoute,
+    clearRoute: context.clearJourney
+  };
 }
-

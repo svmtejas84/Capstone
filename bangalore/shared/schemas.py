@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -18,7 +18,7 @@ class RouteRequest(BaseModel):
 	origin: tuple[float, float]
 	destination: tuple[float, float]
 	mode: Literal["jogger", "cyclist", "two_wheeler", "car"]
-	departure_time: Optional[datetime] = None
+	departure_time: datetime | None = None
 	route_model: Literal["stpignn", "persistence", "stream"] | None = None
 	# When supplied, these are the total commuters in the matching simulation,
 	# including the requester in their selected mode.
@@ -37,22 +37,30 @@ class NeuralModelExplanation(BaseModel):
 	method: str
 	target: str
 	feature_attributions: dict[str, float] = Field(default_factory=dict)
-	reason: Optional[str] = None
+	reason: str | None = None
 
 
 class RouteExplanation(BaseModel):
 	route_score: RouteScoreExplanation
-	neural_model: Optional[NeuralModelExplanation] = None
+	neural_model: NeuralModelExplanation | None = None
 
 
 class RouteCandidate(BaseModel):
 	id: str
+	label: str = ""
 	route: list[tuple[float, float]]
 	node_ids: list[int]
+	edge_toxicities: list[float] = Field(default_factory=list)
 	distance_m: float
 	travel_time_s: float
 	mean_concentration_ug_m3: float
+	max_concentration_ug_m3: float = 0.0
 	dose_ug: float
+	dose_vs_fastest_pct: float | None = None
+	time_above_limit_share: float = 0.0
+	elevation_gain_m: float = 0.0
+	capacity: int = 0
+	assigned: dict[str, int] = Field(default_factory=dict)
 	preference_rank: int
 	recommended: bool
 	explanation: RouteExplanation
@@ -67,6 +75,12 @@ class RouteResponse(BaseModel):
 	simulated_commuter_counts: dict[str, int] = Field(default_factory=dict)
 	route_capacities: dict[str, int] = Field(default_factory=dict)
 	candidates: list[RouteCandidate] = Field(default_factory=list)
+	unassigned_commuters: int = 0
+	snap_distance_m: dict[str, float] = Field(default_factory=dict)
+	compute_ms: float = 0.0
+	data: dict[str, Any] = Field(default_factory=dict)
+	model: dict[str, Any] = Field(default_factory=dict)
+	cohort_note: str | None = None
 
 
 class AuditRecord(BaseModel):

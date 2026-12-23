@@ -1,29 +1,11 @@
-import { useEffect, useState } from "react";
-import { getPlume, PlumeResponse } from "../api/client";
+import { useJourneyContext } from '../context/JourneyContext';
 
-export function usePlumeStream(intervalMs = 15000) {
-	const [data, setData] = useState<PlumeResponse | null>(null);
-
-	useEffect(() => {
-		let alive = true;
-
-		const tick = async () => {
-			try {
-				const plume = await getPlume();
-				if (alive) setData(plume);
-			} catch {
-				if (alive) setData(null);
-			}
-		};
-
-		tick();
-		const timer = setInterval(tick, intervalMs);
-		return () => {
-			alive = false;
-			clearInterval(timer);
-		};
-	}, [intervalMs]);
-
-	return data;
+export function usePlumeStream() {
+  const { liveAir } = useJourneyContext();
+  return { 
+    data: liveAir.data, 
+    loading: liveAir.status === 'polling' && !liveAir.data, 
+    error: liveAir.error, 
+    lastUpdated: liveAir.lastUpdated 
+  };
 }
-

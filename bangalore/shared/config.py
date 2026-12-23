@@ -1,8 +1,7 @@
+from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
-from functools import lru_cache
-
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -19,6 +18,7 @@ class Settings(BaseSettings):
 		extra="ignore",
 		env_file=str(ENV_PATH),
 		env_file_encoding="utf-8",
+		env_ignore_empty=True,  # .env.example leaves BANGALORE_LAT= etc. blank
 	)
 
 	# Open-Meteo API URLs (no key required)
@@ -54,10 +54,10 @@ class Settings(BaseSettings):
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
 	settings = Settings()
-	if not settings.aqicn_token or settings.aqicn_token == "your_token_here":
-		raise ValueError(
-			"Invalid AQICN_TOKEN in .env. Set AQICN_TOKEN to a real token in the "
-			"repository root .env file."
-		)
+	# AQICN and OpenAQ are optional: without keys the app falls back to the keyless
+	# Open-Meteo feeds and says so in its data-provenance panel.
+	for name in ("aqicn_token", "openaq_api_key"):
+		if getattr(settings, name) in {"your_token_here", "your_key_here"}:
+			setattr(settings, name, "")
 	return settings
 
