@@ -134,3 +134,53 @@ The 8 Dec Elsevier draft (Environmental Modelling & Software) now lives in `pape
 * a new title, abstract, highlights, discussion and conclusions.
 
 Build: `tectonic -X compile paper/main.tex`.
+
+## Post-hoc: departure-from-normal model (both cities)
+
+Run after the 2026 scoring, at Tejas's request. The model forecasts each station's departure from its recent normal
+instead of the raw level:
+
+* the recent normal is the same hour of day over the last 7 days, scaled by the last 7 days' spread;
+* the own-history term is a GRU over every input we have;
+* a wind-gated term carries the departures of upwind stations, delayed by the advection time.
+
+Code: `model/departure.py`. Controls:
+* the same model with no graph;
+* the same model with wind shuffled within each month;
+* LightGBM given the same departure features (`model/lgbm_departure.py`).
+
+All settings were chosen on validation, and every model is a 5-seed ensemble. Tables:
+`results/protocol_v4*/departure_{validation,test}.md`.
+
+**The graph term adds nothing in either city.** Removing it, or replacing the wind with shuffled wind, changes MAE by
+at most 0.015 on validation and on 2026. The stop rule agreed with Tejas (the real graph must beat these controls)
+therefore fails, and the departure model is not a graph-model result.
+
+| MAE (µg/m³) | 1 h | 3 h | 6 h | 12 h | 24 h |
+|---|---|---|---|---|---|
+| London validation: departure model | 2.065 | 2.612 | 3.163 | 3.720 | 4.300 |
+| London validation: v2 | 1.971 | 2.528 | 3.142 | 3.677 | 4.319 |
+| Bengaluru validation: departure model | 7.516 | 9.097 | 9.866 | 10.658 | 10.585 |
+| Bengaluru validation: fixed v2 (no embedding) | 7.684 | 9.557 | 10.806 | 11.698 | 10.945 |
+| Bengaluru 2026 (post-hoc): departure model | 6.357 | 7.792 | 8.758 | 9.816 | 9.674 |
+| Bengaluru 2026 (post-hoc): LightGBM | 6.174 | 7.454 | 8.215 | 8.890 | 9.568 |
+
+* **London:** the departure model loses to v2 at 1 and 3 h on validation.
+* **Bengaluru:** it is the best neural model, but it still trails LightGBM at 1–12 h on validation and on 2026.
+
+**The departure features improve LightGBM**, measured as LightGBM + departure features minus LightGBM, 5-seed
+ensembles, under the full rule:
+
+| | 1 h | 3 h | 6 h | 12 h | 24 h |
+|---|---|---|---|---|---|
+| Bengaluru validation | −0.125 ✓ | −0.244 ✓ | −0.307 ✓ | −0.243 ✓ | −0.270 ✓ |
+| Bengaluru 2026 (post-hoc) | −0.120 ✓ | −0.276 ✓ | −0.363 ✓ | −0.428 ✓ | −0.286 ✓ |
+| London validation | −0.010 ✓ | −0.009 | −0.005 | +0.000 | −0.023 |
+| London 2026 (post-hoc) | −0.014 ✓ | −0.019 ✓ | −0.021 | −0.027 | −0.023 |
+
+✓ = CI below 0, Holm p < 0.05 and 5/5 seeds better.
+
+In sparse Bengaluru, giving LightGBM each station's recent normal, spread and the delayed upwind departures cuts its
+error by 2–5% at every horizon, on validation and again on 2026. Bengaluru 2026 MAE becomes 6.054 / 7.178 / 7.852 /
+8.463 / 9.281, the best of any model there. The 2026 numbers are post-hoc, so this needs a new untouched period
+before it can be claimed as confirmed.
