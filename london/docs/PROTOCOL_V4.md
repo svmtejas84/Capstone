@@ -132,3 +132,9 @@ the inherited rule only selects from epoch 10, so the kept checkpoints were over
 * **Still reported, as pre-registered:** v2 alone against the best baseline, and every v1-protocol secondary.
 * **Secondary:** hybrid v2 against each hybrid control and against each baseline.
 * This is development round 2 of 2. After it, every selection is frozen and 2026 is scored once.
+
+## Result (24 Dec 2026)
+
+Selection frozen in commit 8f34470, then 2026 was scored once in both cities. The primary claim fails: 0/5 horizons
+in London, and 1/5 in Bengaluru (24 h, against the blend; a tie against LightGBM). The pre-registered v2-alone claim
+also fails (0/5 in both cities). See `docs/PROTOCOL_V4_RESULTS.md`.

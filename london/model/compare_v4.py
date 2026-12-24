@@ -213,6 +213,8 @@ def analyze(split):
         fams |= {'ST-PIGNN v2 alone vs best baseline (pre-registered claim)': ('v2', None),
                  'hybrid v2 vs hybrid local-only control': ('hv2', 'hv2_local'), 'hybrid v2 vs hybrid attention control': ('hv2', 'hattn')}
     fams |= {f'{NAMES[P]} vs {NAMES[b]}': (P, b) for b in BASELINES} | {'v2 alone vs local-only control': ('v2', 'v2_local')}
+    if P == 'hv2':  # pre-registered secondary: v2 alone against each baseline
+        fams |= {f'ST-PIGNN v2 alone vs {NAMES[b]}': ('v2', b) for b in BASELINES}
     out = {}
     es = {}
     for h in HORIZONS:

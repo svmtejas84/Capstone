@@ -27,8 +27,11 @@ PM2.5 mean absolute error (MAE) in µg/m³; lower is better.
 |---|---|---|---|---|---|
 | Bengaluru, final ST-PIGNN + daily lag (15 stations, exploratory test) | 10.58 | 12.81 | 14.11 | 14.94 | 13.92 |
 | London, LightGBM + attention blend (42 stations, 2025 scored once) | 2.136 | 2.794 | 3.322 | 3.848 | 4.354 |
+| London 2026 (scored once): ST-PIGNN v2 / best baseline (blend) | 1.896 / 1.902 | 2.427 / 2.414 | 2.879 / 2.856 | 3.435 / 3.289 | 3.808 / 3.668 |
+| Bengaluru 2026 (scored once): hybrid v2 / best baseline (LightGBM) | 6.175 / 6.174 | 7.454 / 7.454 | 8.210 / 8.215 | 8.887 / 8.890 | 9.552 / 9.568 |
 
 - **The Bengaluru model replicates.** On London's untouched 2025 test it beats the best simple baseline (ridge regression) at 1–12 h. A LightGBM + attention blend beats it at every horizon, by 3–9%.
+- **Journal test, 2026 (both cities, pre-registered, scored once).** ST-PIGNN v2 and its LightGBM hybrid do not beat the strongest baseline. Published spatio-temporal GNNs (DCRNN, Graph WaveNet) lose to LightGBM at every horizon. See [`london/docs/PROTOCOL_V4_RESULTS.md`](london/docs/PROTOCOL_V4_RESULTS.md).
 - **What drives the forecasts.** Every model relies mainly on the station's own recent PM2.5. Wind is the most useful weather input.
 - **Why the graph adds nothing.** The ST-PIGNN's graph gets raw distances in metres, which drown out the signal from neighbouring stations. That is why the real graph never beats a randomly rewired one. Scaling the edge input fixes this at 1–3 h.
 - **Terrain.** Real terrain (bare-earth elevation, ridges, wind × slope) is modelled in every final model. It does not improve the forecasts. It does matter for routing: a flat-ground dose model under-counts what walkers and cyclists inhale by 12–14%.

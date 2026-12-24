@@ -152,3 +152,24 @@ Built bare-earth terrain (`model/terrain.py`; London = ground-filtered GLO-30 be
 * LightGBM upwind PM2.5: −0.006 at 1 h (5/5 seeds); terrain gain share ≤ 2%. Terrain blend vs v3 blend: no improvement on 2024; on 2025 −0.5% at 1–6 h, worse at 12–24 h. **Final models unchanged.**
 * Routing (Bengaluru, `bangalore/router/terrain_cost.py`): slope-aware speed (Tobler; cycling power balance) and ventilation (ACSM). On 300 trips the flat model under-counts dose by 12.0% (walking) and 13.7% (cycling) on average; terrain-aware routes save 0.9% / 4.9% of dose (max 5% / 17%).
 Results: `results/protocol_v3/terrain_{validation,test}.md`, `bangalore/final_blr_results/terrain_v6/TERRAIN_RESULTS.md`, `bangalore/results/terrain_routing_effect.md`.
+
+## Protocol v4 (journal study): ST-PIGNN v2 on an untouched 2026, both cities
+
+### 2026-12-23 — Pre-registration, data and campaign
+`docs/PROTOCOL_V4.md` (commits 2e32c1d, 8d177bf). London: train 2021–24, validation 2025, test 1 Jan – 31 Oct 2026 (R + P LAQN values, 46 network stations). Bengaluru (amendment 1): 2026 CPCB data pulled from OpenAQ v3 (`datetime_from`, current sensors), train to 2025-06-29, validation to 2026-03-28, test 1 Apr – 22 Dec 2026, run through the London code (`LONDON_PROTOCOL=v4_blr`). New models: ST-PIGNN v2 (`model/stpignn_v2.py`), DCRNN and Graph WaveNet (`model/st_baselines.py`). Long runs in tmux; several server restarts and two GPU out-of-memory crashes, all resumed from saved epochs. Test touched: no.
+
+### 2026-12-24 06:30 — Round 1 validation (5-seed ensembles)
+London: v2 1.971/2.528/3.142/3.677/4.319 against the blend 1.985/2.544/3.078/3.624/4.169. Bengaluru: v2 9.39 at 1 h against LightGBM 7.27; v2's validation error is lowest after epoch 1 and the epoch-10 rule kept overfit checkpoints. `results/protocol_v4*/v4_validation_round1.md`. Test touched: no.
+
+### 2026-12-24 07:00 — Amendment 2: hybrid v2 on out-of-fold LightGBM (Tejas: "mix of 1 and 3")
+Commit 3dcc4c4 before any new training: forecast = LightGBM + v2 correction, out-of-fold LightGBM on the training years (`model/lgbm_oof.py`), regularised, selection from epoch 1, longer-range inputs; controls: local-graph-only hybrid, attention hybrid. `model/hybrid.py`. Round 2 of 2.
+
+### 2026-12-24 19:45 — Round 2 validation and freeze
+Hybrid v2 on validation: London 2.058/2.601/3.115/3.647/4.195; Bengaluru 7.273/8.686/9.571/10.127/10.649, i.e. LightGBM plus about 1%. Tejas: "you have full control". Selection frozen in both cities, commit 8f34470 (primary candidate: hybrid v2; best baseline per horizon; 250 checkpoint hashes each).
+
+### 2026-12-24 19:50 — 2026 scored once (`model/run_v4_test.sh`)
+Test touched: **yes, once**. `results/protocol_v4/v4_test.md`, `results/protocol_v4_blr/v4_test.md`, summary `docs/PROTOCOL_V4_RESULTS.md`.
+* **Primary (hybrid v2 vs best baseline):** London 0/5 (blend better at 1 and 3 h, ties at 6–24 h). Bengaluru 1/5 (24 h against the blend, −0.100), but a tie against LightGBM (−0.016).
+* **Pre-registered (v2 alone vs best baseline):** 0/5 in both cities. London v2 ties the blend at 1–6 h (1.896 against 1.902 at 1 h), beats LightGBM at 1 h, beats DCRNN at 1–6 h and Graph WaveNet at 1–3 h. Bengaluru v2 overfits and loses to LightGBM, v1 and ridge everywhere.
+* Hybrids beat DCRNN and Graph WaveNet at every horizon in both cities; hybrid controls equal the hybrid (no graph effect). Transport attention helps v2 alone only at 1 h in London.
+**Reading:** the v3 ordering (blend ≥ LightGBM > neural) replicates on a second untouched year and in a second city. The paper is a controlled study: physics-informed and published spatio-temporal GNNs do not beat tuned gradient boosting on sparse urban PM2.5 networks.

@@ -1,0 +1,101 @@
+# Protocol v4 results: the untouched 2026 test, scored once
+
+Pre-registration: `docs/PROTOCOL_V4.md` (amendments 1 and 2). Selection frozen in commit 8f34470 before any 2026 value
+was read, in both cities. Full tables: `results/protocol_v4/v4_test.md` (London) and
+`results/protocol_v4_blr/v4_test.md` (Bengaluru); validation rounds in `v4_validation_round1.md` and `v4_validation.md`.
+
+* **London:** 46 network stations, 20 scored, 1 Jan – 31 Oct 2026 (ratified and provisional LAQN data, ERA5 weather).
+* **Bengaluru:** 15 stations, every observed station-hour scored, 1 Apr – 22 Dec 2026.
+* Every number is the MAE (µg/m³) of a 5-seed ensemble, on the station-hours that every model scores (121,618 per
+  horizon in London, 42,901 in Bengaluru).
+* **Win rule:** A beats B at a horizon when all three hold: the 7-day block-bootstrap 95% CI of the difference is
+  below 0, the Holm-corrected sign-flip p is below 0.05, and all 5 seeds of A beat the B ensemble.
+
+## Headline
+
+**The primary claim fails.** The hybrid ST-PIGNN v2 does not beat the best baseline in London at any horizon. In
+Bengaluru it wins at 24 h only, and that one win comes from the comparator, not from the model:
+* On validation, the LightGBM + attention blend was the best baseline at 24 h, so it became the comparator.
+* In 2026 that blend did worse than LightGBM alone.
+* Against LightGBM, the hybrid's 24 h difference is −0.016 µg/m³, which is inconclusive.
+
+**The pre-registered claim (v2 alone) also fails:** 0 of 5 horizons in either city.
+
+**What the study does show is a robust ordering:**
+1. In both cities, gradient-boosted trees are the model to beat.
+2. A neural correction on top of LightGBM changes its error by about 1% at most.
+3. The published spatio-temporal GNNs (DCRNN, Graph WaveNet) lose clearly to LightGBM and to the hybrids at every
+   horizon.
+4. In London, ST-PIGNN v2 is the strongest standalone neural model at short horizons. It ties the best blend at 1 to
+   6 h and beats LightGBM alone at 1 h.
+
+## London, 2026
+
+| Model | 1 h | 3 h | 6 h | 12 h | 24 h |
+|---|---|---|---|---|---|
+| Hybrid ST-PIGNN v2 (primary) | 1.961 | 2.470 | 2.865 | 3.277 | 3.693 |
+| ST-PIGNN v2 alone | **1.896** | 2.427 | 2.879 | 3.435 | 3.808 |
+| LightGBM + attention blend (best baseline at every horizon) | 1.902 | **2.414** | 2.856 | 3.289 | **3.668** |
+| LightGBM | 1.972 | 2.481 | 2.877 | 3.294 | 3.670 |
+| Attention | 1.914 | 2.439 | 2.943 | 3.399 | 3.814 |
+| ST-PIGNN v1 + daily lag (previous final model) | 2.106 | 2.612 | 3.001 | 3.443 | 3.819 |
+| Graph WaveNet | 1.992 | 2.542 | 2.977 | 3.512 | 3.864 |
+| DCRNN | 2.067 | 2.597 | 3.028 | 3.497 | 3.893 |
+| Ridge | 2.633 | 3.010 | 3.642 | 3.767 | 3.892 |
+
+The hybrid controls are within 0.013 of the hybrid at every horizon (local-graph-only hybrid 1.967 / 2.464 / 2.864 /
+3.279 / 3.680; attention hybrid 1.968 / 2.463 / 2.858 / 3.289 / 3.686). No baseline has the lowest value at 6 or
+12 h: at 6 h it is the local-graph-only v2 (2.847), and at 12 h the hybrid v2 (3.277). Both margins are within noise.
+
+| Comparison | 1 h | 3 h | 6 h | 12 h | 24 h |
+|---|---|---|---|---|---|
+| Hybrid v2 vs blend (**primary**) | blend better (+0.058) | blend better (+0.055) | tie (+0.009) | tie (−0.012) | tie (+0.024) |
+| v2 alone vs blend (pre-registered) | tie (−0.007) | tie (+0.013) | tie (+0.023) | blend better (+0.147) | blend better (+0.140) |
+| v2 alone vs LightGBM | **v2 better (−0.076)** | tie (−0.054) | tie | LightGBM better | LightGBM better |
+| v2 alone vs DCRNN | **v2 better** | **v2 better** | **v2 better** | tie | tie |
+| v2 alone vs Graph WaveNet | **v2 better** | **v2 better** | tie | tie | tie |
+| v2 alone vs v1 + daily lag | **v2 better (−0.211)** | **v2 better** | **v2 better** | tie | tie |
+| v2 vs local-graph-only v2 | **v2 better (−0.066)** | tie | tie | tie | tie |
+| Hybrid v2 vs DCRNN, Graph WaveNet, v1, ridge | **hybrid better at every horizon** | | | | |
+
+## Bengaluru, 2026
+
+| Model | 1 h | 3 h | 6 h | 12 h | 24 h |
+|---|---|---|---|---|---|
+| Hybrid ST-PIGNN v2 (primary) | 6.175 | 7.454 | **8.210** | **8.887** | 9.552 |
+| LightGBM (best baseline 1–12 h) | **6.174** | 7.454 | 8.215 | 8.890 | 9.568 |
+| LightGBM + attention blend (best baseline 24 h) | 6.174 | 7.454 | 8.215 | 8.890 | 9.652 |
+| ST-PIGNN v1 + daily lag | 6.653 | 8.235 | 9.193 | 9.752 | **9.491** |
+| Ridge | 7.127 | 9.011 | 10.028 | 10.131 | 9.564 |
+| Graph WaveNet | 6.967 | 9.298 | 10.264 | 11.510 | 11.611 |
+| DCRNN | 7.063 | 9.286 | 10.234 | 10.979 | 10.145 |
+| Attention | 7.321 | 9.097 | 10.792 | 10.944 | 12.105 |
+| ST-PIGNN v2 alone | 8.311 | 9.282 | 10.696 | 11.480 | 11.995 |
+
+* **Primary:** ties at 1 to 12 h (differences of 0.005 or less). At 24 h the hybrid beats the blend (−0.100), but it
+  ties LightGBM.
+* The hybrid beats DCRNN, Graph WaveNet and attention at every horizon, and v1 and ridge at 1 to 12 h.
+* **v2 alone overfits Bengaluru's 15 stations.** It loses to LightGBM, the blend, v1 and ridge at every horizon, and
+  at best ties the other neural baselines. This matches the validation diagnosis: the best epoch is the first.
+
+## What this means for the paper
+
+1. **Honest framing: a controlled study, not a new state of the art.** Two pre-registered rounds, one held-out year
+   per city, and a single scoring: on sparse urban PM2.5 networks, physics-informed graph models do not beat a
+   well-tuned gradient-boosted model. This held in 2025 (protocol v3) and again in 2026, in both cities.
+2. **A positive result that holds:** published spatio-temporal GNNs (DCRNN, Graph WaveNet) lose to LightGBM in both
+   cities. ST-PIGNN v2 beats them in London at short horizons, and the hybrid beats them everywhere. A paper that only
+   compared GNNs with one another would have reached the opposite conclusion.
+3. **The transport-biased attention helps only at 1 h in London** (v2 against its local-only control). The hybrid
+   controls show no graph effect, so there is no general evidence that the transport graph matters.
+4. **The 2025 → 2026 replication** is itself a contribution: the v3 ordering (blend > LightGBM > neural) reappears on
+   a year that nobody touched.
+
+## Remaining limitations to state
+
+* London's 2026 data includes provisional (not yet ratified) LAQN values. Bengaluru's 2026 data is OpenAQ's copy of
+  CPCB data.
+* ERA5 weather is reanalysis. Operational use would rely on forecasts: the v3 IFS test showed a loss of at most about
+  1%, but it was not repeated for 2026.
+* The test period covers 10 months in London and 9 in Bengaluru, not a full year.
+* Point forecasts only. Prediction intervals (for example, conformal) were not part of protocol v4.

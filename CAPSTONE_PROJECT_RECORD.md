@@ -30,6 +30,7 @@ The project forecasts hourly PM2.5 at air-quality monitoring stations 1 to 24 ho
 
 * **Bengaluru (the original study).** The final model is the **ST-PIGNN with a daily-lag input**: a small graph neural network (two GINEConv layers and a GRU) on a 15-station graph. On the Bengaluru test period it reaches MAE 10.58, 12.81, 14.11, 14.94 and 13.92 µg/m³ at 1, 3, 6, 12 and 24 h, the best of 15 compared models at 1, 3 and 24 h. Same-hour-yesterday ties it at 6 h and beats it at 12 h. This test period had been looked at in earlier rounds, so these results are exploratory.
 * **London (independent replication, the only untouched test).** Trained on 2021–2023, every setting chosen on 2024, and 2025 scored once. The Bengaluru model replicates: it beats the best simple baseline (ridge regression) at 1–12 h. The best model is a **blend of LightGBM and a cross-station attention network**. It scores MAE 2.136, 2.794, 3.322, 3.848 and 4.354 µg/m³ and beats the Bengaluru model at every horizon by 3–9% (Holm p = 0.0005). With real archived weather forecasts in place of ERA5 reanalysis, every model loses at most about 1% and every conclusion holds.
+* **Journal study, 2026 (protocol v4, new).** A second untouched test in both cities: London 1 Jan – 31 Oct 2026 and Bengaluru 1 Apr – 22 Dec 2026. Every setting was frozen on validation before 2026 was read, and 2026 was scored once. The candidates were ST-PIGNN v2 (scaled transport edges plus transport-biased all-station attention) and a hybrid that adds a v2 correction to LightGBM. Neither beat the strongest baseline. London: the LightGBM + attention blend wins at 1–3 h and ties at 6–24 h (v2 alone 1.896 against 1.902 at 1 h, a tie). Bengaluru: the hybrid equals LightGBM. The published spatio-temporal GNNs (DCRNN, Graph WaveNet) lose to LightGBM and to the hybrid at every horizon in both cities. The 2025 ordering replicates. Details: `london/docs/PROTOCOL_V4_RESULTS.md`.
 * **Explainability (new).** Integrated Gradients, TreeSHAP and permutation tests show what drives the models. Every final model relies mainly on recent PM2.5 at the station itself, which accounts for about half of its accuracy, and wind is the most useful weather input. The Bengaluru model passes no information between stations: its graph layers receive raw distances in metres, which swamp the neighbour signal. That explains why its graph never beat a randomly rewired one in either city. The London attention model does use other stations, mostly at 1–3 h.
 * **Terrain (new).** Elevation used to enter the models only as one fixed number per station. Real terrain between stations is now modelled in every final model, in both cities: height difference, ridge barriers, and whether the wind pushes air uphill or downhill, hour by hour. It does not improve station forecasts. Real terrain is never better than the same terrain shuffled across stations, so the final models are unchanged. Two things did change. Scaling the graph's edge input properly lets the London ST-PIGNN use its neighbours, cutting its 1 h error by 0.076 µg/m³. And routing is now slope-aware: a flat-ground dose model under-counts what walkers and cyclists inhale by 12–14%.
 * **What is validated and what is not.** Station forecasting is validated. Street-level concentrations, exposure reduction from routing, and the live API using the corrected model are demonstrations or open work, not validated results. Earlier headline numbers (global MAE 53.14, violation rate 1.404%) came from a leaky pipeline and are withdrawn.
@@ -145,6 +146,25 @@ All entries are significant (Holm p ≤ 0.03, CI excluding 0) unless marked inco
 London earlier protocols, for context:
 * **v1 (2024 test, 21 stations):** the Bengaluru model beat ridge at all five horizons (−0.10 to −0.23, Holm p = 0.0005, 5/5 seeds). Graph, daily lag and wind penalty were all inconclusive.
 * **v2 (2024, post-test):** LightGBM beat v1 at 1–6 h and attention at 1–3 h.
+
+## A4b. Protocol v4: the 2026 journal test (both cities)
+
+Pre-registered in `london/docs/PROTOCOL_V4.md`, with amendment 1 (Bengaluru 2026 data) and amendment 2 (the hybrid, added after validation round 1). Two development rounds were run on validation only. The selection was frozen in commit 8f34470, and 2026 was scored once. MAE in µg/m³, 5-seed ensembles:
+
+| 2026 test | 1 h | 3 h | 6 h | 12 h | 24 h |
+|---|---|---|---|---|---|
+| London, hybrid ST-PIGNN v2 (primary) | 1.961 | 2.470 | 2.865 | 3.277 | 3.693 |
+| London, ST-PIGNN v2 alone | 1.896 | 2.427 | 2.879 | 3.435 | 3.808 |
+| London, LightGBM + attention blend (best baseline) | 1.902 | 2.414 | 2.856 | 3.289 | 3.668 |
+| London, Graph WaveNet / DCRNN | 1.992 / 2.067 | 2.542 / 2.597 | 2.977 / 3.028 | 3.512 / 3.497 | 3.864 / 3.893 |
+| Bengaluru, hybrid ST-PIGNN v2 (primary) | 6.175 | 7.454 | 8.210 | 8.887 | 9.552 |
+| Bengaluru, LightGBM (best baseline 1–12 h) | 6.174 | 7.454 | 8.215 | 8.890 | 9.568 |
+| Bengaluru, Graph WaveNet / DCRNN | 6.967 / 7.063 | 9.298 / 9.286 | 10.264 / 10.234 | 11.510 / 10.979 | 11.611 / 10.145 |
+
+* **Primary claim** (hybrid beats the best baseline: CI < 0, Holm p < 0.05, 5/5 seeds): 0/5 horizons in London. In Bengaluru 1/5, at 24 h against the blend that validation had chosen. Against LightGBM that horizon is a tie.
+* **Pre-registered claim** (v2 alone): 0/5 in both cities. In London v2 ties the blend at 1–6 h, beats LightGBM at 1 h, and beats DCRNN (1–6 h), Graph WaveNet (1–3 h) and the v1 model (1–6 h). In Bengaluru v2 overfits the 15 stations.
+* **The graph:** the transport attention beats v2's local-only control only at 1 h in London. The hybrid controls (local-only, plain attention) equal the hybrid.
+* **Reading:** on sparse urban PM2.5 networks, physics-informed and published spatio-temporal GNNs do not beat tuned gradient boosting. The ordering seen in 2025 held in 2026 and in the second city.
 
 ## A5. Explainability: what the final models rely on
 
@@ -263,11 +283,12 @@ Full write-up: `london/docs/TERRAIN_STUDY.md`. Tables: `london/results/protocol_
 7. **Every model leans on recent PM2.5 at the same station.** Weather adds a little, and cross-station information matters only at the shortest horizon (attention at 1 h).
 8. **Road-level maps and routing are demonstrations, not validated results.** In station-isolated tests the spatial decoder lost to inverse-distance weighting (MAE 27.36 vs 20.15). The corrected matcher works, but its modelled dose change against the shortest route is about −0.001%.
 9. **Real terrain does not improve station forecasts in either city.** It was tested in every final model against shuffled-terrain controls (A6). Slope does change routing doses, by 12–14% for walkers and cyclists, and routing now models it.
-10. **Earlier headline numbers are withdrawn.** The global MAE of 53.14 µg/m³ and the 1.404% physical violation rate came from a pipeline with target-hour leakage.
+10. **A second untouched year confirms it (protocol v4, 2026).** Neither ST-PIGNN v2 nor its LightGBM hybrid beats the best baseline in either city. Published spatio-temporal GNNs lose to LightGBM everywhere (A4b).
+11. **Earlier headline numbers are withdrawn.** The global MAE of 53.14 µg/m³ and the 1.404% physical violation rate came from a pipeline with target-hour leakage.
 
 ## A8. Limits on these results
 
-* The Bengaluru test period had been examined in earlier rounds, so the Bengaluru numbers are exploratory. London 2025 is the only clean test.
+* The Bengaluru test period had been examined in earlier rounds, so the original Bengaluru numbers are exploratory. The clean tests are London 2025 (v3) and 2026 in both cities (v4). London 2026 includes provisional LAQN values.
 * Bengaluru labels are sparse: 7.1% of training station-hours are observed.
 * Operational delays in publishing weather and station data were not measured. The forecast-weather test covers weather, but not station-data latency.
 * Explainability results describe what the trained models use. They are not causal statements about the atmosphere.
