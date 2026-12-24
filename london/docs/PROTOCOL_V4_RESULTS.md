@@ -99,3 +99,38 @@ The hybrid controls are within 0.013 of the hybrid at every horizon (local-graph
   1%, but it was not repeated for 2026.
 * The test period covers 10 months in London and 9 in Bengaluru, not a full year.
 * Point forecasts only. Prediction intervals (for example, conformal) were not part of protocol v4.
+
+## Post-hoc: fixing v2's overfitting in Bengaluru (after the 2026 scoring)
+
+These models were designed and tuned on validation after the single 2026 scoring, so their 2026 numbers are post-hoc and
+do not change the result above. Code: `model/blr_regularised.py` and `model/blr_regularised_score.py`; tables in
+`results/protocol_v4_blr/v2fix_posthoc.md`.
+
+* **Regularisation alone does little.** With a smaller model, dropout {0.2, 0.4}, weight decay 0.05, input noise and
+  selection from epoch 1, v2 still reached only 11.15 at 3 h on validation, against 8.69 for LightGBM.
+* **Cause found by a validation ablation at seed 11:** the learned station embedding. It memorises each station's
+  level, and that level shifts between the training and validation periods. Validation MAE:
+
+  | v2, seed 11 | 1 h | 3 h |
+  |---|---|---|
+  | With the embedding | 8.65 | 11.20 |
+  | Without it | 7.85 | 9.74 |
+
+  Removing the attention, the extra inputs or half the lookback changed little.
+* **Fixed v2** (no station embedding; hidden size and LR chosen on validation; 5 seeds), 2026 MAE:
+  6.541 / 8.334 / 9.496 / 10.280 / 10.187 at 1 / 3 / 6 / 12 / 24 h.
+  * **Better than the frozen v2** by 0.95 to 1.81. Under the full rule this holds at 1, 3, 6 and 24 h; at 12 h only
+    4 of 5 seeds are better.
+  * **Beats:** DCRNN at 1–6 h, Graph WaveNet and attention at 1–6 h and 24 h, ridge at 1–3 h.
+  * **Still trails:** LightGBM and the blend at every horizon, and v1 + daily lag at 6–24 h.
+
+## Journal paper
+
+The 8 Dec Elsevier draft (Environmental Modelling & Software) now lives in `paper/`, updated with protocol v4:
+* the v2, hybrid and DCRNN / Graph WaveNet methods, and the v4 protocol;
+* the 2026 tables and a wins/losses table;
+* the "outperforms selectively" framing, which names every win and every loss;
+* the post-hoc Bengaluru fix;
+* a new title, abstract, highlights, discussion and conclusions.
+
+Build: `tectonic -X compile paper/main.tex`.
