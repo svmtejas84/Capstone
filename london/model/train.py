@@ -98,7 +98,7 @@ def train_cell(ctx,out,lr,seed,family=None,strength=0.0):
             loss.backward();torch.nn.utils.clip_grad_norm_(model.parameters(),.3);opt.step()
             sums['data']+=float(data.detach());sums['penalty']+=float(reg.detach());sums['active']+=active;sums['batches']+=1
         val=float(ctx.evaluate(model,'validation')['mae'])
-        if epoch>=10:  # Bengaluru V3/V5 rule: select only after the penalty warm-up has settled
+        if epoch>=getattr(ctx,'select_from',10):  # Bengaluru V3/V5 rule (10): select after the penalty warm-up; v4 hybrids: 1
             if val<best:
                 best,best_epoch,stale=val,epoch,0
                 best_state={k:v.detach().cpu().clone() for k,v in model.state_dict().items()}

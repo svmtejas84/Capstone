@@ -101,3 +101,34 @@ best validation MAE from epoch 10. Seeds are 11, 23, 37, 51 and 79, and every re
   `LONDON_PROTOCOL=v4_blr`. PM10 and NO2 have no observation mask in the Bengaluru arrays (train-filled), so their
   valid flag is 1 and age 0. Scoring follows the Bengaluru V5 rule: every station is an input and every observed
   station-hour is scored, because Bengaluru coverage is too sparse for London's 50% station rule.
+
+**Amendment 2 (24 Dec 2026, after the first validation round, before any 2026 value was read in either city):
+hybrid ST-PIGNN v2 on LightGBM.**
+
+*Why.* On 2025 validation (5-seed ensembles), v2 led the best baseline (the LightGBM + attention blend) in London
+by 0.014 and 0.016 µg/m³ at 1 and 3 h, and trailed it at 6, 12 and 24 h. In Bengaluru it trailed LightGBM at every
+horizon (9.39 against 7.27 at 1 h). Its Bengaluru validation MAE is lowest after epoch 1 and rises after that, but
+the inherited rule only selects from epoch 10, so the kept checkpoints were overfit. The full first-round table is in
+`results/protocol_v4*/v4_validation_round1.md`.
+
+*What is added (all choices on training and 2025 validation data only).*
+* **Hybrid v2 (new primary candidate).** The forecast is LightGBM's forecast plus a correction from v2:
+  z = z_LightGBM + g(x), where g is ST-PIGNN v2 with its zero-initialised head (so the untrained hybrid is exactly
+  LightGBM). For the validation and test periods z_LightGBM is the frozen 5-seed LightGBM baseline ensemble. For
+  the training years it is **out of fold**: each calendar year is forecast by LightGBM models fitted on the other
+  training years, with 7 days purged on each side, the frozen LightGBM settings and each seed's frozen tree count,
+  averaged over the 5 seeds (`model/lgbm_oof.py`). No LightGBM model ever forecasts hours it was trained on.
+* **Regularisation and selection.** The hybrids use dropout 0.2 and weight decay 0.05, no wind penalty, and select
+  the best validation epoch from epoch 1 (the epoch-10 rule existed for the penalty warm-up).
+* **Longer-range inputs**, both cities: PM2.5 at the target hour one week earlier (with a valid flag) and the 72 h
+  station mean, both causal.
+* **Grid** at seed 11, lookback 24: LR {1e-4, 3e-4} × hidden size {32, 64}, per horizon. Then 5 seeds.
+* **Controls**, same chosen settings and 5 seeds: the hybrid with the local-graph-only v2, and the hybrid with the
+  attention model in place of v2 (does the transport graph matter beyond a generic neural correction?).
+
+*Claims.*
+* **Primary (amended):** hybrid v2 against the best baseline per horizon, with the rule above. The baseline set is
+  unchanged: v1 + daily lag, attention, LightGBM, the LightGBM + attention blend, DCRNN, Graph WaveNet and ridge.
+* **Still reported, as pre-registered:** v2 alone against the best baseline, and every v1-protocol secondary.
+* **Secondary:** hybrid v2 against each hybrid control and against each baseline.
+* This is development round 2 of 2. After it, every selection is frozen and 2026 is scored once.
