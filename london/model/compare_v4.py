@@ -37,7 +37,8 @@ assert PROTOCOL.startswith('v4')
 WEIGHTS = [round(0.1*i, 1) for i in range(11)]
 NAMES = {'v2': 'ST-PIGNN v2', 'v2_local': 'ST-PIGNN v2, local graph only', 'v1': 'ST-PIGNN v1 + daily lag',
          'attn': 'attention', 'lgbm': 'LightGBM', 'blend': 'LightGBM + attention blend', 'dcrnn': 'DCRNN',
-         'gwnet': 'Graph WaveNet', 'ridge': 'ridge'}
+         'gwnet': 'Graph WaveNet', 'ridge': 'ridge', 'hv2': 'hybrid ST-PIGNN v2 (on LightGBM)',
+         'hv2_local': 'hybrid v2, local graph only', 'hattn': 'hybrid attention (on LightGBM)'}
 BASELINES = ['v1', 'attn', 'lgbm', 'blend', 'dcrnn', 'gwnet', 'ridge']
 
 
@@ -64,6 +65,10 @@ def cells(model, h):
         from train_v2 import TRAIN2, cell_name, chosen
         c = chosen()[h]; lb, lr = c['lookback'], c['learning_rate']
         return (lambda: AttentionContext(h, lb)), [TRAIN2/('grid' if s == 11 else 'seeds')/cell_name(h, lb, lr, s) for s in SEEDS]
+    if model in ('hv2', 'hv2_local', 'hattn'):
+        from hybrid import HybridContext, cell_dir, chosen as hchosen
+        c = hchosen()[h]; lr, dim = c['learning_rate'], c['dim']
+        return (lambda: HybridContext(h, model, dim)), [cell_dir(model, h, lr, dim, s) for s in SEEDS]
     if model in ('dcrnn', 'gwnet'):
         lr = _json(RUNS/'st_baselines_grid_selection.json')['selected'][model][str(h)]
         T = DATA/'training_st'
@@ -71,7 +76,9 @@ def cells(model, h):
     raise ValueError(model)
 
 
-NEURAL = ['v2', 'v2_local', 'v1', 'attn', 'dcrnn', 'gwnet']
+NEURAL = ['v2', 'v2_local', 'v1', 'attn', 'dcrnn', 'gwnet'] + (['hv2', 'hv2_local', 'hattn'] if (RUNS/'hybrid_grid_selection.json').exists() else [])
+CANDIDATES = [m for m in ('hv2', 'hv2_local', 'hattn', 'v2', 'v2_local') if m in NEURAL]
+ALL = CANDIDATES + ['v1', 'attn', 'lgbm', 'dcrnn', 'gwnet']
 
 
 def pred_file(split, model, h, seed):
@@ -81,6 +88,8 @@ def pred_file(split, model, h, seed):
 def predict(split, models):
     if split == 'test' and not SELECTION.exists():
         sys.exit(f'2026 is locked until {SELECTION} is committed')
+    if split == 'test' and any(m.startswith('h') for m in models):
+        assert all(pred_file('test', 'lgbm', h, s).exists() for h in HORIZONS for s in SEEDS), 'run lgbm.py --split test first'
     frozen = _json(SELECTION) if split == 'test' else None
     for model in models:
         for h in HORIZONS:
@@ -146,7 +155,7 @@ def mae(e):
 def table(split, weights=None):
     rows = {}
     for h in HORIZONS:
-        e, info = common(split, h, ['v2', 'v2_local', 'v1', 'attn', 'lgbm', 'dcrnn', 'gwnet'])
+        e, info = common(split, h, ALL)
         if weights is None:
             curve = {w: mae(blend(e, w)) for w in WEIGHTS}
             w = min(curve, key=lambda k: (round(curve[k], 6), abs(k - 0.5)))
@@ -162,7 +171,7 @@ def table(split, weights=None):
 def select(write):
     rows = table('validation')
     print('| Model | ' + ' | '.join(f'{h} h' for h in HORIZONS) + ' |')
-    for m in ['v2', 'v2_local'] + BASELINES:
+    for m in CANDIDATES + BASELINES:
         print(f'| {NAMES[m]} | ' + ' | '.join(f"{rows[h]['mae'][m]:.3f}" for h in HORIZONS) + ' |')
     print('best baseline:', {h: rows[h]['best_baseline'] for h in HORIZONS})
     if not write:
@@ -182,7 +191,9 @@ def select(write):
                git_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
                note='Every choice below uses training and validation data only. No test-period value was read before this file.',
                array_sha256=LondonContext(1).array_sha256,
-               v2=_json(RUNS/'v2_grid_selection.json')['selected'], blend={str(h): dict(lgbm_weight=rows[h]['blend_lgbm_weight'])
+               v2=_json(RUNS/'v2_grid_selection.json')['selected'],
+               hybrid=_json(RUNS/'hybrid_grid_selection.json')['selected'] if 'hv2' in NEURAL else None,
+               primary_candidate='hv2' if 'hv2' in NEURAL else 'v2', blend={str(h): dict(lgbm_weight=rows[h]['blend_lgbm_weight'])
                                                                            for h in HORIZONS},
                best_baseline={str(h): rows[h]['best_baseline'] for h in HORIZONS},
                validation_mae={str(h): rows[h]['mae'] for h in HORIZONS}, checkpoints=ck)
@@ -196,17 +207,24 @@ def analyze(split):
     sel = _json(SELECTION) if SELECTION.exists() else None
     rows = table(split, {k: v['lgbm_weight'] for k, v in sel['blend'].items()} if sel else None)
     best = {h: (sel['best_baseline'][str(h)] if sel else rows[h]['best_baseline']) for h in HORIZONS}
-    fams = {'v2 vs best baseline (primary)': None} | {f'v2 vs {NAMES[b]}': b for b in BASELINES} | {'v2 vs local-only control': 'v2_local'}
+    P = 'hv2' if 'hv2' in NEURAL else 'v2'
+    fams = {f'{NAMES[P]} vs best baseline (primary)': (P, None)}
+    if P == 'hv2':
+        fams |= {'ST-PIGNN v2 alone vs best baseline (pre-registered claim)': ('v2', None),
+                 'hybrid v2 vs hybrid local-only control': ('hv2', 'hv2_local'), 'hybrid v2 vs hybrid attention control': ('hv2', 'hattn')}
+    fams |= {f'{NAMES[P]} vs {NAMES[b]}': (P, b) for b in BASELINES} | {'v2 alone vs local-only control': ('v2', 'v2_local')}
     out = {}
-    for fam, b in fams.items():
+    es = {}
+    for h in HORIZONS:
+        es[h], _ = common(split, h, ALL); es[h]['blend'] = blend(es[h], rows[h]['blend_lgbm_weight'])
+    for fam, (a, b) in fams.items():
         res = []
         for h in HORIZONS:
-            e, _ = common(split, h, ['v2', 'v2_local', 'v1', 'attn', 'lgbm', 'dcrnn', 'gwnet'])
-            e['blend'] = blend(e, rows[h]['blend_lgbm_weight'])
-            bb = b or best[h]; A, B = e['v2'], e[bb]
+            e = es[h]
+            bb = b or best[h]; A, B = e[a], e[bb]
             r = paired(A['t'], A['y'], A['pred'], B['pred'])
             mb = mae(B)
-            r.update(horizon=h, a=NAMES['v2'], b=NAMES[bb], seeds_better=int(sum(np.abs(p - A['y']).mean() < mb for p in A['seed_preds'])))
+            r.update(horizon=h, a=NAMES[a], b=NAMES[bb], seeds_better=int(sum(np.abs(p - A['y']).mean() < mb for p in A['seed_preds'])))
             res.append(r)
         holm(res)
         for r in res:
@@ -215,10 +233,10 @@ def analyze(split):
     city = 'Bengaluru' if PROTOCOL == 'v4_blr' else 'London'
     title = {'validation': 'validation (selection data)', 'test': 'TEST, scored once'}[split]
     md = [f'# Protocol v4, {city}: {title}', '', 'MAE in µg/m³, 5-seed ensembles on the station-hours every model scores. '
-          'A − B < 0 means ST-PIGNN v2 is better. CI: 7-day block bootstrap; p: sign-flip, Holm over the 5 horizons. '
-          '"A better" needs CI < 0, Holm p < 0.05 and 5/5 v2 seeds better than the baseline ensemble.', '',
+          'A − B < 0 means model A (named in each section) is better. CI: 7-day block bootstrap; p: sign-flip, Holm over the 5 horizons. '
+          '"A better" needs CI < 0, Holm p < 0.05 and 5/5 seeds of A better than the B ensemble.', '',
           '## MAE by model', '', '| Model | ' + ' | '.join(f'{h} h' for h in HORIZONS) + ' |', '|---|' + '---|'*len(HORIZONS)]
-    for m in ['v2', 'v2_local'] + BASELINES:
+    for m in CANDIDATES + BASELINES:
         md.append(f'| {NAMES[m]} | ' + ' | '.join(f"{rows[h]['mae'][m]:.3f}" for h in HORIZONS) + ' |')
     md += ['', f"Pairs per horizon: {', '.join(str(rows[h]['common_pairs']) for h in HORIZONS)}."]
     for fam, res in out.items():
