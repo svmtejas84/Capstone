@@ -1,0 +1,22 @@
+{
+ "horizon": 6,
+ "threads": 8,
+ "n_train": 1103949,
+ "n_validation": 188999,
+ "tabular_features_s": 14.214597553014755,
+ "dn_context_s": 2.9754843413829803,
+ "dn_features_s": 3.983751591295004,
+ "dn_features_us_per_pair": 3.081138291172579,
+ "lgbm": {
+  "fit_s": 43.01448521763086,
+  "trees": 573,
+  "predict_ms_per_1000_1thread": 46.22258243540279,
+  "n_features": 84
+ },
+ "dngbm": {
+  "fit_s": 41.00500859133899,
+  "trees": 523,
+  "predict_ms_per_1000_1thread": 37.53190526835552,
+  "n_features": 90
+ }
+}

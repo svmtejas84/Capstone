@@ -14,9 +14,10 @@ The conference paper introduced ST-PIGNN v1, the leakage-safe protocol and a Lon
 - comparisons with LightGBM, cross-station attention, DCRNN and Graph WaveNet;
 - untouched 2026 tests in both cities;
 - the pre-registered 2019–2021 confirmation;
-- the explanation of the new models.
+- the explanation of the new models;
+- the DN feature ablation, the per-station and pollution-regime analysis of the gain, and the cost and practical-guidance analysis.
 
-No figure from the conference paper is reused. The only result shared with it is the ST-PIGNN v1 rows of the London 2025 table, and the manuscript marks them as such. We can provide the conference manuscript to the editor and reviewers on request.
+No figure from the conference paper is reused. Three of its results are summarised, with citation, in the development-findings section, because they motivated the new methods: the 15-method Bengaluru benchmark on an earlier, exploratory test period (Table 9, adapted from the conference paper's Table I), the design-choice contrasts for ST-PIGNN v1 (Table 10, adapted from its Table III), and the ST-PIGNN v1 rows of the London 2025 table (Table 11), and the v1-versus-ridge differences of its 2024 test, quoted in the text. Each is labelled "adapted from" the conference paper, and none is presented as a new result. We can provide the conference manuscript to the editor and reviewers on request.
 
 The manuscript has not been published elsewhere and is not under consideration by another journal.
 

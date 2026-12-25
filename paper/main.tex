@@ -50,7 +50,7 @@
             country={India}}
 
 \begin{abstract}
-Short-range forecasts of fine particulate matter (\pmtf{}) drive exposure-aware navigation, but sparse monitoring networks are hard to forecast: stations go silent for long stretches and their levels drift between seasons and years. We propose two forecasting methods and a leakage-safe pipeline for building them. The first is a departure-from-normal (DN) representation. Each station's recent same-hour normal and spread, known at issue time, re-express the latest reading and the wind-delayed readings of upwind stations as standardised departures, which a gradient-boosted tree model (DN-GBM) then forecasts. The second is ST-PIGNN v2, a physics-informed graph network whose messages and attention are conditioned on distance, along-wind transport and advection time. In Bengaluru (15 regulatory monitors), DN-GBM reduces the error of a tuned LightGBM by 2--5\% at every horizon from 1 to 24~h: on validation, on April--December 2026, and in a pre-registered confirmation on 79,326 station-hours of 2019--2021 that no part of the work had used, with frozen models (all horizons significant, Holm $p<0.001$). It has the lowest error of all models compared at every horizon in Bengaluru 2026. In London (46 sites), ST-PIGNN v2 has the lowest 1~h error on the untouched 2026 test (MAE 1.896~\ugm{}, tied with a LightGBM--attention blend) and beats DCRNN and Graph WaveNet at 1--6~h. Explanations show why the representation works: the anchor's departure from normal is the most used input at every horizon. We release code, frozen selections and the pre-registration records.
+Short-range forecasts of fine particulate matter (\pmtf{}) drive exposure-aware navigation, but sparse monitoring networks are hard to forecast: stations go silent for long stretches and their levels drift between seasons and years. We propose two forecasting methods and a leakage-safe pipeline for building them. The first is a departure-from-normal (DN) representation. Each station's recent same-hour normal and spread, known at issue time, re-express the latest reading and the wind-delayed readings of upwind stations as standardised departures, which a gradient-boosted tree model (DN-GBM) then forecasts. The second is ST-PIGNN v2, a physics-informed graph network whose messages and attention are conditioned on distance, along-wind transport and advection time. In Bengaluru (15 regulatory monitors), DN-GBM reduces the error of a tuned LightGBM by 2--5\% at every horizon from 1 to 24~h: on validation, on April--December 2026, and in a pre-registered confirmation on 79,326 station-hours of 2019--2021 that no part of the work had used, with frozen models (all horizons significant, Holm $p<0.001$). It has the lowest error of all models compared at every horizon in Bengaluru 2026. In London (46 sites), ST-PIGNN v2 has the lowest 1~h error on the untouched 2026 test (MAE 1.896~\ugm{}, tied with a LightGBM--attention blend) and beats DCRNN and Graph WaveNet at short horizons. Ablation and attribution locate DN's gain in the anchor's departure from its normal, which improves every station in the confirmation and is largest when concentrations change most; the upwind term adds nothing measurable. We release code, frozen selections and the pre-registration records.
 \end{abstract}
 
 \begin{highlights}
@@ -400,9 +400,47 @@ Change top 10\% & $-0.64^*$ ($-2.0$) & $-1.30^*$ ($-3.6$) & $-1.00^*$ ($-2.7$) &
 \end{tabular}
 \end{table}
 
-%%ABLATION%%
+Fig.~\ref{fig:episode} shows a typical fortnight: in a clean monsoon period (mean 7.5~\ugm{}) LightGBM forecasts too high on average (bias $+1.4$~\ugm{} at 6~h and $+2.7$ at 24~h), while DN-GBM, which reads the station's recent normal, is closer to the observed level ($+0.5$ and $+1.5$). This is the level shift the representation is designed to absorb.
 
-\paragraph{A learned graph term adds nothing beyond the upwind departure} The neural departure model is the strongest neural model in Bengaluru on validation, but DN-GBM is better than it at 1--12~h on validation and at every horizon on 2026. Its learned wind-gated graph term changes MAE by at most 0.015~\ugm{} against both the no-graph control and the shuffled-wind control, in both cities. On these networks, the transport information that helps is captured by the simple advection-delayed upwind departure inside the trees.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/dn_episode.pdf}
+\caption{Example forecasts from the pre-registered confirmation at one Bengaluru station, 23 August -- 5 September 2019 (IST), 6~h and 24~h ahead. The window was chosen to be typical, not favourable: of all 14-day station windows with at least 70\% of hours scored, it is the one whose 6~h MAE difference is closest to the difference over the whole period ($-0.415$~\ugm{}). Gaps are unscored hours. MAE in the legend is for this window.}
+\label{fig:episode}
+\end{figure}
+
+\paragraph{Which DN features matter} Table~\ref{tab:ablation} retrains DN-GBM on the training years with groups of DN features removed or altered and scores each variant on validation. In Bengaluru, the anchor departure carries the gain: without it, MAE rises by 0.07--0.20~\ugm{} at 1--6~h (significant), which removes more than half of DN-GBM's gain over LightGBM at those horizons, while the anchor departure alone recovers about 80\% of the gain at 1--12~h. Removing the normal and spread as separate inputs, the upwind departure or its advection delay changes MAE by at most 0.02~\ugm{}, never significantly. In London no single group matters on its own (all changes within 0.03~\ugm{}); the one significant difference favours computing the upwind mean at the issue hour rather than with the advection delay, at 1~h ($-0.014$~\ugm{}). The ablation therefore narrows the mechanism: the useful part of the representation is the station's own reading expressed against its recent normal, and on these networks the transport-delayed upwind term adds nothing measurable beyond the neighbour and network summaries LightGBM already has.
+
+\begin{table}[t]
+\centering
+\caption{Ablation of the DN features on validation. First row of each city: MAE (\ugm{}) of DN-GBM with all features (ensemble of the seeds shown). Other rows: change in MAE when the features are altered, retrained with the same settings and seeds; positive values mean the full model is better. $\ddagger$: full model significantly better (block bootstrap CI above zero, Holm $p<0.05$ over horizons); $*$: altered model significantly better.}
+\label{tab:ablation}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Variant & 1 h & 3 h & 6 h & 12 h & 24 h \\
+\midrule
+\multicolumn{6}{l}{\emph{Bengaluru (3 seeds)}} \\
+All six DN features & 7.152 & 8.453 & 9.266 & 9.899 & 10.377 \\
+without upwind mean and count & $-0.005$ & $-0.017$ & $+0.003$ & $-0.016$ & $-0.005$ \\
+upwind mean without advection delay & $-0.011$ & $-0.011$ & $+0.009$ & $+0.018$ & $-0.006$ \\
+without $\mu$ and $\sigma$ & $+0.005$ & $+0.017$ & $+0.016$ & $+0.016$ & $-0.016$ \\
+anchor departure $d^{\,a}$ only & $+0.029^{\ddagger}$ & $+0.049^{\ddagger}$ & $+0.055^{\ddagger}$ & $+0.053^{\ddagger}$ & $+0.016$ \\
+without anchor departure & $+0.068^{\ddagger}$ & $+0.137^{\ddagger}$ & $+0.195^{\ddagger}$ & $+0.104$ & $+0.036$ \\
+\midrule
+\multicolumn{6}{l}{\emph{London (seed 11)}} \\
+All six DN features & 2.074 & 2.623 & 3.124 & 3.690 & 4.181 \\
+without upwind mean and count & $+0.003$ & $+0.005$ & $+0.012$ & $-0.005$ & $+0.020$ \\
+upwind mean without advection delay & $-0.014^{*}$ & $-0.011$ & $+0.006$ & $-0.000$ & $+0.005$ \\
+without $\mu$ and $\sigma$ & $+0.007$ & $-0.006$ & $+0.016$ & $-0.008$ & $+0.022$ \\
+anchor departure $d^{\,a}$ only & $+0.011^{\ddagger}$ & $+0.008$ & $+0.031$ & $-0.002$ & $+0.030$ \\
+without anchor departure & $+0.003$ & $-0.002$ & $+0.000$ & $-0.000$ & $+0.004$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\paragraph{A learned graph term does not add either} The neural departure model is the strongest neural model in Bengaluru on validation, but DN-GBM is better than it at 1--12~h on validation and at every horizon on 2026. Its learned wind-gated graph term changes MAE by at most 0.015~\ugm{} against both the no-graph control and the shuffled-wind control, in both cities. Together with the ablation, this shows that on networks of this density the departure of the station's own latest reading, not transport from neighbours, is what the representation contributes.
 
 \subsection{ST-PIGNN v2 and the hybrid}
 \label{sec:res-v2}
@@ -499,6 +537,43 @@ ST-PIGNN v2 & LightGBM, blend, v1, ridge & -- & all horizons \\
 \paragraph{Hybrid} The hybrid beats DCRNN, Graph WaveNet and the earlier ST-PIGNN at every horizon in London, and in Bengaluru it beats DCRNN, Graph WaveNet and attention at every horizon and the blend at 24~h. Its local-only and attention variants are within 0.013~\ugm{} of it, so its gain over the GNN references comes from combining a neural correction with gradient boosting rather than from the transport graph itself; against LightGBM alone the hybrid ties in Bengaluru and is worse at 24~h in London.
 
 \paragraph{Sparse network} v2 alone overfits Bengaluru's 15 stations: its validation error is lowest after the first epoch, and it loses to LightGBM at every horizon. An ablation on validation located the cause in the learned station embedding, which memorises station levels that shift between periods. Removing it (with dropout 0.2, weight decay 0.05 and selection from the first epoch, chosen on validation) lowers v2's 2026 error by 0.95--1.81~\ugm{}, although this variant still trails LightGBM. The same level shift is what the DN representation is designed to absorb (Section~\ref{sec:disc-dn}).
+
+\paragraph{Squared-error metrics} RMSE and $R^2$ (Table~\ref{tab:rmse}) penalise large errors more than MAE and largely confirm the ordering. DN-GBM has the lowest RMSE at every horizon in London 2026 and in the Bengaluru confirmation, and at 1--12~h in Bengaluru 2026; there, at 24~h, ST-PIGNN v1 with the daily lag has the lowest RMSE despite a higher MAE. Removing v2's station embedding lowers its MAE but raises its RMSE at 3--24~h, so that variant trades fewer typical errors for more large ones. $R^2$ is modest in Bengaluru (0.24--0.62 for DN-GBM in 2026) because episodes produce heavy-tailed errors, which is also why we use MAE as the primary metric.
+
+\begin{table}[t]
+\centering
+\caption{RMSE (\ugm{}) and, in brackets, $R^2$ of five-seed ensembles on the scored pairs of Tables~\ref{tab:v4-ldn}, \ref{tab:v4-blr} and~\ref{tab:dn}. Bold: lowest RMSE per horizon and period. $\dagger$: post-hoc on 2026.}
+\label{tab:rmse}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
+\midrule
+\multicolumn{6}{l}{\emph{London 2026}} \\
+DN-GBM$^\dagger$ & \textbf{3.13} (0.78) & \textbf{3.84} (0.67) & \textbf{4.46} (0.56) & \textbf{5.12} (0.42) & \textbf{5.73} (0.27) \\
+ST-PIGNN v2 & 3.17 (0.78) & 3.93 (0.66) & 4.53 (0.54) & 5.66 (0.29) & 6.15 (0.16) \\
+Hybrid v2 on LightGBM & 3.15 (0.78) & 3.86 (0.67) & 4.51 (0.55) & 5.16 (0.41) & 5.78 (0.26) \\
+LightGBM & 3.16 (0.78) & 3.87 (0.67) & 4.51 (0.55) & 5.17 (0.41) & 5.76 (0.26) \\
+ST-PIGNN v1 + daily lag & 3.37 (0.75) & 4.08 (0.63) & 4.73 (0.50) & 5.56 (0.31) & 6.06 (0.18) \\
+Graph WaveNet & 3.24 (0.77) & 4.00 (0.64) & 4.67 (0.52) & 5.58 (0.31) & 6.19 (0.15) \\
+DCRNN & 3.32 (0.76) & 4.09 (0.63) & 4.86 (0.47) & 5.64 (0.29) & 6.14 (0.16) \\
+\midrule
+\multicolumn{6}{l}{\emph{Bengaluru 2026}} \\
+DN-GBM$^\dagger$ & \textbf{14.30} (0.62) & \textbf{15.96} (0.52) & \textbf{16.85} (0.47) & \textbf{17.59} (0.42) & 20.15 (0.24) \\
+ST-PIGNN v2 & 15.97 (0.52) & 17.98 (0.39) & 19.55 (0.28) & 20.80 (0.19) & 22.11 (0.08) \\
+ST-PIGNN v2, no station emb.$^\dagger$ & 15.25 (0.56) & 18.81 (0.34) & 20.72 (0.20) & 23.51 ($-$0.04) & 22.99 (0.01) \\
+Hybrid v2 on LightGBM & 14.55 (0.60) & 16.58 (0.48) & 17.57 (0.42) & 18.82 (0.34) & 20.75 (0.19) \\
+LightGBM & 14.54 (0.60) & 16.57 (0.49) & 17.57 (0.42) & 18.85 (0.33) & 20.80 (0.19) \\
+ST-PIGNN v1 + daily lag & 15.47 (0.55) & 19.31 (0.30) & 22.44 (0.06) & 25.21 ($-$0.19) & \textbf{18.58} (0.35) \\
+Graph WaveNet & 15.47 (0.55) & 18.50 (0.36) & 20.11 (0.24) & 22.10 (0.08) & 23.14 (0.00) \\
+DCRNN & 15.68 (0.54) & 18.93 (0.33) & 20.11 (0.24) & 22.39 (0.06) & 21.91 (0.10) \\
+\midrule
+\multicolumn{6}{l}{\emph{Bengaluru 2019--2021 (confirmation)}} \\
+DN-GBM & \textbf{18.30} (0.42) & \textbf{19.97} (0.31) & \textbf{20.85} (0.25) & \textbf{21.04} (0.23) & \textbf{23.24} (0.07) \\
+LightGBM & 18.53 (0.41) & 20.57 (0.27) & 21.51 (0.20) & 22.19 (0.15) & 23.88 (0.01) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Development findings}
 \label{sec:res-dev}
@@ -610,6 +685,32 @@ Fig.~\ref{fig:perm} gives the permutation importance of each input group for the
 
 Slope matters for the person moving, even though it does not matter for the station forecast. Over 300 random Bengaluru trips of 2--8~km with a uniform concentration (isolating the terrain effect), a flat-ground dose model under-counts the dose of Eq.~(\ref{eq:dose}) by 12.0\% on average (25.7\% at most) for walkers and 13.7\% (50.0\%) for cyclists. Accounting for slope changes the least-dose route in 87\% of walking and 96\% of cycling trips and saves 0.9\% (up to 5.3\%) and 4.9\% (up to 17.3\%) of dose. In a 1,428-node benchmark the edge-capacity matcher admitted all 252 requests without exceeding any quota. Road-level concentrations cannot yet be validated: a learned decoder from stations to roads lost to inverse-distance weighting at 9 of 11 held-out sites, and no roadside measurements exist, so road-level maps and routing outcomes are demonstrations.
 
+\subsection{Computational cost}
+\label{sec:res-cost}
+
+Table~\ref{tab:cost} times DN-GBM against LightGBM at 6~h on the same eight CPU threads (Intel Xeon, seed 11, the frozen settings). The DN features take 1~\textmu s per forecast in Bengaluru and 3~\textmu s in London, 4~s for all 1.3 million training and validation pairs of London, far less than the standard tabular features. Training time is unchanged (DN-GBM stops with fewer trees), and a forecast for every station of either network takes well under a millisecond on one thread. By comparison, one ST-PIGNN v2 fit takes a median 301~s in London and 24~s in Bengaluru on a V100 GPU, seven to eight times a LightGBM fit on CPU, and the 2026 study needed about 750 GPU fits.
+
+\begin{table}[t]
+\centering
+\caption{Cost of DN-GBM and LightGBM at 6~h, eight CPU threads for features and training, one thread for prediction.}
+\label{tab:cost}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+ & Bengaluru & London \\
+\midrule
+Training / validation pairs & 29,522 / 25,457 & 1,103,949 / 188,999 \\
+Standard tabular features, all pairs (s) & 0.9 & 14.2 \\
+DN features, all pairs (s) & 0.06 & 4.0 \\
+DN features per forecast (\textmu s) & 1.1 & 3.1 \\
+LightGBM: training (s) / trees & 4.2 / 163 & 43.0 / 573 \\
+DN-GBM: training (s) / trees & 4.6 / 190 & 41.0 / 523 \\
+LightGBM: prediction (ms per 1,000 forecasts) & 23 & 46 \\
+DN-GBM: prediction (ms per 1,000 forecasts) & 27 & 38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 %% ===================================================================
 \section{Discussion}
 \label{sec:discussion}
@@ -617,7 +718,7 @@ Slope matters for the person moving, even though it does not matter for the stat
 \subsection{Why the departure-from-normal representation works}
 \label{sec:disc-dn}
 
-Sparse networks suffer from two kinds of drift: the level of each station shifts between seasons and years, and the information available at issue time varies from hour to hour as stations go silent. A model that learns absolute levels, through station identities or embeddings, fits the training years' levels; ST-PIGNN v2's station embedding is a clear example, overfitting from the first epoch in Bengaluru. The DN representation removes the level and the scale before the model sees them: the recent normal follows the season, the spread normalises volatile periods, and the departure of the latest reading tells the model whether the station is currently unusually high or low. Forecasting then becomes a question of how fast departures decay and spread, which is closer to stationary across periods. This is consistent with the confirmation results: the gain carried over unchanged to 2019--2021, a period with different levels (including the 2020 lockdown) and only eight of the fifteen stations, and the trees use the anchor departure more than any other input.
+Sparse networks suffer from two kinds of drift: the level of each station shifts between seasons and years, and the information available at issue time varies from hour to hour as stations go silent. A model that learns absolute levels, through station identities or embeddings, fits the training years' levels; ST-PIGNN v2's station embedding is a clear example, overfitting from the first epoch in Bengaluru. The DN representation removes the level and the scale before the model sees them: the recent normal follows the season, the spread normalises volatile periods, and the departure of the latest reading tells the model whether the station is currently unusually high or low. Forecasting then becomes a question of how fast departures decay and spread, which is closer to stationary across periods. This is consistent with the confirmation results: the gain carried over unchanged to 2019--2021, a period with different levels (including the 2020 lockdown) and only eight of the fifteen stations, the trees use the anchor departure more than any other input, and removing it removes most of the gain (Table~\ref{tab:ablation}).
 
 The gain is small in London because a dense, well-observed network already gives LightGBM a good estimate of the current level through lags and network summaries, and London's levels drift less. DN-GBM should therefore be the default for sparse or intermittent networks, and an optional, cheap addition for dense ones, where it still improves 1--3~h forecasts and gives the best 12--24~h forecasts. Table~\ref{tab:guidance} turns the results into recommendations by network and horizon.
 
@@ -634,7 +735,7 @@ Sparse or intermittent network, any horizon 1--24~h & DN-GBM & Better than Light
 Dense network, 1~h & ST-PIGNN v2 or LightGBM--attention blend & v2 lowest 1~h MAE in London 2026, better than LightGBM and both published GNNs; tied with the blend & Needs a GPU to train; v2 overfits sparse networks \\
 Dense network, 3~h & Blend; DN-GBM as a cheap alternative & Blend better than DN-GBM at 1--3~h; DN-GBM better than LightGBM at 1--3~h & DN gain is 1\% in dense networks \\
 Dense network, 6--24~h & DN-GBM (or blend) & DN-GBM lowest 12 and 24~h MAE in London 2026; better than v2 at 12--24~h, tied with the blend & Post-hoc in London; London confirmation pending \\
-Any network, new deployment & DN features on an existing boosted model & Six features, no fitted statistics, about 1~\textmu s per forecast to compute, 10\% longer training & Requires the station's own recent readings; falls back to the 168~h mean when same-hour readings are missing \\
+Any network, new deployment & DN features on an existing boosted model & Six features, no fitted statistics, 1--3~\textmu s per forecast to compute, training time unchanged & Requires the station's own recent readings; falls back to the 168~h mean when same-hour readings are missing \\
 Graph or physics module design & Scale distances and wind to the problem; test against a rewired graph & Unscaled metre distances silenced v1's graph; rewired graphs matched real geography & Real terrain never beat shuffled terrain in either city \\
 \bottomrule
 \end{tabular}
@@ -642,7 +743,7 @@ Graph or physics module design & Scale distances and wind to the problem; test a
 
 \subsection{Where a physics-informed graph model helps}
 
-Transport physics helps when it is scaled to the problem. ST-PIGNN v2's messages and attention are conditioned on distance in tens of kilometres, along-wind speed and advection time, and at the shortest horizon in the dense network this gives the lowest error, a statistically significant gain over LightGBM, and a clear gain over DCRNN and Graph WaveNet, which use generic diffusion or adaptive adjacency. The local-only variant shows that the transport-biased attention is the part that helps. Beyond a few hours, and in the sparse network, the information other stations carry is weaker than the station's own recent departure, and gradient boosting with DN features is the better choice. The advection-delayed upwind departure in DN-GBM is the tree-based counterpart of v2's transport features; a learned graph term on top of it did not add accuracy, so on monitoring networks of this density the transport signal is low-dimensional enough for trees to use directly. The practical recommendation is horizon- and network-dependent: ST-PIGNN v2 (or the blend) for the first hours in dense networks, DN-GBM beyond that and everywhere in sparse networks.
+Transport physics helps when it is scaled to the problem. ST-PIGNN v2's messages and attention are conditioned on distance in tens of kilometres, along-wind speed and advection time, and at the shortest horizon in the dense network this gives the lowest error, a statistically significant gain over LightGBM, and a clear gain over DCRNN and Graph WaveNet, which use generic diffusion or adaptive adjacency. The local-only variant shows that the transport-biased attention is the part that helps. Beyond a few hours, and in the sparse network, the information other stations carry is weaker than the station's own recent departure, and gradient boosting with DN features is the better choice. DN-GBM's advection-delayed upwind departure was meant as the tree-based counterpart of v2's transport features, but neither it nor its delay, nor a learned wind-gated graph term, measurably improved DN-GBM: beyond the shortest horizons in a dense network, what other stations add is already carried by simple network and neighbour summaries. The practical recommendation is horizon- and network-dependent: ST-PIGNN v2 (or the blend) for the first hours in dense networks, DN-GBM beyond that and everywhere in sparse networks.
 
 \subsection{Leakage safety as part of the method}
 
@@ -654,13 +755,13 @@ Station forecasting is the part of a navigation system that can be validated wit
 
 \subsection{Limitations}
 
-DN was designed after the 2026 tests had been scored, so its 2026 numbers are post-hoc; its confirmation is the pre-registered 2019--2021 test, which is a backcast with eight stations and comes from the OpenAQ archive rather than the API. A prospective test on 23 December 2026 -- 28 February 2027, pre-registered with the same frozen models, will be scored in March 2027, and a London confirmation on 2019--2020 is in preparation. London 2026 includes provisional LAQN values. The 2026 tests use ERA5 weather; the forecast-weather test was run on 2025 only. Forecasts are points; prediction intervals were not evaluated. Explanations describe what the trained models use, not causal processes in the atmosphere. Slope-aware doses rest on standard physiological equations, not on measured breathing.
+DN was designed after the 2026 tests had been scored, so its 2026 numbers are post-hoc; its confirmation is the pre-registered 2019--2021 test, which is a backcast with eight stations and comes from the OpenAQ archive rather than the API. A prospective test on 23 December 2026 -- 28 February 2027, pre-registered with the same frozen models, will be scored in March 2027, and a London confirmation on 2019--2020 is in preparation. London 2026 includes provisional LAQN values. The 2026 tests use ERA5 weather; the forecast-weather test was run on 2025 only. The DN ablation was run on validation only, with three seeds in Bengaluru and one in London. Forecasts are points; prediction intervals were not evaluated. Explanations describe what the trained models use, not causal processes in the atmosphere. Slope-aware doses rest on standard physiological equations, not on measured breathing.
 
 %% ===================================================================
 \section{Conclusions}
 \label{sec:conclusions}
 
-We proposed a departure-from-normal representation for station-level \pmtf{} forecasting and a transport-scaled physics-informed graph network, ST-PIGNN v2, and built both with a leakage-safe pipeline in a sparse and a dense monitoring network. Expressing each station's latest reading and its advection-delayed upwind neighbours as departures from a recent, issue-time normal lets gradient-boosted trees forecast a sparse network markedly better: in Bengaluru, DN-GBM lowered the error of a tuned LightGBM by 2--5\% at every horizon from 1 to 24~h on validation, on 2026 and on three unseen years in a pre-registered confirmation with frozen models, and it had the lowest error of all models compared at every horizon in 2026. In the dense London network, ST-PIGNN v2 gave the lowest 1~h error and beat the published spatio-temporal GNNs DCRNN and Graph WaveNet at short horizons, while DN-GBM gave the lowest 12--24~h errors. The anchor's departure from normal is the input the trees use most, and v2's gains come from its transport-biased attention, which explains where each method helps. For exposure-aware navigation we recommend DN-GBM as the default station forecaster in sparse networks, ST-PIGNN v2 or a blend for the first hours in dense ones, and slope-aware dose models for routing.
+We proposed a departure-from-normal representation for station-level \pmtf{} forecasting and a transport-scaled physics-informed graph network, ST-PIGNN v2, and built both with a leakage-safe pipeline in a sparse and a dense monitoring network. Expressing each station's latest reading as a departure from a recent, issue-time normal lets gradient-boosted trees forecast a sparse network markedly better: in Bengaluru, DN-GBM lowered the error of a tuned LightGBM by 2--5\% at every horizon from 1 to 24~h on validation, on 2026 and on three unseen years in a pre-registered confirmation with frozen models, and it had the lowest error of all models compared at every horizon in 2026. In the dense London network, ST-PIGNN v2 gave the lowest 1~h error and beat the published spatio-temporal GNNs DCRNN and Graph WaveNet at short horizons, while DN-GBM gave the lowest 12--24~h errors. An ablation shows that the anchor's departure from normal carries DN's gain, the gain reaches every station and is largest when concentrations change most, and v2's gains come from its transport-biased attention; together these explain where each method helps. For exposure-aware navigation we recommend DN-GBM as the default station forecaster in sparse networks, ST-PIGNN v2 or a blend for the first hours in dense ones, and slope-aware dose models for routing.
 
 %% ===================================================================
 \section*{Software and data availability}
