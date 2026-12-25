@@ -59,4 +59,13 @@ Nobody reads a forward-window value before then: no plots, no summaries, no part
 
 ## Amendments
 
-(none)
+**1 (25 Dec 2026, before any forward-window value was read): stricter p value and the London raw files.**
+* A dry run on 1-22 Dec 2026 (already scored in v4) showed that with few weekly blocks the Monte Carlo sign-flip p
+  of `analyze.paired` can come out near 0 when every block has the same sign, because the all-positive pattern can
+  miss the observed value by rounding. For the forward test the scoring script also computes the exact sign-flip p
+  over every block sign pattern, and the rule uses the larger of the two before Holm. With about 10 blocks the
+  smallest possible exact p is 2/1024, so a horizon can still pass after Holm.
+* London rows up to the end of the 6 Dec 2026 LAQN files come from those files (the ones v4 used); the new pull only
+  adds later hours (`pipeline/forward_data.py`). The rebuilt 15 Jan - 31 Oct 2026 rows must equal v4's exactly.
+* One command does everything: `bash london/model/run_forward.sh` (it refuses to run before 10 March 2027);
+  `--dry-run` exercises the same chain on already-scored data.
