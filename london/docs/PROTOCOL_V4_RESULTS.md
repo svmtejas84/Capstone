@@ -184,3 +184,27 @@ In sparse Bengaluru, giving LightGBM each station's recent normal, spread and th
 error by 2–5% at every horizon, on validation and again on 2026. Bengaluru 2026 MAE becomes 6.054 / 7.178 / 7.852 /
 8.463 / 9.281, the best of any model there. The 2026 numbers are post-hoc, so this needs a new untouched period
 before it can be claimed as confirmed.
+
+## Confirmation on untouched years: the backcast (pre-registered, scored once)
+
+Tejas asked for a result that is not post-hoc. No period after 22 Dec 2026 exists yet, so the untouched data are the
+years before training: Bengaluru 2019–2021 and London 2019–2020. `docs/PROTOCOL_V4_BACKCAST.md` fixed the test
+(commit 92aa49b) before any of those values was used. Both models are the frozen protocol v4 boosters (hashes
+recorded, no retraining), and every scaling statistic is the v4 training fit. Rebuilt validation predictions
+reproduce v4 exactly.
+
+**Bengaluru 2019-01-15 to 2021-12-30** (8 stations reporting, 79,326 station-hours per horizon;
+`results/protocol_v4_blr_bc/backcast.md`):
+
+| | 1 h | 3 h | 6 h | 12 h | 24 h |
+|---|---|---|---|---|---|
+| Persistence | 9.299 | 12.001 | 13.469 | 13.349 | 13.001 |
+| LightGBM | 8.002 | 9.471 | 10.285 | 10.830 | 11.727 |
+| LightGBM + departure features | 7.846 | 9.109 | 9.870 | 10.251 | 11.346 |
+| Difference | −0.156 ✓ | −0.362 ✓ | −0.415 ✓ | −0.580 ✓ | −0.382 ✓ |
+
+All five horizons pass the full rule (Holm p < 0.001, 5/5 seeds), and the gain holds in each year separately,
+2020 included. **The Bengaluru claim is confirmed:** the departure features improve LightGBM by 2–5% at every
+horizon on three untouched years. Caveats: this is a backcast (earlier than training, not later), only 8 of the 15
+stations existed then, and the station data come from the public OpenAQ archive (the API key was rejected on
+25 Dec 2026); the archive matches the API on 96.7% of the rows both hold.
