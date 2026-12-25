@@ -65,4 +65,11 @@ start of the scored period applies.
 
 ## Amendments
 
-(none)
+**1 (25 Dec 2026, before any London backcast value was used): London station data from a fresh LAQN pull.** The
+historical archive turned out to lack PM2.5 at several network stations (for example BL0 and BQ7; found from
+coverage counts). The London backcast therefore uses the pipeline's own LAQN fetch (`pipeline/laqn.py`, the source
+of the 2021+ data), for 2019 and 2020 and the 46 network stations (`pipeline/backcast_data.py`), with the v4
+cleaning (R and P accepted). Arrays: `model/build_arrays_backcast.py`, scaled with the v4 training statistics.
+
+**Result (Bengaluru, scored once on 25 Dec 2026):** A beats B at all 5 horizons
+(`results/protocol_v4_blr_bc/backcast.md`). The claim is confirmed for Bengaluru.
