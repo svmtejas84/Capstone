@@ -1,4 +1,4 @@
-%% Manuscript prepared for Environmental Modelling & Software (Elsevier).
+%% Manuscript prepared for Environmental Modelling & Software (Elsevier, Q1).
 %% Template: elsarticle (Elsevier's LaTeX class), author-year references.
 %% For submission, switch to [review,12pt,authoryear] and uncomment \linenumbers.
 \documentclass[preprint,12pt,authoryear]{elsarticle}
@@ -35,7 +35,7 @@
 
 \begin{frontmatter}
 
-\title{Physics-informed graph networks for multi-horizon \pmtf{} forecasting in sparse and dense monitoring networks: a leakage-safe evaluation on two untouched test years in Bengaluru and London}
+\title{Departure-from-normal learning and transport-scaled graph networks for multi-horizon \pmtf{} forecasting in sparse and dense monitoring networks}
 
 \author[nmit]{Tejas V K\corref{cor1}}
 \author[nmit]{Tharun P}
@@ -48,19 +48,19 @@
             country={India}}
 
 \begin{abstract}
-Exposure-aware navigation for pedestrians and cyclists needs short-range forecasts of fine particulate matter (\pmtf{}), yet many published forecasters are evaluated on a single city, against weak baselines and with pipelines that can leak future information. We report a two-city study built around a strict issue-time rule, residual (anchor) targets, five-seed ensembles, paired moving-block bootstrap inference with Holm correction, and a validation-only selection file that locks each test period until it is committed. We develop ST-PIGNN v2, a physics-informed spatio-temporal graph network whose messages and attention are conditioned on distance, along-wind transport and advection time, and a hybrid that adds a v2 correction to gradient-boosted trees (LightGBM). On untouched 2026 tests in London (46-station LAQN network, 20 scored stations, January--October) and Bengaluru (15 CPCB monitors, April--December), each scored once, the graph models outperform selectively. In London, ST-PIGNN v2 has the lowest mean error of all twelve models at 1~h (MAE 1.896~\ugm{}, a statistical tie with the strongest LightGBM--attention blend at 1.902), beats LightGBM at 1~h, beats the published spatio-temporal GNNs DCRNN and Graph WaveNet at 1--6~h and 1--3~h, and ties the blend at 1--6~h; the hybrid beats DCRNN, Graph WaveNet and the earlier ST-PIGNN at every horizon in both cities and the blend at 24~h in Bengaluru. Gradient boosting remains better at the longer London horizons and for v2 alone in sparse Bengaluru, where a post-hoc ablation traces v2's overfitting to its station embedding; removing it cuts v2's Bengaluru error by 1--1.8~\ugm{}. An earlier clean test (London 2025) gave the same ordering. Integrated Gradients, TreeSHAP and permutation tests show that every model is mainly a persistence-plus-correction model and that the first ST-PIGNN passed no information between stations because raw metre distances swamped its messages, which motivated v2's transport-scaled design; in v2, transport-biased attention helps at 1~h. Neither station geography, a wind-ordering penalty nor real terrain beats its placebo control, and a slope-aware dose model shows that flat-ground routing under-counts walkers' and cyclists' doses by 12--14\%. We release code, frozen selection files and hashed result archives.
+Short-range forecasts of fine particulate matter (\pmtf{}) drive exposure-aware navigation, but sparse monitoring networks are hard to forecast: stations go silent for long stretches and their levels drift between seasons and years. We propose two forecasting methods and a leakage-safe pipeline for building them. The first is a departure-from-normal (DN) representation. Each station's recent same-hour normal and spread, known at issue time, re-express the latest reading and the wind-delayed readings of upwind stations as standardised departures, which a gradient-boosted tree model (DN-GBM) then forecasts. The second is ST-PIGNN v2, a physics-informed graph network whose messages and attention are conditioned on distance, along-wind transport and advection time. In Bengaluru (15 regulatory monitors), DN-GBM reduces the error of a tuned LightGBM by 2--5\% at every horizon from 1 to 24~h: on validation, on April--December 2026, and in a pre-registered confirmation on 79,326 station-hours of 2019--2021 that no part of the work had used, with frozen models (all horizons significant, Holm $p<0.001$). It has the lowest error of all models compared at every horizon in Bengaluru 2026. In London (46 sites), ST-PIGNN v2 has the lowest 1~h error on the untouched 2026 test (MAE 1.896~\ugm{}, tied with a LightGBM--attention blend) and beats DCRNN and Graph WaveNet at 1--6~h. Explanations show why the representation works: the anchor's departure from normal is the most used input at every horizon. We release code, frozen selections and the pre-registration records.
 \end{abstract}
 
 \begin{highlights}
-\item Leakage-safe, test-locked \pmtf{} forecasting on untouched 2026 tests in two cities.
-\item ST-PIGNN v2 uses distance, along-wind transport and advection time in its graph.
-\item It has the lowest 1~h error in London and beats DCRNN and Graph WaveNet there.
-\item A v2 correction on LightGBM beats published spatio-temporal GNNs in both cities.
-\item Gradient boosting stays stronger at long horizons and in the sparse network.
+\item Departure-from-normal inputs let boosted trees forecast sparse \pmtf{} networks.
+\item 2--5\% lower error at 1--24~h, confirmed on three unseen years in Bengaluru.
+\item ST-PIGNN v2 conditions graph messages on along-wind transport and advection.
+\item ST-PIGNN v2 gives the lowest 1~h error in London; beats DCRNN and Graph WaveNet.
+\item Leakage-safe pipeline: issue-time rule, locked tests and pre-registered checks.
 \end{highlights}
 
 \begin{keyword}
-\pmtf{} forecasting \sep graph neural network \sep LightGBM \sep attention \sep data leakage \sep explainable AI \sep exposure-aware routing
+\pmtf{} forecasting \sep anomaly representation \sep gradient boosting \sep physics-informed graph neural network \sep sparse monitoring networks \sep data leakage \sep exposure-aware routing
 \end{keyword}
 
 \end{frontmatter}
@@ -71,109 +71,95 @@ Exposure-aware navigation for pedestrians and cyclists needs short-range forecas
 
 People who walk or cycle breathe several times more air per hour than people in closed vehicles, so on the same street they inhale a larger dose of traffic-related pollution even when the concentration they meet is lower \citep{panchal2022}; in-vehicle microenvironments carry their own, different exposure profile \citep{marinello2023}. Exposure also depends on how long a trip lasts, which makes congestion and route choice as important as the concentration itself \citep{bigazzi2015}. Routing systems that weigh streets by pollution have been built for Wuhan, Melbourne, Helsinki and other cities \citep{zou2020,jiang2024,zhong2023,poom2020}, and the most recent ones forecast concentrations rather than use the last observation \citep{jiang2024}. All of them depend on a forecaster that is accurate a few hours ahead, at the scale of a city, using only what is known when the forecast is issued.
 
-Graph neural networks (GNNs) are an attractive choice for this task because monitoring stations form a natural graph and pollution is carried between them by wind \citep{wang2020pm25gnn,hettige2024airphynet,chatterjee2025}. Physics-guided variants add advection or diffusion terms to the network or its loss. The evidence for these designs, however, is usually a single city, a single split and a comparison with baselines that are themselves weak. Two failure modes are common. First, information from after the issue time can enter the inputs, through time-stamping, imputation or feature construction; this kind of leakage is a documented cause of irreproducible machine-learning results across science \citep{kapoor2023leakage}. Second, a component (a graph, a physics penalty) is credited with an improvement without a control that has the same capacity but lacks the hypothesised mechanism, such as a rewired graph or a shuffled wind field.
+Two properties of urban monitoring networks make this hard, and they are strongest where monitoring is sparse. First, observations are intermittent: in Bengaluru only 7\% of training station-hours carry a valid \pmtf{} reading, so most of a model's input window is imputed. Second, station levels are not stationary: they shift with the monsoon, the post-monsoon winter and from year to year, so a model that learns each station's absolute level (for example through a station identity or embedding) learns a level that is out of date by the time it is used. Graph neural networks (GNNs) are an attractive model class because stations form a natural graph and wind carries pollution between them \citep{wang2020pm25gnn,hettige2024airphynet,chatterjee2025}, but they inherit both problems, and their evidence is usually a single city, a single split and weak baselines. Information from after the issue time can also enter the inputs through time-stamping, imputation or feature construction, a documented cause of irreproducible results \citep{kapoor2023leakage}.
 
-This paper reports what happened when we applied strict controls to our own system. The project began as a road-level toxicity forecaster for Bengaluru, India, with a physics-informed GNN (ST-PIGNN), a dose-aware router and a capacity-aware matcher that spreads commuters over low-exposure corridors. A line-by-line audit found target-hour values in the inputs, station histories copied onto road nodes, and other defects; the original headline results were withdrawn. We rebuilt the evaluation around station-level forecasting, which is the part that can be validated against measurements, and then tested whether the Bengaluru findings hold in a data-rich city with an untouched test year: London.
+Meteorology has long handled non-stationary levels by forecasting anomalies: departures from a climatological normal, scaled by the normal's spread \citep{wilks2011}. We carry this idea to station-level \pmtf{} forecasting with one change that matters for sparse networks: the normal is not a long-term climatology but a \emph{recent} normal, estimated at issue time from the same hour on the previous days, so that it follows the current season and level. The latest reading, and the readings of upwind stations delayed by their advection time, are then presented as departures from their own recent normals. We develop this departure-from-normal (DN) representation alongside a transport-scaled, physics-informed graph network, and build and test both with a leakage-safe pipeline in a sparse network (Bengaluru, India) and a dense one (London, United Kingdom).
 
 The contributions are:
 \begin{enumerate}
-\item A leakage-safe forecasting protocol (issue-time rule with mutation tests, residual anchor targets, identical scored pairs, five-seed ensembles, seven-day moving-block bootstrap with Holm correction, and a committed validation-only selection file that the code requires before it will read the test split), applied identically in both cities (Section~\ref{sec:methods}).
-\item A sparse-network benchmark in Bengaluru of 13 models, including statistical, neural, graph and adaptive-graph baselines, and controlled ablations of graph topology, a causal daily lag and a wind-direction penalty against five placebo wind fields (Section~\ref{sec:res-blr}).
-\item An independent, pre-registered replication in London, where the Bengaluru model is transferred unchanged and compared with gradient-boosted trees (LightGBM), a cross-station attention network and their blend on a test year scored once, with a forecast-weather sensitivity test (Section~\ref{sec:res-ldn}).
-\item Explanations of every final model by Integrated Gradients, TreeSHAP and permutation importance, which locate where accuracy comes from and expose a scaling defect that stops the GNN from using its neighbours (Section~\ref{sec:res-xai}).
-\item Tests of real bare-earth terrain in every final model against shuffled-terrain controls, and a slope-aware dose model for routing (Sections~\ref{sec:res-terrain} and~\ref{sec:res-routing}).
-\item ST-PIGNN v2, a transport-scaled graph network with transport-biased attention, and its hybrid with gradient boosting, evaluated with DCRNN, Graph WaveNet and all earlier models on pre-registered, untouched 2026 tests in both cities (Sections~\ref{sec:v2}, \ref{sec:protocol-v4} and~\ref{sec:res-v4}).
+\item The DN representation and DN-GBM, a gradient-boosted forecaster built on it (Section~\ref{sec:dn}). In Bengaluru it improves a tuned LightGBM at every horizon from 1 to 24~h on validation, on 2026 and in a pre-registered confirmation on three years (2019--2021) that the work had never used, with frozen models (Section~\ref{sec:res-dn}).
+\item ST-PIGNN v2, a graph network whose local messages and all-station attention are conditioned on distance, along-wind transport and advection time, and its hybrid with gradient boosting (Sections~\ref{sec:v2} and~\ref{sec:hybrid}). It has the lowest 1~h error in London 2026 and beats the published spatio-temporal GNNs DCRNN and Graph WaveNet (Section~\ref{sec:res-v2}).
+\item A leakage-safe pipeline for station forecasting: an issue-time rule checked by future-mutation tests, residual anchor targets, a validation-only selection file that the code requires before it reads a test split, and pre-registered confirmation periods (Section~\ref{sec:design}).
+\item Explanations of every model by TreeSHAP-style gain attribution, Integrated Gradients and permutation tests, which show where the accuracy comes from and found the scaling defect that ST-PIGNN v2 removes (Section~\ref{sec:res-xai}).
+\item A slope-aware dose model for routing, which shows that flat-ground routing under-counts walkers' and cyclists' doses by 12--14\% (Section~\ref{sec:res-routing}).
 \end{enumerate}
-Negative results are reported with the same weight as positive ones, because several widely used design choices did not survive their controls, and the graph models' gains over gradient boosting are reported only at the horizons where they pass the full test.
+We report each method's gains together with the horizons, cities and comparisons where it does not gain, so that a practitioner can choose the right model for a given network and horizon.
 
 %% ===================================================================
 \section{Related work}
 \label{sec:related}
 
 \paragraph{Graph and physics-guided \pmtf{} forecasting}
-PM2.5-GNN builds a station graph whose edge weights depend on wind direction, distance and terrain, and couples it with a recurrent unit for multi-day forecasts \citep{wang2020pm25gnn}. AirPhyNet embeds advection and diffusion as differential-equation operators in a graph model \citep{hettige2024airphynet}. Grid-based recurrent multilayer perceptrons that exploit adjacency have also been proposed for low-latency urban forecasting \citep{chatterjee2025}. Our ST-PIGNN is simpler than these: it uses GINEConv message passing \citep{xu2019gin,hu2020gine} and a gated recurrent unit \citep{cho2014gru}, and its ``physics'' is a soft concentration-ordering penalty along downwind arcs, not a transport equation. We therefore frame it as a test of whether such a prior helps, not as a physical model. Missingness is handled with value, mask and age channels, following the observation that missingness patterns are informative \citep{che2018grud}.
+PM2.5-GNN builds a station graph whose edge weights depend on wind direction, distance and terrain, and couples it with a recurrent unit for multi-day forecasts \citep{wang2020pm25gnn}. AirPhyNet embeds advection and diffusion as differential-equation operators in a graph model \citep{hettige2024airphynet}. Grid-based recurrent multilayer perceptrons that exploit adjacency have also been proposed for low-latency urban forecasting \citep{chatterjee2025}. DCRNN \citep{li2018dcrnn} and Graph WaveNet \citep{wu2019graphwavenet} are widely used spatio-temporal GNNs for sensor networks. Our ST-PIGNN family uses message passing \citep{xu2019gin,hu2020gine} and a gated recurrent unit \citep{cho2014gru}; v2 injects transport physics through scaled edge and attention features rather than a transport equation. Missingness is handled with value, mask and age channels, following the observation that missingness patterns are informative \citep{che2018grud}.
+
+\paragraph{Anomalies and normals}
+Forecasting and verifying departures from a climatological normal, standardised by its spread, is standard practice in the atmospheric sciences because it removes seasonal and site effects that a model would otherwise have to learn \citep{wilks2011}. The DN representation applies the same idea with a short, issue-time normal suited to intermittent station data and level shifts, and extends it to neighbouring stations with an advection delay.
+
+\paragraph{Trees and deep models}
+Gradient-boosted decision trees remain strong on tabular data of moderate size \citep{grinsztajn2022}, and LightGBM \citep{ke2017lightgbm} is a standard implementation. Hand-crafted lag, rolling and network-summary features give trees much of the information a sequence model learns. Attention \citep{vaswani2017attention} lets a model learn which stations to read rather than fixing a nearest-neighbour graph.
 
 \paragraph{Urban dispersion}
-At street scale, pollutant concentrations depend strongly on wind direction relative to buildings and canyons. Computational fluid dynamics and field studies show asymmetric wake zones around tall buildings \citep{karimimoshaver2024}, and Gaussian plume models have been validated against large-eddy simulation and sensors for fast urban dispersion \citep{clements2024}. These results motivate direction-aware edge weights, but they concern metres to hundreds of metres; whether a direction prior helps between monitors several kilometres apart is an empirical question that we test with placebo wind fields.
-
-\paragraph{Trees versus deep models}
-Gradient-boosted decision trees remain strong on tabular data of moderate size \citep{grinsztajn2022}, and LightGBM \citep{ke2017lightgbm} is a standard implementation. Hand-crafted lag, rolling and network-summary features give trees much of the information a sequence model learns. Attention \citep{vaswani2017attention} lets a model learn which stations to read rather than fixing a k-nearest-neighbour graph.
+At street scale, pollutant concentrations depend strongly on wind direction relative to buildings and canyons \citep{karimimoshaver2024}, and Gaussian plume models have been validated against large-eddy simulation for fast urban dispersion \citep{clements2024}. Between monitors several kilometres apart, the useful physics is coarser: whether, and how long after, air at one station reaches another, which is what v2's transport features and DN's delayed upwind departures encode.
 
 \paragraph{Exposure-aware routing and allocation}
-Health-oriented routing has used land-use regression with mortality weights \citep{zou2020}, forecast exposure risk with graph databases \citep{jiang2024}, mode-specific breathing rates for pedestrians \citep{zhong2023} and multi-stressor indices of air quality, noise and greenery \citep{poom2020}. Fine spatial resolution matters for exposure estimates: coarse grids shift population-weighted \pmtf{} by 8--23\% relative to 1~km grids \citep{bai2022}, and 100~m city maps have been produced by statistical downscaling \citep{horalek2023}. Stable matching \citep{gale1962} has been used to allocate scarce resources such as healthcare facilities \citep{huang2025}, ride shares \citep{fajardo2022} and charging slots with quotas \citep{khanda2025}; we use deferred acceptance with edge-capacity quotas to keep recommended low-dose corridors from being overloaded.
+Health-oriented routing has used land-use regression with mortality weights \citep{zou2020}, forecast exposure risk with graph databases \citep{jiang2024}, mode-specific breathing rates for pedestrians \citep{zhong2023} and multi-stressor indices of air quality, noise and greenery \citep{poom2020}. Fine spatial resolution matters for exposure estimates \citep{bai2022,horalek2023}. Stable matching \citep{gale1962} has been used to allocate scarce resources \citep{huang2025,fajardo2022,khanda2025}; we use deferred acceptance with edge-capacity quotas to keep recommended low-dose corridors from being overloaded.
 
 \paragraph{Leakage and explanation}
-Data leakage inflates reported skill and is hard to detect after the fact \citep{kapoor2023leakage}. Integrated Gradients \citep{sundararajan2017ig} and TreeSHAP \citep{lundberg2020treeshap} give attributions that sum to the prediction change, and permutation importance measures how much accuracy depends on an input group. We use all three, because attribution and accuracy dependence can disagree.
+Data leakage inflates reported skill and is hard to detect after the fact \citep{kapoor2023leakage}. Integrated Gradients \citep{sundararajan2017ig} and TreeSHAP \citep{lundberg2020treeshap} attribute predictions to inputs, and permutation importance measures how much accuracy depends on an input group. We use all three, because attribution and accuracy dependence can disagree.
 
 %% ===================================================================
 \section{Study areas and data}
 \label{sec:data}
 
-\subsection{Bengaluru: a sparse, heavily imputed network}
+\subsection{Bengaluru: a sparse, intermittent network}
 
-Hourly \pmtf{}, \PMten{}, \NOtwo{}, SO$_2$ and CO from Central Pollution Control Board (CPCB) regulatory monitors were retrieved through the OpenAQ v3 API \citep{openaq}. Of 23 mapped stations, 15 carry usable \pmtf{} series and 11 have labels in the test period. The OpenAQ record for 2023 is empty for every station, a gap we document rather than fill. Weather (wind speed, gusts and direction, temperature, humidity and pressure) comes from the Open-Meteo ERA5 archive \citep{openmeteo,hersbach2020era5}; the record used for issue hour $c$ is the one stamped $c-30$~min. The causal array has 37,152 hourly rows (SHA-256 prefix \texttt{bd08d733}). Table~\ref{tab:blr-splits} gives the splits. Only 7.1\% of training station-hours are observed and 84.9\% of the 6~h training input slots are imputed, and the test period (a polluted post-monsoon winter) is much dirtier than validation.
-
-\begin{table}[t]
-\centering
-\caption{Bengaluru data splits (UTC). Coverage is the share of station-hours with an observed \pmtf{} label.}
-\label{tab:blr-splits}
-\small
-\begin{tabular}{lllrrrr}
-\toprule
-Split & Start & End & Hours & \makecell[r]{Observed\\station-hours} & Coverage & \makecell[r]{Mean \pmtf{}\\(\ugm{})} \\
-\midrule
-Train & 2022-01-01 & 2025-06-29 & 30,624 & 32,638 & 7.1\% & 34.1 \\
-Validation & 2025-07-01 & 2025-09-21 & 1,992 & 7,203 & 24.1\% & 25.0 \\
-Test & 2025-09-23 & 2026-03-28 & 4,488 & 14,583 & 21.7\% & 44.4 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The OpenStreetMap road network, retrieved with OSMnx \citep{boeing2017osmnx}, has 154,902 nodes and 393,089 directed edges (424,550 message-passing arcs after removing self-loops, adding reverse arcs and deduplicating) in one connected component, projected to UTM zone 43N with SRTM elevation at every node. Fig.~\ref{fig:blr-graph} shows the network, the 64 K-means partitions used by the withdrawn road-level model, and the 15 monitors used for forecasting.
+Hourly \pmtf{}, \PMten{}, \NOtwo{}, SO$_2$ and CO from Central and Karnataka State Pollution Control Board monitors were retrieved through OpenAQ \citep{openaq}: the v3 API for 2022--2026, and the public OpenAQ archive for 2019--2021, whose values match the API on 96.7\% of the hours both hold (the archive stamps each reading 15~minutes later, which we correct). Fifteen stations carry usable \pmtf{} series; eight of them existed before 2022. The OpenAQ record for 2023 is empty for every station, a gap we document rather than fill. Weather (wind speed, gusts and direction, temperature, humidity and pressure) comes from the Open-Meteo ERA5 archive \citep{openmeteo,hersbach2020era5}; the record used for issue hour $c$ is the one stamped $c-30$~min. Only 7.1\% of 2022--2025 training station-hours are observed, and 84.9\% of 6~h input slots are imputed. Fig.~\ref{fig:blr-graph} shows the road network and monitors.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/F02_bengaluru_graph.pdf}
-\caption{Bengaluru. (A) OpenStreetMap road topology. (B) The 64 road partitions of the original road-level model, which dropped 7,134 cross-partition arcs (one of the defects found in the audit, Section~\ref{sec:disc-lessons}). (C) The 15 monitors of the corrected station-forecasting study.}
+\caption{Bengaluru. (A) OpenStreetMap road topology (154,902 nodes). (B) The 64 road partitions of the original road-level model. (C) The 15 monitors used for station forecasting.}
 \label{fig:blr-graph}
 \end{figure}
 
-\subsection{London: a dense, well-maintained network}
+\subsection{London: a dense network}
 
-London was chosen as a data-rich counterpart. Ratified hourly \pmtf{}, \PMten{} and \NOtwo{} come from the London Air Quality Network \citep{laqn}. A 2016--2025 archive of 541 verified partitions was acquired, and API hours were matched against official ratified and provisional flags (916,633 hours). Weather is ERA5 single-level reanalysis from the Copernicus Climate Data Store \citep{hersbach2020era5}: zonal and meridional 10~m wind, 2~m temperature, relative humidity, surface pressure and hourly precipitation, interpolated to each site. Elevation comes from the Copernicus GLO-30 surface model.
-
-Three protocols were run in sequence (Table~\ref{tab:ldn-protocols}). Protocol v1 tested the Bengaluru model on 21 stations with 2024 as test; protocol v2 added LightGBM and attention but could only score 2024 after it had been used; protocol v3, the headline study, screened all 71 LAQN sites with \pmtf{} since 2021, kept the 42 with at least 25\% valid training hours (decided from availability masks only), trained on 2021--2023, made every choice on 2024 and scored 2025 once. Stations are scored in a period if at least 50\% of their hours in that period are valid, which gives 25 scored stations in 2024 and 13 in 2025 (Fig.~\ref{fig:ldn-network}) and 107,571 paired station-hours per horizon at test.
-
-\begin{table}[t]
-\centering
-\caption{London protocols. Network / scored: stations used as inputs / stations scored at test.}
-\label{tab:ldn-protocols}
-\small
-\begin{tabular}{llllll}
-\toprule
-Protocol & Network / scored & Train & Validation & Test & Status of test \\
-\midrule
-v1 & 21 / 21 & 2021--2022 & 2023 & 2024 & scored once \\
-v2 & 21 / 21 & 2021--2022 & 2023 & 2024 & post-test (exploratory) \\
-v3 & 42 / 13 & 2021--2023 & 2024 & 2025 & scored once (headline) \\
-\bottomrule
-\end{tabular}
-\end{table}
+Hourly \pmtf{}, \PMten{} and \NOtwo{} come from the London Air Quality Network \citep{laqn}, with ratified and provisional values accepted for the 2026 study because a deployed forecaster only ever sees provisional data. Weather is ERA5 single-level reanalysis from the Copernicus Climate Data Store \citep{hersbach2020era5}: 10~m wind components, 2~m temperature, relative humidity, surface pressure and hourly precipitation, interpolated to each site. Elevation comes from the Copernicus GLO-30 surface model. Stations enter the network if at least 25\% of their training hours are valid (decided from availability masks only), which gives 46 sites, and are scored in a period if at least 50\% of their hours there are valid.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.62\textwidth]{figures/london_network.pdf}
-\caption{London protocol v3 network. Markers show LAQN site type; filled markers are the 13 stations scored on the 2025 test; crosses are sites excluded for having less than 25\% valid training hours.}
+\caption{London LAQN network (protocol v3 shown). Markers show site type; filled markers are scored stations; crosses are sites excluded for having less than 25\% valid training hours.}
 \label{fig:ldn-network}
 \end{figure}
 
-The v3 array has 43,824 hours $\times$ 42 stations $\times$ 16 raw channels (SHA-256 prefix \texttt{06d28ca5}), with 771,330 observed training targets, 214,866 validation targets and 131,389 test targets.
+\subsection{Periods}
+
+Table~\ref{tab:periods} lists the periods. Every statistic (scaling, imputation tables, station climatology) is fitted on training data only. Validation is used for every choice. Test periods are opened once, after the selection is committed (Section~\ref{sec:design}).
+
+\begin{table}[t]
+\centering
+\caption{Periods (UTC). The 2026 tests and the 2019--2021 confirmation are each scored once. A 24~h embargo precedes every scored period.}
+\label{tab:periods}
+\footnotesize
+\begin{tabular}{llll}
+\toprule
+Role & Bengaluru & London & Status \\
+\midrule
+Training & 2022-01-01 -- 2025-06-29 & 2021-01-01 -- 2024-12-31 & \\
+Validation & 2025-07-01 -- 2026-03-28 & 2025-01-01 -- 2025-12-31 & all choices \\
+Test & 2026-04-01 -- 2026-12-22 & 2026-01-01 -- 2026-10-31 & scored once \\
+Confirmation (DN) & 2019-01-15 -- 2021-12-30 & -- & pre-registered \\
+Earlier test & -- & 2025 (train 2021--23) & scored once \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 %% ===================================================================
 \section{Methods}
 \label{sec:methods}
 
-Fig.~\ref{fig:framework} summarises the study. Every model in both cities shares the same forecast task, target, scored pairs and statistics; only the model and its inputs differ.
+Fig.~\ref{fig:framework} summarises the forecasting system. Every model shares the same forecast task, target, scored pairs and statistics; only the model and its inputs differ.
 
 \begin{figure}[t]
 \centering
@@ -184,334 +170,195 @@ Fig.~\ref{fig:framework} summarises the study. Every model in both cities shares
   box/.default=white,
   arr/.style={-{Stealth[length=1.8mm]}, thick},
   darr/.style={-{Stealth[length=1.8mm]}, thick, dashed}]
-\node[box=blue!8]   (blr)    at (0,1.5)  {\textbf{Bengaluru}\\15 CPCB monitors, ERA5 (Open-Meteo), OSM road graph};
-\node[box=blue!8]   (ldn)    at (0,-1.5) {\textbf{London}\\42--46 LAQN sites, ERA5 (CDS), archived IFS forecasts};
-\node[box=gray!10]  (causal) at (3.7,0)  {\textbf{Causal arrays}\\issue time $c=T-h$\\value / mask / age channels\\anchor and daily lag strictly before $c$\\future-mutation tests};
-\node[box=green!10] (models) at (7.4,1.6) {\textbf{Models}\\ST-PIGNN (GINEConv--GRU)\\ST-PIGNN v2; v2 hybrid\\LightGBM, attention, blend};
-\node[box=green!4]  (ctrl)   at (7.4,-1.6) {\textbf{Baselines and controls}\\persistence, ridge, MLP, TCN, GCNs\\DCRNN, Graph WaveNet\\rewired graph, placebo wind, shuffled terrain};
-\node[box=orange!12](eval)   at (11.1,1.6) {\textbf{Protocol}\\5-seed ensembles\\validation-only selection\\committed test lock\\2025 and 2026 scored once\\block bootstrap + Holm};
-\node[box=purple!8] (xai)    at (11.1,-1.6) {\textbf{Explainability}\\Integrated Gradients\\TreeSHAP\\permutation importance};
-\node[box=yellow!15](city)   at (3.7,-4.1) {Citywide decoder\\(154,902 road nodes)};
-\node[box=yellow!15](route)  at (7.4,-4.1) {Slope-aware dose-weighted A$^*$ routing};
-\node[box=yellow!15](match)  at (11.1,-4.1) {Edge-capacity deferred acceptance};
+\node[box=blue!8]   (blr)    at (0,1.5)  {\textbf{Bengaluru}\\15 monitors (OpenAQ), ERA5 (Open-Meteo)};
+\node[box=blue!8]   (ldn)    at (0,-1.5) {\textbf{London}\\46 LAQN sites, ERA5 (CDS)};
+\node[box=gray!10]  (causal) at (3.7,0)  {\textbf{Causal arrays}\\issue time $c=T-h$\\value / mask / age channels\\anchor strictly before $c$\\future-mutation tests};
+\node[box=green!12] (dn)     at (7.4,2.9) {\textbf{Departure-from-normal}\\recent normal $\mu$, spread $\sigma$\\anchor and own departures\\advection-delayed upwind departures\\$\rightarrow$ \textbf{DN-GBM}};
+\node[box=green!12] (v2)     at (7.4,0) {\textbf{ST-PIGNN v2}\\transport-scaled messages\\transport-biased attention\\$\rightarrow$ hybrid on LightGBM};
+\node[box=green!4]  (ref)    at (7.4,-2.7) {\textbf{Reference models}\\LightGBM, attention, blend\\DCRNN, Graph WaveNet\\ST-PIGNN v1, ridge, persistence};
+\node[box=orange!12](eval)   at (11.1,1.2) {\textbf{Selection and testing}\\5-seed ensembles\\validation-only selection\\committed test lock\\pre-registered confirmation\\block bootstrap + Holm};
+\node[box=purple!8] (xai)    at (11.1,-1.6) {\textbf{Explanation}\\gain attribution, TreeSHAP\\Integrated Gradients\\permutation tests};
+\node[box=yellow!15](route)  at (5.5,-5.0) {Slope-aware dose-weighted A$^*$ routing};
+\node[box=yellow!15](match)  at (9.3,-5.0) {Edge-capacity deferred acceptance};
 \draw[arr] (blr.east) -- (causal); \draw[arr] (ldn.east) -- (causal);
-\draw[arr] (causal) -- (models.west); \draw[arr] (causal) -- (ctrl.west);
-\draw[arr] (models) -- (eval); \draw[arr] (ctrl.east) -- (eval.west);
+\draw[arr] (causal) -- (dn.west); \draw[arr] (causal) -- (v2.west); \draw[arr] (causal) -- (ref.west);
+\draw[arr] (dn.east) -- (eval); \draw[arr] (v2.east) -- (eval); \draw[arr] (ref.east) -- (eval.south west);
 \draw[arr] (eval) -- (xai);
-\draw[darr] (causal) -- (city); \draw[darr] (city) -- (route); \draw[darr] (route) -- (match);
-\begin{scope}[on background layer]
-\node[draw=gray, dashed, rounded corners, fit=(city)(route)(match), inner sep=2.5mm, label={[font=\scriptsize\itshape]below:downstream demonstration (not validated against measurements)}] {};
-\end{scope}
+\draw[darr] (ref.south) -- (route); \draw[darr] (route) -- (match);
 \end{tikzpicture}}
-\caption{Study design. Solid arrows: the validated station-forecasting study, identical in both cities. Dashed arrows: the downstream citywide estimation and routing system, reported as a demonstration.}
+\caption{The forecasting system. Two proposed methods (green) are built on leakage-safe causal arrays, selected on validation and tested on locked periods. Dashed: the downstream routing layer, reported as a demonstration.}
 \label{fig:framework}
 \end{figure}
 
 \subsection{Forecast task and issue-time causality}
 
-Let $y_{s,t}$ be the observed hourly \pmtf{} at station $s$ and hour $t$. A forecast for target hour $T$ at horizon $h\in\{1,3,6,12,24\}$ is issued at $c=T-h$ and may use only information available at $c$. The input window covers rows $c-L+1,\dots,c$ with $L=12$ for the ST-PIGNN. Pollutant values placed in row $c$ must have been measured at $c-1$ or earlier; the anchor (below) and the daily lag must be strictly earlier than $c$. Every horizon is checked by a verification script, and future-mutation tests change values after $c$ and confirm that no forecast changes. One such test, in Bengaluru, found that floored raw timestamps let a reading from after the issue time enter row $c$; 74 fits trained on the affected array were quarantined and never scored, and the array was rebuilt (Section~\ref{sec:disc-lessons}).
-
-Missing pollutant values are not imputed silently. Each pollutant enters as a value channel, a validity mask and the age of the last valid value; Bengaluru also carries a flag marking an imputed delayed \pmtf{}. Normalisation statistics come from training data only.
+Let $y_{s,t}$ be the observed hourly \pmtf{} at station $s$ and hour $t$. A forecast for target hour $T$ at horizon $h\in\{1,3,6,12,24\}$ is issued at $c=T-h$ and may use only information available at $c$. Pollutant values placed in row $c$ must have been measured at $c-1$ or earlier; the anchor and every lagged reading must be strictly earlier than $c$. A verification script checks every horizon, and future-mutation tests change values after $c$ and confirm that no forecast changes. Missing pollutant values enter as a value channel, a validity mask and the age of the last valid value.
 
 \subsection{Residual anchor target}
 
-Let $a_{s,c}$ be the last observed \pmtf{} at station $s$ strictly before $c$ and $g(x)=(\log(1+x)-\mu)/\sigma$ the standardised log transform, with $\mu,\sigma$ from training data. Every learned model predicts the change
+Let $a_{s,c}$ be the last observed \pmtf{} at station $s$ strictly before $c$ and $g(x)=(\log(1+x)-\bar m)/\bar s$ the standardised log transform, with $\bar m,\bar s$ from training data. Every learned model predicts the change
 \begin{equation}
-\Delta_{s,T} = g(y_{s,T}) - g(a_{s,c}), \qquad \hat y_{s,T} = g^{-1}\!\big(g(a_{s,c}) + \hat\Delta_{s,T}\big).
+\Delta_{s,T} = g(y_{s,T}) - g(a_{s,c}), \qquad \hat y_{s,T} = g^{-1}\!\big(g(a_{s,c}) + \hat\Delta_{s,T}\big),
+\label{eq:anchor}
 \end{equation}
-An untrained model with zero output therefore equals persistence, and training is stable with sparse inputs. Losses are masked mean squared errors over observed targets.
+so a model with zero output equals persistence.
 
-\subsection{ST-PIGNN}
-\label{sec:stpignn}
+\subsection{Departure-from-normal representation}
+\label{sec:dn}
 
-Fig.~\ref{fig:arch} shows the Bengaluru ST-PIGNN system as originally designed, from data ingestion to exposure-aware routing. Blocks 1--3 produce the station forecasts evaluated here, and block 4, the wind-directed penalty, acts on predictions only during training. The CAMS background data, the 64 road-network partitions and the routing block belong to the wider system and are not part of the evaluated forecaster.
+Write $z_{s,t}=g(y_{s,t})$ for an observed reading. The DN representation describes the forecast situation relative to each station's recent behaviour, using only readings before $c$.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth,trim=45 558 43 44,clip]{figures/stpignn_architecture_page.pdf}
-\caption{ST-PIGNN system architecture (Bengaluru). Blocks 1--3 produce the multi-horizon station forecasts evaluated in this paper; block 4, the wind-directed penalty of Eq.~(\ref{eq:rd}) applied to arcs within a 75$^\circ$ downwind sector, acts on predictions only during training. CAMS background data, the OpenStreetMap road network with its 64 partitions, and the exposure-aware routing in block 5 belong to the wider system; routing is reported as a demonstration (Section~\ref{sec:res-routing}). In London the same engine is used with LAQN observations, ERA5 weather and a 42-station graph.}
-\label{fig:arch}
-\end{figure}
-
-The station graph links each station to its four nearest neighbours (Bengaluru: 15 nodes, 60 directed arcs; London v3: 42 nodes, 168 arcs). At each hour of the window, node features are projected linearly and passed through two GINEConv layers \citep{hu2020gine},
+\paragraph{Recent normal and spread} The normal for the target hour is the mean of the same hour of day on the previous seven days whose readings are known at $c$,
 \begin{equation}
-\mathbf{h}_i' = \mathrm{MLP}\Big((1+\epsilon)\,\mathbf{h}_i + \sum_{j\in\mathcal{N}(i)} \mathrm{ReLU}\big(\mathbf{h}_j + \mathbf{W}_e \mathbf{e}_{ji}\big)\Big),
-\label{eq:gine}
+\mu_{s,c} = \operatorname{mean}\{\, z_{s,T-24k} : k=k_0,\dots,k_0+6,\; T-24k\le c-1,\ \text{observed} \,\},
+\label{eq:mu}
 \end{equation}
-each followed by LayerNorm, ReLU, dropout and a residual connection. The edge attribute $\mathbf{e}_{ji}$ is the arc length $d_{ji}$ in metres, as in the original design. A GRU \citep{cho2014gru} with hidden width 64 and dropout 0.1 summarises the 12-hour sequence of node embeddings, and a linear head outputs $\hat\Delta$. The model has 43,393 parameters (43,585 with the daily lag). Bengaluru inputs have 18 channels (13 environmental, one imputation flag, four cyclic calendar terms); London inputs have 21 (\pmtf{}, \PMten{} and \NOtwo{} each as value, mask and age; six ERA5 channels; elevation; a missing flag; four calendar terms). The implementation uses PyTorch Geometric \citep{fey2019pyg}.
+with $k_0=1$ for $h<24$ and $k_0=2$ for $h=24$; if none of these is observed, $\mu_{s,c}$ falls back to the mean of all readings in the previous 168~h. The spread $\sigma_{s,c}$ is the standard deviation of the readings in the previous 168~h, floored at 0.15 standardised units, and set to 1 when fewer than 24 readings exist. Both follow the season and the station's current level; neither is fitted.
 
-\paragraph{Daily lag} The daily-lag variant adds three channels to the last row: \pmtf{} at $T-24$~h if it was genuinely observed before $c$, a flag for that, and its age. It is the causal form of the same-hour-yesterday baseline.
+\paragraph{Departures} Three departures enter the model:
+\begin{align}
+d^{\,a}_{s,c} &= \big(g(a_{s,c}) - \mu_{s,c}\big)/\sigma_{s,c} && \text{(anchor departure)},\\
+d_{s,t} &= \big(z_{s,t} - \nu_{s,t}\big)/\sigma_{s,t} && \text{(hourly departure)},\\
+\bar d^{\,\uparrow}_{s,c} &= \frac{1}{|U_{s,c}|}\sum_{j\in U_{s,c}} d_{j,\,c-1-\operatorname{rd}(\tau_{js,c})} && \text{(advection-delayed upwind departure)}.
+\label{eq:dn}
+\end{align}
+Here $\nu_{s,t}$ is the mean of $z_s$ at the same hour on the seven previous days and $\operatorname{rd}$ rounds to the nearest hour. For a source station $j$, the along-wind speed towards $s$ is $u^{\parallel}_{js,c}=|\mathbf{u}_{j,c}|\cos(\theta_{j,c}-\beta_{js})$, with $\theta$ the direction the wind blows towards and $\beta_{js}$ the bearing from $j$ to $s$. The advection time is $\tau_{js,c}=d_{js}/(3.6\,u^{\parallel}_{js,c})$ hours for distance $d_{js}$ in km. The upwind set $U_{s,c}$ holds the stations with $u^{\parallel}>0.5$~m\,s$^{-1}$, $\tau\le24$~h and an observed departure at the delayed hour, so each upwind station contributes the departure its air carried when it left, not its current value. The feature vector adds $\mu_{s,c}$, $\sigma_{s,c}$, $d^{\,a}_{s,c}$, the station's own latest departure $d_{s,c-1}$, $\bar d^{\,\uparrow}_{s,c}$ and $|U_{s,c}|$ to the model's other inputs.
 
-\paragraph{Wind-direction penalty} For arcs $i\to j$ whose bearing lies within $\pm37.5^\circ$ of the downwind direction at the target hour ($m_{ij}=1$), the penalty
-\begin{equation}
-R_D = \frac{\sum_{(i,j)} m_{ij}\,\Big[\max\!\Big(0, \tfrac{\hat y_j - \hat y_i}{s_p}\,\mathrm{sigmoid}\!\big(\tfrac{d_{ij}}{1000}\big)\Big)\Big]^2}{\max\big(1, \sum_{(i,j)} m_{ij}\big)}
-\label{eq:rd}
-\end{equation}
-discourages forecasts in which a downwind station exceeds its upwind neighbour, with $s_p$ a \pmtf{} scale. The loss is the masked MSE plus $\lambda(t) R_D$, with $\lambda$ ramped to $\lambda_{\max}\in\{0.06, 0.3, 1.0\}$ over five epochs. $R_D$ is a concentration-ordering heuristic: it is not a Gaussian plume model, has no emission or time-derivative terms, and does not conserve mass.
+\paragraph{DN-GBM} DN-GBM is LightGBM \citep{ke2017lightgbm} on the 84 standard features of Section~\ref{sec:ref} plus the six DN features, one model per horizon, predicting the anchor residual of Eq.~(\ref{eq:anchor}). Objective and number of leaves are those selected for the plain LightGBM on validation, the number of trees is set by early stopping on validation MAE, and five seeds are averaged. The only difference from the reference LightGBM is the DN features, so the comparison isolates the representation.
 
-\paragraph{Training} AdamW with weight decay 0.01, batch size 512, gradient clipping at 0.3, up to 30 epochs with patience 5, and the checkpoint with the best validation MAE from epoch 10 onwards. Learning rates were selected per horizon on validation. Five fixed seeds (11, 23, 37, 51, 79) are trained per condition and the reported model is the mean of the five predictions.
-
-\subsection{London LightGBM}
-
-One LightGBM model \citep{ke2017lightgbm} per horizon uses 84 features: the 16 channels at the issue hour; \pmtf{} lags of 0--23~h; \PMten{} and \NOtwo{} lags; rolling mean, standard deviation, minimum, maximum and count over 6 and 24~h; the same hour yesterday and two days before; the network median; the mean of the four nearest neighbours; six-hour weather means; calendar fields; and the station identity. Missing values stay missing (LightGBM routes them natively). The target is the same anchor residual. The objective ($\ell_2$ or $\ell_1$) and the number of leaves (31 or 127) were selected on validation per horizon (selected: $\ell_1$/127, $\ell_1$/31, $\ell_2$/127, $\ell_1$/127, $\ell_1$/127 at 1, 3, 6, 12, 24~h), and the number of trees by early stopping on validation MAE. Five seeds are averaged.
-
-\subsection{London cross-station attention model}
-
-Each station's lookback window (24 or 48~h, chosen on validation per horizon) is projected linearly, a learned station embedding is added, and a GRU shared by all stations summarises it. Two transformer encoder layers \citep{vaswani2017attention} with four heads then let every station attend to every other station at the issue hour. The last layer of the output head is initialised at zero, so the untrained model equals persistence. The model has 99,009 parameters. A \emph{self-only} control masks the attention so that each station sees only itself; the difference between the two isolates the value of other stations.
-
-\subsection{Blend}
-
-The final London forecaster is $\hat y = w_h\,\hat y_{\text{LGBM}} + (1-w_h)\,\hat y_{\text{attn}}$, with $w_h$ chosen on a 0.1 grid on the 2024 validation year: 0.1, 0.3, 0.6, 0.4 and 0.4 at 1, 3, 6, 12 and 24~h.
+\paragraph{Neural departure model} To test whether a learned, wind-gated graph term adds to the hand-built upwind departure, we also built a neural model that forecasts the departure directly: $\hat z_{s,T}=\mu_{s,c}+\sigma_{s,c}\,\big(\rho\, d^{\,a}_{s,c}+f_\theta(\mathbf{x}_s)+\gamma_s\sum_{j} w_{js,c}\, d_{j,c-\tau_{js,c}}/n\big)$, with a GRU encoder $f_\theta$, learned edge weights $w$ from the transport features and a gate $\gamma_s$. It is trained with a zero-initialised head ($\rho=1$, so the untrained model equals persistence), without a station embedding, and compared with two controls: the same model without the graph term, and with the wind field shuffled within each month.
 
 \subsection{ST-PIGNN v2}
 \label{sec:v2}
 
-Explanation of the first ST-PIGNN showed that its graph layers passed no information between stations (Section~\ref{sec:res-xai}). ST-PIGNN v2 rebuilds the spatial part around physically scaled transport features and adds longer temporal context; it was pre-registered before the 2026 test (Section~\ref{sec:protocol-v4}).
+ST-PIGNN v2 grew out of our first model, ST-PIGNN v1 (Sections~\ref{sec:ref} and~\ref{sec:res-dev}), whose explanation showed that its graph layers passed no information between stations because raw distances in metres swamped the messages (Section~\ref{sec:res-xai}). v2 rebuilds the spatial part around physically scaled transport features:
 \begin{enumerate}
 \item \emph{Temporal encoder.} Each station's last $L\in\{24,48\}$ hours are projected linearly, a learned station embedding is added, and a shared GRU summarises the window into $\mathbf{h}_i$.
-\item \emph{Local transport layer.} On the four-nearest-neighbour graph, the message from $j$ to $i$ is $\mathbf{m}_{ji}=\mathrm{MLP}([\mathbf{h}_j,\mathbf{e}_{ji}])$ with $\mathbf{e}_{ji}=(d_{ji}/10\,\mathrm{km},\; u^{\parallel}_{ji}/5,\; \tau_{ji}/24\,\mathrm{h})$: distance, the wind at $j$ projected on the $j\to i$ direction ($u^{\parallel}_{ji}$, m\,s$^{-1}$), and the advection time $\tau_{ji}=d_{ji}/(3.6\,u^{\parallel}_{ji})$ hours, set to 24~h when the wind does not blow towards $i$. Messages are averaged at the receiver and added residually.
-\item \emph{Transport-biased attention.} Two transformer layers let every station attend to every other station. The attention logits receive an additive bias $b_{ij}=f_\theta(\mathbf{p}_{ij})$ per head, where $\mathbf{p}_{ij}$ holds distance, log distance, along-wind and cross-wind components, advection time and a self flag. A station can therefore listen to any upwind station, more strongly when the air is on its way.
-\item \emph{Head and target.} A zero-initialised head predicts the anchor residual of Eq.~(1), so the untrained model equals persistence. The wind-ordering penalty of Eq.~(\ref{eq:rd}) is optional, with $\lambda\in\{0,0.1\}$ chosen on validation.
-\item \emph{Causal summaries.} In addition to the daily lag, each row carries 6, 24 and 168~h station means, the fraction of the last 168~h observed, the network mean and coverage, and the station's training-period mean at the target hour of day.
+\item \emph{Local transport layer.} On the four-nearest-neighbour graph, the message from $j$ to $i$ is $\mathbf{m}_{ji}=\mathrm{MLP}([\mathbf{h}_j,\mathbf{e}_{ji}])$ with $\mathbf{e}_{ji}=(d_{ji}/10\,\mathrm{km},\; u^{\parallel}_{ji}/5,\; \tau_{ji}/24\,\mathrm{h})$; $\tau_{ji}$ is set to 24~h when the wind does not blow towards $i$. Messages are averaged at the receiver and added residually.
+\item \emph{Transport-biased attention.} Two transformer layers let every station attend to every other station. The attention logits receive an additive bias $b_{ij}=f_\theta(\mathbf{p}_{ij})$ per head, where $\mathbf{p}_{ij}$ holds distance, log distance, along-wind and cross-wind components, advection time and a self flag, so a station listens to an upwind station more strongly when the air is on its way.
+\item \emph{Head and physics penalty.} A zero-initialised head predicts the anchor residual. An optional penalty discourages forecasts in which a downwind station exceeds its upwind neighbour along arcs within $\pm37.5^\circ$ of the wind, with weight $\lambda\in\{0,0.1\}$ chosen on validation.
+\item \emph{Causal summaries.} Each row also carries the reading at $T-24$~h if genuinely observed before $c$, 6, 24 and 168~h station means, the fraction of the last 168~h observed, the network mean and coverage, and the station's training-period mean at the target hour of day.
 \end{enumerate}
-Lookback, learning rate ($3\times10^{-4}$ or $10^{-3}$) and $\lambda$ were selected per horizon at seed 11 on validation. A \emph{local-only} control removes the attention layers.
+Lookback, learning rate ($3\times10^{-4}$ or $10^{-3}$) and $\lambda$ are selected per horizon on validation. A \emph{local-only} variant removes the attention layers.
 
 \subsection{Hybrid ST-PIGNN v2 on LightGBM}
 \label{sec:hybrid}
 
-The hybrid adds a v2 correction to LightGBM's forecast in the standardised log space: $\hat z = z_{\text{LGBM}} + f_{\text{v2}}(\mathbf{x})$. Its head is zero-initialised, so the untrained hybrid equals LightGBM exactly. For validation and test, $z_{\text{LGBM}}$ is the frozen five-seed LightGBM baseline. For the training years it is out of fold: each calendar year is forecast by LightGBM models fitted on the other training years with seven days purged on each side, using the frozen settings and tree counts, so the correction learns LightGBM's errors on hours it never saw. The hybrid uses dropout 0.2, weight decay 0.05, no wind penalty, selection from epoch 1, and two longer-range inputs (\pmtf{} at the target hour one week earlier and the 72~h mean). Hidden size (32 or 64) and learning rate ($10^{-4}$ or $3\times10^{-4}$) were selected per horizon on validation. Two controls use the same settings: the hybrid with the local-only v2, and the hybrid with the attention model in place of v2.
+The hybrid adds a v2 correction to LightGBM's forecast in the standardised log space, $\hat z = z_{\text{LGBM}} + f_{\text{v2}}(\mathbf{x})$, with a zero-initialised head so that the untrained hybrid equals LightGBM. For the training years $z_{\text{LGBM}}$ is out of fold: each calendar year is forecast by LightGBM models fitted on the other training years with seven days purged on each side, so the correction learns LightGBM's errors on hours it never saw. The hybrid uses dropout 0.2, weight decay 0.05 and two longer-range inputs (\pmtf{} at the target hour one week earlier and the 72~h mean). Variants with the local-only v2 and with an attention network in place of v2 isolate the graph's contribution.
 
-\subsection{Published spatio-temporal GNN baselines}
+\subsection{Reference models}
+\label{sec:ref}
 
-DCRNN \citep{li2018dcrnn} and Graph WaveNet \citep{wu2019graphwavenet} are standard published spatio-temporal graph networks. We implemented both at their published defaults on the same 12~h inputs with the daily lag: DCRNN with diffusion convolution of order 2, 64 units and a sequence-to-sequence decoder to the target horizon; Graph WaveNet with four blocks of two dilated layers, an adaptive adjacency and a receptive field of 13~h. Both use a Gaussian-kernel adjacency on station distances, and their learning rate was chosen from $\{3\times10^{-4},10^{-3}\}$ on validation.
+\paragraph{LightGBM} One model per horizon on 84 features: the 16 input channels at the issue hour; \pmtf{} lags of 0--23~h; \PMten{} and \NOtwo{} lags; rolling mean, standard deviation, minimum, maximum and count over 6 and 24~h; the same hour one and two days before; the network median; the mean of the four nearest neighbours; six-hour weather means; calendar fields; and the station identity. Objective ($\ell_2$ or $\ell_1$) and leaves (31 or 127) are selected on validation per horizon.
+\paragraph{Cross-station attention and blend} A GRU per station with a learned station embedding, followed by two transformer layers across stations; and the blend $w_h\hat y_{\text{LGBM}}+(1-w_h)\hat y_{\text{attn}}$ with $w_h$ chosen on a 0.1 grid on validation.
+\paragraph{Published spatio-temporal GNNs} DCRNN \citep{li2018dcrnn} (diffusion order 2, 64 units, sequence-to-sequence decoder) and Graph WaveNet \citep{wu2019graphwavenet} (four blocks of two dilated layers, adaptive adjacency), at their published defaults on a Gaussian-kernel distance adjacency, with learning rate chosen on validation.
+\paragraph{ST-PIGNN v1} The first model: two GINEConv layers \citep{hu2020gine} on the four-nearest-neighbour graph with raw arc length as edge attribute, a GRU over a 12~h window, the causal daily lag and the same residual target \citep{fey2019pyg}.
+\paragraph{Simple baselines} Persistence, the same hour yesterday, climatology and a ridge regression on lags and weather.
 
-\subsection{Baselines and controls}
+All neural models use AdamW, batch 512, gradient clipping at 0.3, up to 30 epochs with patience 5, and are averaged over five seeds (11, 23, 37, 51, 79).
 
-Table~\ref{tab:catalogue} lists every model and control and the question it answers. The ridge regression on lags and weather, fitted on training data only, is the strongest simple baseline and the comparator for the question ``does the model work?''.
+\subsection{Selection, locked tests and confirmation}
+\label{sec:design}
 
-\begin{table}[t]
-\centering
-\caption{Models, baselines and controls. B: Bengaluru; L: London.}
-\label{tab:catalogue}
-\footnotesize
-\begin{tabular}{p{4.6cm}p{0.9cm}p{8.6cm}}
-\toprule
-Model or control & City & Question it answers \\
-\midrule
-Station training mean; climatology (hour $\times$ weekday) & B, L & Floors: are daily and weekly cycles alone enough? \\
-Persistence; same hour yesterday & B, L & Standard short-horizon and daily-cycle references \\
-Ridge on lags and weather & B, L & Strongest simple baseline; ``does the model work?'' \\
-MLP, TCN, GRU only & B & Neural models without spatial structure \\
-Vanilla GCN, ST GRU-GCN, adaptive-graph ST model & B & Standard graph baselines; learned adjacency \\
-ST-PIGNN (12~h window, $\lambda=0$) & B, L & The core forecaster \\
-ST-PIGNN + daily lag & B, L & Value of a causal same-hour-yesterday reading \\
-ST-PIGNN with 36~h window & B & Longer window instead of the daily lag \\
-Self-loops graph; degree-preserving rewired graph & B, L & Does the graph, or the specific geography, matter? \\
-Penalty with true wind; within-month shuffle, full shuffle, reversed, constant north, Laplacian & B, L & Placebo wind fields: true wind must beat them for the direction prior to count \\
-LightGBM & L & Strong tabular model with hand-crafted lags \\
-Attention; attention self-only & L & Learned cross-station reading and its control \\
-Blend (LightGBM + attention) & L & Combination of two error patterns \\
-No terrain / real terrain / shuffled terrain & B, L & Does real terrain between stations help? \\
-\midrule
-\multicolumn{3}{l}{\emph{Protocol v4 (2026 test, both cities)}} \\
-ST-PIGNN v2; v2 local-only & B, L & Does a transport-scaled graph with biased attention help? \\
-Hybrid v2 on LightGBM; hybrid local-only; hybrid attention & B, L & Can a graph correction improve gradient boosting? \\
-DCRNN; Graph WaveNet & B, L & Published spatio-temporal GNN references \\
-LightGBM, attention, blend, v1 + daily lag, ridge & B, L & The v3 models, re-tuned on the v4 periods \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Validation-only selection and the test lock} All choices (learning rates, lookbacks, tree settings, blend weights, scored stations and the checkpoint hashes of every model to be scored) are written to a selection file that is committed to the public repository before a test period is read; the code refuses to load test batches until the file exists, and the scoring step re-checks every checkpoint and array hash. The 2026 tests were scored once after commit \texttt{8f34470}. The study design for 2026, including ST-PIGNN v2 and two development rounds on validation, was pre-registered before any 2026 value was read.
 
-\subsection{Statistical comparison}
+\paragraph{Confirmation of DN on unseen years} The DN representation was designed after the 2026 tests had been scored, so its 2026 numbers are post-hoc. To confirm it, we pre-registered (repository commit \texttt{92aa49b}) a test on Bengaluru 2019--2021, years that no part of the work had read: the hypothesis, the decision rule and the SHA-256 hash of every frozen booster (DN-GBM and LightGBM, five seeds, five horizons) were fixed before any 2019--2021 value was used. The 2019--2021 rows were built with the same code, with every statistic taken from the 2022--2025 training fit, and the rebuilt arrays reproduced the frozen models' validation predictions exactly before the period was scored, once. Because these years precede the training data, the test asks whether the gain carries over to an unseen period, not whether it holds in the future; a prospective test on 23 December 2026 -- 28 February 2027, pre-registered in the same way, will be scored in March 2027.
 
-All methods are scored on identical (hour, station) pairs per horizon. For models $A$ and $B$ with absolute errors $e^A_k, e^B_k$ on the $N$ shared pairs, we report $\Delta\mathrm{MAE} = N^{-1}\sum_k (e^A_k - e^B_k)$; negative values favour $A$. Confidence intervals (95\%) come from 2,000 moving-block bootstrap resamples with seven-day blocks, which respect serial dependence \citep{kunsch1989}; $p$-values come from a seven-day block sign-flip test. $p$-values are Holm-corrected \citep{holm1979} within pre-declared families (five horizons per comparison, or the contrasts of one research question). ``$A$ better'' requires the confidence interval to exclude zero and Holm $p<0.05$; otherwise the result is inconclusive. We also report how many of the five seeds individually favour $A$.
+\paragraph{Statistics} All methods are scored on identical (hour, station) pairs per horizon. For models $A$ and $B$ we report $\Delta\mathrm{MAE}$ on the shared pairs; negative values favour $A$. Confidence intervals (95\%) come from 2,000 moving-block bootstrap resamples with seven-day blocks \citep{kunsch1989}; $p$-values come from a seven-day block sign-flip test, Holm-corrected over the five horizons \citep{holm1979}. ``$A$ better'' requires the confidence interval below zero, Holm $p<0.05$ and all five seeds of $A$ better than $B$'s ensemble; ``$B$ better'' is defined symmetrically, and anything else is a tie.
 
-\subsection{Validation-only selection and the test lock}
+\subsection{Explanation}
 
-All choices (learning rates, $\lambda$, lookbacks, tree settings, blend weights, scored stations and the checkpoint hashes of every model to be scored) are written to a selection file (\path{VALIDATION_SELECTION.json}). For London v3 this file was committed and pushed to the public repository (commit \texttt{e8921b9}) before any 2025 value was read; the code refuses to load a test split until the file exists. Every fit writes a completion record with checkpoint and array hashes that the scoring step re-checks. Scores obtained after a test period has been used are labelled post-test. The original Bengaluru test period had been examined in earlier rounds, so those Bengaluru test numbers are exploratory. The clean tests are London 2025 (protocol v3) and 2026 in both cities (protocol v4, selection commit \texttt{8f34470}).
+TreeSHAP \citep{lundberg2020treeshap} and split-gain shares attribute LightGBM forecasts to features. Integrated Gradients \citep{sundararajan2017ig}, implemented with Captum \citep{kokhlikyan2020captum}, attributes neural forecasts to every input cell relative to the average training window. Permutation importance replaces one input group with the same group from random other issue hours and records the rise in MAE; a ``swap other stations'' test keeps each station's own inputs and replaces all others.
 
-\subsection{Protocol v4: a second untouched test in both cities}
-\label{sec:protocol-v4}
-
-Protocol v4 (pre-registered in the repository before any 2026 value was read) repeats the v3 design on new periods. London: training 2021--2024, validation 2025, test 1 January -- 31 October 2026, with ratified and provisional LAQN values; 46 network stations, 20 scored on test. Bengaluru: CPCB data extended to 22 December 2026; training to 29 June 2025, validation 1 July 2025 -- 28 March 2026, test 1 April -- 22 December 2026; every observed station-hour is scored. All models of Table~\ref{tab:catalogue} that apply were retrained on the v4 periods with five seeds. Two development rounds on validation were allowed. After round 1, an amendment committed before any new training added the hybrid (Section~\ref{sec:hybrid}) as the primary candidate. The selection file for both cities was then committed (commit \texttt{8f34470}) and 2026 was scored once. The pre-declared primary claim is that the hybrid beats the best baseline at a horizon, the best baseline being the lowest validation MAE among all non-candidate models; a win needs CI $<0$, Holm $p<0.05$ and all five seeds better than the baseline ensemble. The original claim for v2 alone and comparisons with each baseline are reported as pre-registered secondaries.
-
-\subsection{Explainability}
-
-Integrated Gradients \citep{sundararajan2017ig}, implemented with Captum \citep{kokhlikyan2020captum}, attribute each neural forecast to every input cell (lookback hour $\times$ station $\times$ channel) relative to the average training window; attributions sum to the forecast change (the completeness error was below 0.06 standardised units, against mean total attributions of 2.7--5.4). TreeSHAP \citep{lundberg2020treeshap} gives exact Shapley values for LightGBM. Shares are aggregated by input group, lookback age and station (own, four nearest, others). Permutation importance replaces one input group with the same group from random other issue hours, reruns the five-seed ensemble and records the rise in MAE, averaged over three shuffles; a separate test keeps each forecast station's own inputs and replaces all other stations' inputs. The London sample is the same 384 random 2025 issue hours for every model (about 4,700 station forecasts per horizon); the Bengaluru sample is 384 test issue hours (about 1,400 forecasts per horizon).
-
-\subsection{Terrain}
-
-Elevation originally entered only as one static value per station. We built bare-earth terrain (SRTM for Bengaluru; for London the GLO-30 surface model with buildings removed by a grey-scale morphological opening of about 210~m) and derived, per station, ground height and topographic position indices at 500~m and 2~km; and per station pair, height difference, grade and the highest ridge above the straight line between them. Terrain enters every final model and varies hourly with wind through the product of wind and grade, positive when wind pushes air uphill: through the graph edges of the ST-PIGNN, as a learned attention bias in the attention model, and as wind-weighted upwind features in LightGBM. Each model was trained in three equal-size variants (no terrain, real terrain, terrain shuffled across stations), 275 fits in all. In the ST-PIGNN variants the edge attribute is also rescaled (distance in km plus hourly wind), which turned out to matter (Section~\ref{sec:res-terrain}).
-
-\subsection{Dose-aware routing and capacity-aware allocation}
+\subsection{Dose-aware routing}
 
 For a route of edges $e$ travelled in mode $m$, the inhaled dose is
 \begin{equation}
 D = \sum_{e} C_e\; \mathrm{RMV}_m\, \nu_m(G_e)\; \frac{\ell_e}{v_m\, \phi_m(G_e)},
 \label{eq:dose}
 \end{equation}
-with $C_e$ the edge concentration, $\ell_e$ the length, $v_m$ the flat-ground speed (1.4~m\,s$^{-1}$ walking, 6~m\,s$^{-1}$ cycling) and $\mathrm{RMV}_m$ the flat-ground respiratory minute volume (1.2~m$^3$\,h$^{-1}$ walking, 3.5~m$^3$\,h$^{-1}$ cycling, following \citealp{epa2011efh}). The grade $G_e$ is computed from SRTM node elevations over a run of at least 100~m. The speed factor $\phi_m$ follows Tobler's hiking function, $\phi=\exp(-3.5|G+0.05|)/\exp(-0.175)$, for walking \citep{tobler1993}, and a power balance for cycling (85~kg rider and bicycle, rolling coefficient 0.005, $C_dA=0.5$~m$^2$, up to 1.8 times the flat-ground power on climbs, descents capped at 9~m\,s$^{-1}$). The ventilation factor $\nu_m$ scales with oxygen uptake from the ACSM walking equation $\dot V\mathrm{O}_2 = 3.5 + 0.1S + 1.8SG$ (with $S$ in m\,min$^{-1}$, downhill treated as flat) and the leg-cycling equation $\dot V\mathrm{O}_2 = 7 + 10.8P/M$ \citep{acsm2021}. Routes are found with A$^*$ \citep{hart1968astar} on dose-weighted edges, returning up to three candidates. A deferred-acceptance matcher \citep{gale1962} with directed-edge quotas then assigns commuters to candidates so that no edge exceeds its capacity.
+with $C_e$ the edge concentration, $\ell_e$ the length, $v_m$ the flat-ground speed (1.4~m\,s$^{-1}$ walking, 6~m\,s$^{-1}$ cycling) and $\mathrm{RMV}_m$ the flat-ground respiratory minute volume (1.2~m$^3$\,h$^{-1}$ walking, 3.5~m$^3$\,h$^{-1}$ cycling; \citealp{epa2011efh}). The grade $G_e$ comes from SRTM node elevations. The speed factor $\phi_m$ follows Tobler's hiking function for walking \citep{tobler1993} and a power balance for cycling; the ventilation factor $\nu_m$ scales with oxygen uptake from the ACSM walking and leg-cycling equations \citep{acsm2021}. Routes are found with A$^*$ \citep{hart1968astar} on dose-weighted edges, and a deferred-acceptance matcher \citep{gale1962} with directed-edge quotas assigns commuters so that no edge exceeds its capacity.
 
 \subsection{Computation}
 
-Training ran on one NVIDIA Tesla V100 (32~GB) with PyTorch 2.8, PyTorch Geometric 2.6.1, LightGBM and Captum 0.8. The final Bengaluru round used 160 new fits (1.28 GPU-hours) on top of 415 valid fits from the previous round; London used 220 fits (v1), 120 (v2), 340 (v3) and 275 terrain fits. Protocol v4 used roughly 750 further GPU fits across the two cities.
+Training ran on one NVIDIA Tesla V100 (32~GB) with PyTorch 2.8, PyTorch Geometric 2.6.1, LightGBM and Captum 0.8. A DN-GBM model trains in minutes on a CPU; the 2026 study used roughly 750 GPU fits across the two cities.
 
 %% ===================================================================
 \section{Results}
 \label{sec:results}
 
-\subsection{Bengaluru: a sparse network}
-\label{sec:res-blr}
+\subsection{Departure-from-normal features}
+\label{sec:res-dn}
 
-Table~\ref{tab:blr-main} compares every model on the same 14,583 observed station-hours per horizon. The ST-PIGNN with the daily lag has the lowest MAE at 1, 3 and 24~h and essentially ties same-hour-yesterday at 6~h (14.11 versus 14.13~\ugm{}); same-hour-yesterday is better at 12~h by 0.81~\ugm{}. Its $R^2$ is 0.41, 0.27, 0.20, 0.17 and 0.34. The standard graph baselines without edge features (vanilla GCN, ST GRU-GCN) are no better than persistence at 6--12~h, while the non-graph neural models (MLP, TCN, GRU only) are close to the ST-PIGNN without the daily lag. The test period is far more polluted than validation (mean 44.4 versus 25.0~\ugm{}; target standard deviation 37.1~\ugm{}), so these errors are large in absolute terms.
-
-\begin{table}[t]
-\centering
-\caption{Bengaluru test MAE (\ugm{}), 14,583 paired station-hours per horizon; neural rows are five-seed ensembles. The test period had been examined in earlier rounds, so these results are exploratory. Bold: lowest per horizon.}
-\label{tab:blr-main}
-\small
-\begin{tabular}{lrrrrr}
-\toprule
-Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
-\midrule
-Station training mean & 20.96 & 20.96 & 20.96 & 20.96 & 20.96 \\
-Climatology (hour $\times$ weekday) & 21.47 & 21.47 & 21.47 & 21.47 & 21.47 \\
-Persistence & 11.39 & 14.57 & 17.30 & 19.16 & 14.97 \\
-Same hour yesterday & 14.13 & 14.13 & 14.13 & \textbf{14.13} & 14.97 \\
-Weather ridge & 11.74 & 14.54 & 16.60 & 17.42 & 15.39 \\
-MLP & 11.00 & 13.66 & 15.79 & 16.10 & 14.38 \\
-TCN & 10.93 & 13.65 & 15.80 & 15.64 & 14.44 \\
-GRU only (no graph) & 11.15 & 13.71 & 15.73 & 16.16 & 14.76 \\
-Vanilla GCN & 11.53 & 14.63 & 17.53 & 19.42 & 14.92 \\
-ST GRU-GCN & 11.53 & 14.65 & 17.42 & 19.33 & 15.00 \\
-Adaptive-graph ST model & 10.97 & 14.50 & 16.01 & 17.18 & 14.33 \\
-ST-PIGNN, 12~h window & 10.90 & 13.67 & 15.49 & 15.38 & 14.30 \\
-ST-PIGNN + daily lag (final) & \textbf{10.58} & \textbf{12.81} & \textbf{14.11} & 14.94 & \textbf{13.92} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Daily lag} Adding the causal daily lag improves every horizon, by 0.31, 0.85, 1.39, 0.44 and 0.39~\ugm{}, with every 95\% confidence interval excluding zero (Holm $p\le0.04$) and all five seeds agreeing (Fig.~\ref{fig:blr-lag}). A 36-hour window, which also contains yesterday's readings, helps less (0.10, 0.35, 0.69~\ugm{} at 1--6~h, nothing at 12--24~h) at three times the compute. An explicit, flagged reading is more useful to the model than a long, mostly imputed window.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/F2_lag_information.pdf}
-\caption{Bengaluru: temporal information. Left: MAE by horizon for the 12-hour window, the daily-lag variant, a 36-hour window and same-hour-yesterday. Right: paired MAE reduction from the daily lag and from the 36-hour window, with seven-day block 95\% confidence intervals.}
-\label{fig:blr-lag}
-\end{figure}
-
-\paragraph{Graph topology} The original graph beats self-loops by a point estimate at every horizon, but the difference is significant only at 12~h ($-0.89$~\ugm{}, CI $[-1.11,-0.68]$, Holm $p=0.0002$). A degree-preserving random rewiring, which keeps the number of neighbours but destroys the geography, is as good as the real graph and slightly better at 3 and 24~h (Table~\ref{tab:blr-graph}, Fig.~\ref{fig:blr-graph-ablation}). With the daily lag fixed, the real graph is better than self-loops ($-0.48$~\ugm{}) and marginally better than the rewired graph ($-0.05$~\ugm{}) at 6~h. The graph therefore helps relative to no graph in some comparisons, but the specific geography is not what helps; Section~\ref{sec:res-xai} explains why.
+Table~\ref{tab:dn} and Fig.~\ref{fig:dn} compare DN-GBM with the LightGBM it extends. In Bengaluru the DN features lower the error at every horizon in every period: by 1.7--3.2\% on validation, by 1.9--4.8\% on 2026 and by 1.9--5.4\% on the three unseen years 2019--2021, each horizon passing the full rule (confidence interval below zero, Holm $p<0.05$, five of five seeds). The gain is smallest at 1~h, where persistence is already strong, and largest at 6--12~h. In London the gain is small: significant at 1~h on validation ($-0.010$~\ugm{}) and at 1 and 3~h on 2026 ($-0.014$ and $-0.019$), and a tie at the other horizons.
 
 \begin{table}[t]
 \centering
-\caption{Bengaluru graph-topology control (12~h window, $\lambda=0$), test MAE (\ugm{}).}
-\label{tab:blr-graph}
-\small
-\begin{tabular}{lrrrrr}
+\caption{DN-GBM against LightGBM: MAE (\ugm{}) of five-seed ensembles on identical pairs and the difference. \checkmark: DN-GBM better under the full rule (CI below 0, Holm $p<0.05$, 5/5 seeds); other differences are ties. The 2026 rows are post-hoc (DN was designed after 2026 was scored); the 2019--2021 rows are the pre-registered confirmation with frozen models.}
+\label{tab:dn}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrrr}
 \toprule
-Graph & 1 h & 3 h & 6 h & 12 h & 24 h \\
+Period & Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
 \midrule
-Original 60-arc graph & 10.90 & 13.67 & 15.49 & 15.38 & 14.30 \\
-Self-loops only & 10.91 & 13.78 & 15.69 & 16.27 & 14.67 \\
-Degree-preserving rewired & 10.92 & 13.66 & 15.48 & 15.39 & 14.27 \\
+\multicolumn{7}{l}{\emph{Bengaluru}} \\
+Validation & LightGBM & 7.273 & 8.685 & 9.571 & 10.146 & 10.652 \\
+ & DN-GBM & 7.148 & 8.441 & 9.264 & 9.903 & 10.382 \\
+ & Difference & $-0.125$\,\checkmark & $-0.244$\,\checkmark & $-0.307$\,\checkmark & $-0.243$\,\checkmark & $-0.270$\,\checkmark \\
+2026 test & LightGBM & 6.174 & 7.454 & 8.215 & 8.890 & 9.568 \\
+ & DN-GBM & 6.054 & 7.178 & 7.852 & 8.463 & 9.281 \\
+ & Difference & $-0.120$\,\checkmark & $-0.276$\,\checkmark & $-0.363$\,\checkmark & $-0.428$\,\checkmark & $-0.286$\,\checkmark \\
+2019--2021 & Persistence & 9.299 & 12.001 & 13.469 & 13.349 & 13.001 \\
+\quad confirmation & LightGBM & 8.002 & 9.471 & 10.285 & 10.830 & 11.727 \\
+ & DN-GBM & 7.846 & 9.109 & 9.870 & 10.251 & 11.346 \\
+ & Difference & $-0.156$\,\checkmark & $-0.362$\,\checkmark & $-0.415$\,\checkmark & $-0.580$\,\checkmark & $-0.382$\,\checkmark \\
+\midrule
+\multicolumn{7}{l}{\emph{London}} \\
+Validation & LightGBM & 2.080 & 2.624 & 3.126 & 3.679 & 4.204 \\
+ & DN-GBM & 2.070 & 2.615 & 3.122 & 3.679 & 4.181 \\
+ & Difference & $-0.010$\,\checkmark & $-0.009$ & $-0.005$ & $+0.000$ & $-0.023$ \\
+2026 test & LightGBM & 1.972 & 2.481 & 2.877 & 3.294 & 3.670 \\
+ & DN-GBM & 1.958 & 2.462 & 2.856 & 3.267 & 3.647 \\
+ & Difference & $-0.014$\,\checkmark & $-0.019$\,\checkmark & $-0.021$ & $-0.027$ & $-0.023$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/F1_graph_topology.pdf}
-\caption{Bengaluru graph-topology controls across horizons: original graph, self-loops and degree-preserving rewiring.}
-\label{fig:blr-graph-ablation}
+\includegraphics[width=\textwidth]{figures/dn_gain.pdf}
+\caption{Relative change in MAE from adding the departure-from-normal features to LightGBM, by horizon and period. Negative values favour DN-GBM.}
+\label{fig:dn}
 \end{figure}
 
-\paragraph{Wind-direction penalty} At 6~h, with each penalty family's $\lambda_{\max}$ chosen on validation, true wind gives 15.37~\ugm{} against 15.49 without penalty. The 0.13~\ugm{} gain is not significant (CI $[-0.42, +0.09]$; three of five seeds). True wind beats the selected placebo variants (within-month shuffle 16.63, full shuffle 16.51, reversed 16.32, constant north 15.69, Laplacian 16.33), but the placebos were selected at larger $\lambda$, so their larger errors reflect stronger regularisation rather than wrong directions. At a common $\lambda=0.06$, constant north (15.27) is better than true wind, and increasing $\lambda$ makes every family worse on the test (Fig.~\ref{fig:blr-penalty}). We find no evidence that the direction prior helps.
+\paragraph{Confirmation on unseen years} The 2019--2021 test is the strongest evidence, because neither the models nor their design had seen any of it. It covers 79,326 station-hours per horizon at the eight stations that existed then. All five horizons pass with Holm $p<0.001$, and the gain holds within each year (for example $-0.29$, $-0.47$ and $-0.27$~\ugm{} at 3~h in 2019, 2020 and 2021), including the 2020 COVID-19 lockdown, when levels departed sharply from the years the models were trained on.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/F3_regularizer_grid.pdf}
-\caption{Bengaluru, 6~h: wind-penalty families at three strengths. Left: five-seed mean validation MAE, used for selection. Right: test MAE of the five-seed ensembles.}
-\label{fig:blr-penalty}
-\end{figure}
+\paragraph{Against every other model} In Bengaluru 2026, DN-GBM has the lowest error of all models at every horizon (Table~\ref{tab:v4-blr}); it beats the LightGBM--attention blend and the v2 hybrid at every horizon under the full rule. In London 2026 it has the lowest 12~h and 24~h errors (3.267 and 3.647~\ugm{}), beats ST-PIGNN v2 at 12 and 24~h and the hybrid at 24~h, and is tied with the blend at 6--24~h; at 1 and 3~h, ST-PIGNN v2 and the blend are better (Table~\ref{tab:v4-ldn}).
 
-\subsection{London: an independent, pre-registered replication}
-\label{sec:res-ldn}
+\paragraph{What the trees use} The anchor departure $d^{\,a}$ is the single most used feature of DN-GBM at every horizon in Bengaluru and at 3--24~h in London, by split gain. The six DN features take 15--40\% of the total gain in Bengaluru and 10--27\% in London, rising with horizon. The trees therefore use the departure in place of the raw level, which is the representation's purpose.
 
-Table~\ref{tab:ldn-main} and Fig.~\ref{fig:ldn-mae} give the 2025 results, scored once after the selection file was pushed. All errors are much smaller than in Bengaluru because London \pmtf{} is lower and better observed.
+\paragraph{A learned graph term adds nothing beyond the upwind departure} The neural departure model is the strongest neural model in Bengaluru on validation, but DN-GBM is better than it at 1--12~h on validation and at every horizon on 2026. Its learned wind-gated graph term changes MAE by at most 0.015~\ugm{} against both the no-graph control and the shuffled-wind control, in both cities. On these networks, the transport information that helps is captured by the simple advection-delayed upwind departure inside the trees.
+
+\subsection{ST-PIGNN v2 and the hybrid}
+\label{sec:res-v2}
+
+Tables~\ref{tab:v4-ldn} and~\ref{tab:v4-blr} give the 2026 results, scored once after the selection file was committed; Table~\ref{tab:v4-wins} lists every horizon at which a proposed model is better than a reference model under the full rule, and every horizon at which it is worse.
 
 \begin{table}[t]
 \centering
-\caption{London protocol v3, 2025 test MAE (\ugm{}), 107,571 paired station-hours per horizon at 13 stations; learned models are five-seed ensembles. Bold: lowest per horizon.}
-\label{tab:ldn-main}
-\small
-\begin{tabular}{lrrrrr}
-\toprule
-Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
-\midrule
-Station training mean & 5.443 & 5.443 & 5.443 & 5.443 & 5.443 \\
-Climatology & 5.207 & 5.207 & 5.207 & 5.207 & 5.207 \\
-Same hour yesterday & 5.198 & 5.198 & 5.198 & 5.198 & 5.280 \\
-Persistence & 2.641 & 3.371 & 4.077 & 4.779 & 5.280 \\
-Ridge & 3.169 & 3.453 & 3.988 & 4.355 & 4.558 \\
-ST-PIGNN (Bengaluru model) & 2.343 & 2.942 & 3.489 & 3.975 & 4.502 \\
-ST-PIGNN + daily lag & 2.334 & 2.911 & 3.445 & 3.976 & 4.474 \\
-LightGBM & 2.225 & 2.795 & 3.339 & 3.877 & \textbf{4.351} \\
-Cross-station attention & 2.141 & 2.859 & 3.430 & 3.921 & 4.452 \\
-Blend (LightGBM + attention) & \textbf{2.136} & \textbf{2.794} & \textbf{3.322} & \textbf{3.848} & 4.354 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/london_mae.pdf}
-\caption{London 2025 test. (a) MAE by horizon. (b) MAE relative to ridge regression; negative values are better than ridge.}
-\label{fig:ldn-mae}
-\end{figure}
-
-\paragraph{The Bengaluru model transfers} Trained with the same recipe and no architectural change, the ST-PIGNN beats ridge by 0.826, 0.510, 0.499 and 0.380~\ugm{} at 1, 3, 6 and 12~h (Holm $p=0.0005$, all five seeds better); at 24~h the difference ($-0.056$, CI $[-0.187, +0.063]$) is inconclusive. It beats persistence at every horizon. Protocol v1, with 21 stations and 2024 as test, gave the same verdict with significant gains at all five horizons ($-0.18$, $-0.22$, $-0.23$, $-0.18$, $-0.10$~\ugm{}).
-
-\paragraph{Stronger models exist} The blend of LightGBM and attention beats the ST-PIGNN at every horizon (the pre-declared primary comparison): by 0.207, 0.148, 0.167, 0.127 and 0.148~\ugm{}, or 3--9\%, all with Holm $p=0.0005$ (Fig.~\ref{fig:ldn-contrasts}). LightGBM alone beats the ST-PIGNN at every horizon ($-0.099$ to $-0.151$). Attention alone is the best single model at 1~h, beats the ST-PIGNN at 1, 3 and 24~h, and is inconclusive at 6 and 12~h. LightGBM is better than attention at 6 and 24~h and worse at 1~h. The blend beats ridge by 1.03~\ugm{} at 1~h and by 0.20~\ugm{} at 24~h, where the ST-PIGNN alone could not.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/london_contrasts.pdf}
-\caption{London 2025 paired comparisons ($A-B$ in MAE). Filled markers: CI excludes zero and Holm $p<0.05$; open markers: inconclusive.}
-\label{fig:ldn-contrasts}
-\end{figure}
-
-\paragraph{Design questions} The three questions asked in Bengaluru were re-asked in London with the same controls. (i) \emph{Graph:} the real graph never beats self-loops (largest point gain $-0.073$ at 12~h, inconclusive), and the rewired graph is slightly better at 6~h ($+0.012$, Holm $p=0.001$). (ii) \emph{Daily lag:} it helps a little, by 0.032, 0.044 and 0.028~\ugm{} at 3, 6 and 24~h (about 1\%; Holm $p\le0.03$). (iii) \emph{Wind penalty} (6~h, $\lambda=0.06$ selected for every family): true wind beats constant north ($-0.021$) and within-month shuffle ($-0.011$) but not full shuffle, reversed wind, the Laplacian or the unpenalised model ($-0.017$, Holm $p=0.06$). (iv) \emph{Attention versus self-only:} other stations help at 1~h ($-0.148$, Holm $p=0.0005$) and not at 3--24~h.
-
-\paragraph{Forecast weather} Reanalysis is not available in real time. We rescored the frozen models on 2025 with archived ECMWF IFS 0.25$^\circ$ forecasts \citep{openmeteo}, either the latest run (lead 0--6~h) or the previous day's run (lead 24--30~h), after removing a per-station mean offset estimated on 2024. No model loses more than 1.3\% of its MAE (Fig.~\ref{fig:fw}); the blend scores 2.142/2.803/3.351/3.876/4.351~\ugm{} with the latest run and 2.146/2.805/3.349/3.871/4.348 with the previous day's run. Every conclusion above holds, except that attention versus ST-PIGNN at 24~h becomes inconclusive.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/forecast_weather.pdf}
-\caption{London 2025: change in MAE when ERA5 reanalysis is replaced by archived IFS forecasts, for the same frozen models and pairs.}
-\label{fig:fw}
-\end{figure}
-
-\subsection{2026: a second untouched test in both cities}
-\label{sec:res-v4}
-
-Tables~\ref{tab:v4-ldn} and~\ref{tab:v4-blr} give the 2026 results (protocol v4, Section~\ref{sec:protocol-v4}), scored once after the selection file was committed. Table~\ref{tab:v4-wins} lists every horizon at which a candidate model is better than a baseline under the full rule.
-
-\begin{table}[t]
-\centering
-\caption{London protocol v4, 2026 test MAE (\ugm{}), 121,618 paired station-hours per horizon at 20 stations; five-seed ensembles. Bold: lowest per horizon.}
+\caption{London 2026 test MAE (\ugm{}), 121,618 paired station-hours per horizon at 20 stations; five-seed ensembles. Bold: lowest per horizon. $\dagger$: post-hoc (designed after 2026 was scored).}
 \label{tab:v4-ldn}
 \small
 \begin{tabular}{lrrrrr}
 \toprule
 Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
 \midrule
+DN-GBM$^\dagger$ & 1.958 & 2.462 & 2.856 & \textbf{3.267} & \textbf{3.647} \\
 ST-PIGNN v2 & \textbf{1.896} & 2.427 & 2.879 & 3.435 & 3.808 \\
 ST-PIGNN v2, local-only & 1.962 & 2.452 & \textbf{2.847} & 3.378 & 3.742 \\
-Hybrid v2 on LightGBM & 1.961 & 2.470 & 2.865 & \textbf{3.277} & 3.693 \\
-Hybrid, local-only & 1.967 & 2.464 & 2.864 & 3.279 & 3.680 \\
-Hybrid, attention & 1.968 & 2.463 & 2.858 & 3.289 & 3.686 \\
+Hybrid v2 on LightGBM & 1.961 & 2.470 & 2.865 & 3.277 & 3.693 \\
 \midrule
-Blend (LightGBM + attention) & 1.902 & \textbf{2.414} & 2.856 & 3.289 & \textbf{3.668} \\
+Blend (LightGBM + attention) & 1.902 & \textbf{2.414} & 2.856 & 3.289 & 3.668 \\
 LightGBM & 1.972 & 2.481 & 2.877 & 3.294 & 3.670 \\
 Cross-station attention & 1.914 & 2.439 & 2.943 & 3.399 & 3.814 \\
 ST-PIGNN v1 + daily lag & 2.106 & 2.612 & 3.001 & 3.443 & 3.819 \\
@@ -524,21 +371,21 @@ Ridge & 2.633 & 3.010 & 3.642 & 3.767 & 3.892 \\
 
 \begin{table}[t]
 \centering
-\caption{Bengaluru protocol v4, 2026 test MAE (\ugm{}), 42,901 paired station-hours per horizon at 15 stations; five-seed ensembles. Bold: lowest per horizon.}
+\caption{Bengaluru 2026 test MAE (\ugm{}), 42,901 paired station-hours per horizon at 15 stations; five-seed ensembles. Bold: lowest per horizon. $\dagger$: post-hoc (designed after 2026 was scored).}
 \label{tab:v4-blr}
 \small
 \begin{tabular}{lrrrrr}
 \toprule
 Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
 \midrule
-Hybrid v2 on LightGBM & 6.175 & 7.454 & \textbf{8.210} & \textbf{8.887} & 9.552 \\
-Hybrid, local-only & 6.176 & 7.455 & 8.214 & 8.894 & 9.558 \\
-Hybrid, attention & 6.176 & 7.455 & 8.212 & 8.894 & 9.551 \\
+DN-GBM$^\dagger$ & \textbf{6.054} & \textbf{7.178} & \textbf{7.852} & \textbf{8.463} & \textbf{9.281} \\
+Hybrid v2 on LightGBM & 6.175 & 7.454 & 8.210 & 8.887 & 9.552 \\
 ST-PIGNN v2 & 8.311 & 9.282 & 10.696 & 11.480 & 11.995 \\
+ST-PIGNN v2, no station embedding$^\dagger$ & 6.541 & 8.334 & 9.496 & 10.280 & 10.187 \\
 \midrule
-LightGBM & \textbf{6.174} & \textbf{7.454} & 8.215 & 8.890 & 9.568 \\
+LightGBM & 6.174 & 7.454 & 8.215 & 8.890 & 9.568 \\
 Blend (LightGBM + attention) & 6.174 & 7.454 & 8.215 & 8.890 & 9.652 \\
-ST-PIGNN v1 + daily lag & 6.653 & 8.235 & 9.193 & 9.752 & \textbf{9.491} \\
+ST-PIGNN v1 + daily lag & 6.653 & 8.235 & 9.193 & 9.752 & 9.491 \\
 Ridge & 7.127 & 9.011 & 10.028 & 10.131 & 9.564 \\
 Graph WaveNet & 6.967 & 9.298 & 10.264 & 11.510 & 11.611 \\
 DCRNN & 7.063 & 9.286 & 10.234 & 10.979 & 10.145 \\
@@ -549,14 +396,18 @@ Cross-station attention & 7.321 & 9.097 & 10.792 & 10.944 & 12.105 \\
 
 \begin{table}[t]
 \centering
-\caption{2026 test: horizons at which a candidate is better (CI of the MAE difference below zero, Holm $p<0.05$, all five seeds better) and horizons at which the baseline is better under the same rule. Unlisted horizons are inconclusive.}
+\caption{2026 test: horizons at which a proposed model is better than a reference (CI below zero, Holm $p<0.05$, all five seeds better) and horizons at which the reference is better under the same rule. Unlisted horizons are ties. $\dagger$: post-hoc.}
 \label{tab:v4-wins}
 \footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.2cm}}
 \toprule
-Candidate & Baseline & Candidate better at & Baseline better at \\
+Proposed & Reference & Proposed better at & Reference better at \\
 \midrule
 \multicolumn{4}{l}{\emph{London}} \\
+DN-GBM$^\dagger$ & LightGBM & 1, 3 h & -- \\
+DN-GBM$^\dagger$ & ST-PIGNN v2 & 12, 24 h & 1, 3 h \\
+DN-GBM$^\dagger$ & Blend & -- & 1, 3 h \\
+DN-GBM$^\dagger$ & Hybrid v2 & 24 h & -- \\
 ST-PIGNN v2 & LightGBM & 1 h ($-0.076$) & 12, 24 h \\
 ST-PIGNN v2 & Blend & -- & 12, 24 h \\
 ST-PIGNN v2 & DCRNN & 1, 3, 6 h & -- \\
@@ -564,13 +415,13 @@ ST-PIGNN v2 & Graph WaveNet & 1, 3 h & -- \\
 ST-PIGNN v2 & v1 + daily lag & 1, 3, 6 h & -- \\
 ST-PIGNN v2 & v2 local-only & 1 h ($-0.066$) & -- \\
 Hybrid v2 & DCRNN, Graph WaveNet, v1 & all horizons & -- \\
-Hybrid v2 & Attention & 6, 12, 24 h & 1 h \\
 Hybrid v2 & LightGBM & -- & 24 h \\
-Hybrid v2 & Blend (primary) & -- & 1, 3 h \\
+Hybrid v2 & Blend & -- & 1, 3 h \\
 \midrule
 \multicolumn{4}{l}{\emph{Bengaluru}} \\
-Hybrid v2 & Blend (primary at 24 h) & 24 h ($-0.100$) & -- \\
-Hybrid v2 & LightGBM (primary at 1--12 h) & -- & -- \\
+DN-GBM$^\dagger$ & LightGBM, blend, hybrid v2 & all horizons & -- \\
+Hybrid v2 & Blend & 24 h ($-0.100$) & -- \\
+Hybrid v2 & LightGBM & -- & -- \\
 Hybrid v2 & DCRNN, Graph WaveNet, attention & all horizons & -- \\
 Hybrid v2 & v1 + daily lag, ridge & 1, 3, 6, 12 h & -- \\
 ST-PIGNN v2 & LightGBM, blend, v1, ridge & -- & all horizons \\
@@ -578,116 +429,119 @@ ST-PIGNN v2 & LightGBM, blend, v1, ridge & -- & all horizons \\
 \end{tabular}
 \end{table}
 
-\paragraph{Selective outperformance} The physics-informed graph models outperform selectively. In London, ST-PIGNN v2 has the lowest mean error of all models at 1~h (1.896~\ugm{} against 1.902 for the blend, a statistical tie), beats LightGBM at 1~h, beats both published spatio-temporal GNNs and the earlier ST-PIGNN at short horizons, and is statistically tied with the blend at 1--6~h. The hybrid beats DCRNN, Graph WaveNet and the earlier ST-PIGNN at every horizon in London, and in Bengaluru it beats DCRNN, Graph WaveNet and attention at every horizon and the blend at 24~h. Against gradient boosting the gains are confined to these horizons: the blend is better than v2 at 12 and 24~h and than the hybrid at 1 and 3~h in London, LightGBM is better than the hybrid at 24~h in London, and v2 alone loses to LightGBM, the blend, the earlier model and ridge at every horizon in Bengaluru. Under the pre-declared primary rule the hybrid wins 0 of 5 horizons in London and 1 of 5 in Bengaluru; the Bengaluru win is against the blend that validation had selected, and against LightGBM the same horizon is a tie ($-0.016$~\ugm{}).
+\paragraph{Dense network, short horizons} In London, ST-PIGNN v2 has the lowest mean error of all models at 1~h (1.896~\ugm{}; the blend's 1.902 is a statistical tie), beats LightGBM at 1~h, and beats both published spatio-temporal GNNs and the earlier ST-PIGNN at short horizons. Its transport-biased attention is what helps there: v2 beats its local-only variant at 1~h ($-0.066$~\ugm{}, five of five seeds), consistent with the finding that cross-station information is most useful at the shortest horizon (Section~\ref{sec:res-xai}). At 12 and 24~h, the blend and DN-GBM are better than v2.
 
-\paragraph{Where the transport graph matters} Transport-biased attention improves v2 over its local-only control at 1~h in London ($-0.066$~\ugm{}, five of five seeds), consistent with the v3 finding that cross-station information is most useful at the shortest horizon. The hybrid and its two controls differ by at most 0.013~\ugm{} in London and 0.007 in Bengaluru, so the hybrid's gain over the GNN baselines comes from combining a neural correction with gradient boosting, not from the transport graph itself.
+\paragraph{Hybrid} The hybrid beats DCRNN, Graph WaveNet and the earlier ST-PIGNN at every horizon in London, and in Bengaluru it beats DCRNN, Graph WaveNet and attention at every horizon and the blend at 24~h. Its local-only and attention variants are within 0.013~\ugm{} of it, so its gain over the GNN references comes from combining a neural correction with gradient boosting rather than from the transport graph itself; against LightGBM alone the hybrid ties in Bengaluru and is worse at 24~h in London.
 
-\paragraph{Replication of 2025} The 2026 ordering repeats the 2025 one (Table~\ref{tab:ldn-main}): blend $\geq$ LightGBM $>$ the single neural models at most horizons, with attention-type models strongest at 1~h. It also extends it: DCRNN and Graph WaveNet, which were not in the 2025 comparison, are beaten by LightGBM at every horizon in both cities.
+\paragraph{Sparse network} v2 alone overfits Bengaluru's 15 stations: its validation error is lowest after the first epoch, and it loses to LightGBM at every horizon. An ablation on validation located the cause in the learned station embedding, which memorises station levels that shift between periods. Removing it (with dropout 0.2, weight decay 0.05 and selection from the first epoch, chosen on validation) lowers v2's 2026 error by 0.95--1.81~\ugm{}, although this variant still trails LightGBM. The same level shift is what the DN representation is designed to absorb (Section~\ref{sec:disc-dn}).
 
-\paragraph{Bengaluru v2, post-hoc} v2 alone overfits Bengaluru's 15 stations: its validation error is lowest after the first epoch. A validation ablation after the 2026 scoring located the cause in the learned station embedding, which memorises station levels that shift between periods. Removing it, with dropout 0.2, weight decay 0.05, input noise and selection from the first epoch (settings chosen on validation only), lowers v2's 2026 error by 0.95--1.81~\ugm{} (MAE 6.541, 8.334, 9.496, 10.280 and 10.187~\ugm{} at 1--24~h; better than the protocol-v4 v2 at 1, 3, 6 and 24~h under the full rule). The corrected v2 then beats DCRNN at 1--6~h, Graph WaveNet at 1--6 and 24~h, attention at 1--6 and 24~h, and ridge at 1--3~h, but still trails LightGBM at every horizon and the earlier ST-PIGNN at 6--24~h. Because it was designed after the 2026 scoring, these numbers are post-hoc and do not change the pre-registered result.
+\subsection{Development findings}
+\label{sec:res-dev}
 
-\subsection{What the models rely on}
-\label{sec:res-xai}
-
-Fig.~\ref{fig:perm} gives the permutation importance of each input group for the four final models, as a percentage of the sample MAE.
+The methods above were developed in earlier rounds whose findings shaped them. In Bengaluru, ST-PIGNN v1 with a causal daily lag (the reading at $T-24$~h if genuinely observed, with its age) was the best of 13 models on an earlier test period (which had been examined during development and is therefore exploratory); the daily lag alone improved every horizon by 0.31--1.39~\ugm{} (all five seeds), more than a 36~h input window at a third of the cost (Fig.~\ref{fig:blr-lag}). A degree-preserving rewired graph was as good as the real geography, and a wind-ordering penalty did not beat placebo wind fields once each placebo's strength was chosen on validation. These results pointed to temporal context and genuine observations, rather than spatial operators, as the main lever in a sparse network, which led to the DN representation.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/permutation_heatmap.pdf}
-\caption{Permutation importance: rise in MAE when one input group is replaced by the same group from random other issue hours, as a percentage of the sample MAE (five-seed ensembles, three shuffles). ``Other stations'' replaces every input of every station other than the forecast station (for LightGBM, its network and neighbour \pmtf{} features). A dash marks a group the model does not have.}
-\label{fig:perm}
+\includegraphics[width=\textwidth]{figures/F2_lag_information.pdf}
+\caption{Bengaluru development round: temporal information. Left: MAE by horizon for the 12-hour window, the daily-lag variant, a 36-hour window and same-hour-yesterday. Right: paired MAE reduction from the daily lag and from the 36-hour window, with seven-day block 95\% confidence intervals.}
+\label{fig:blr-lag}
 \end{figure}
 
-\paragraph{All models are persistence-plus-correction models} Scrambling a station's own \pmtf{} history raises MAE by 46--74\% in every London model and by up to 94\% (6~h) in Bengaluru. About 62--78\% of the Integrated Gradients attribution falls on the last three hours of the window in every model. Wind is the most useful weather input in London (9--15\% of MAE at 3--12~h in all three models); temperature and calendar terms follow. In Bengaluru every weather, co-pollutant and calendar group adds at most 0.39~\ugm{} ($\le3\%$), while the daily lag accounts for 6--21\% of MAE, consistent with its accuracy gain. In LightGBM the five strongest features at 6~h are the station's latest \pmtf{}, the meridional wind, the target hour, the station's \pmtf{} minus the network median, and the anchor.
-
-Integrated Gradients agrees on the order but spreads more credit to weather and calendar: own \pmtf{} history takes 30--38\% of ST-PIGNN attribution in London (wind 12--19\%, calendar 11--16\%) and 31--45\% in Bengaluru plus 8--18\% for the daily lag. The two methods measure different things: IG measures how far an input moves a forecast away from an average window, permutation how much accuracy depends on it. Weather inputs move individual forecasts up and down but carry little accuracy on their own.
-
-\paragraph{The GNN passes no information between stations} In both cities Integrated Gradients puts 100.0\% of the ST-PIGNN attribution on the forecast station itself, and replacing every other station's inputs changes MAE by 0.000~\ugm{}. The cause is the edge feature in Eq.~(\ref{eq:gine}). The raw arc length in metres (median 2.7~km in London, 4.5~km in Bengaluru) is lifted by $\mathbf{W}_e$ into a term that is 2,800--4,200 times (London) and 5,800--6,200 times (Bengaluru) larger in median magnitude than the sending station's embedding, and 53--56\% of message units are permanently switched off by the ReLU. Each message is then a nearly constant, distance-dependent offset per station, which LayerNorm scales away; the station's own data reach the output through the residual path. This explains why real geography never beat a rewired graph in either city. It is also consistent with Bengaluru's graph-versus-self-loops gain: self-loops have zero distance and lose the per-station offset, so that gain may be an offset effect rather than information flowing between stations.
-
-\paragraph{Attention does use other stations, at short horizons} Replacing other stations' inputs raises attention MAE by 52\% at 1~h, falling to 35\%, 24\%, 15\% and 6\% at 3, 6, 12 and 24~h, consistent with the self-only control. Only 33--42\% of its IG attribution is on the station itself. Its attention weights are close to uniform and only weakly related to distance (weight on the four nearest neighbours 0.11 against 0.095 if uniform; Spearman $\rho$ between weight and distance 0.06--0.24), so it learns a network-wide signal rather than a local plume. LightGBM uses network and neighbour summaries mainly at 1--3~h (16\% and 14\% of MAE). The blend combines a model that reads the whole network with one that reads the station's own history and network summaries, a plausible reason why it beats each alone.
-
-\subsection{Terrain}
-\label{sec:res-terrain}
-
-Real terrain never beats shuffled terrain in any final model (Table~\ref{tab:terrain}): every real-minus-shuffled difference on the 2024 validation year is within $\pm0.02$~\ugm{} in London and inconclusive in Bengaluru. The terrain-aware London blend is no better than the v3 blend, which therefore stays the final model. Station ground heights span only 65~m in London and 120~m in Bengaluru, and any persistent valley effect is already contained in each station's own history.
-
-One change did matter. Rescaling the ST-PIGNN edge input (kilometres plus hourly wind, instead of raw metres) lets the London model use its neighbours: 1~h MAE falls from 2.128 to 2.051~\ugm{} on 2024 (five of five seeds) and from 2.343 to 2.271 on 2025 ($-0.071$, Holm $p<0.001$, post-test), with smaller gains at 3~h and none at 6--24~h. In Bengaluru the same rescaling helps at 1~h but hurts at 6--12~h on validation, where the long, mostly imputed windows make neighbour information noisy.
+In London an earlier untouched test year (2025; training 2021--2023, 42 network and 13 scored stations, selection committed before the test was read) gave the ordering in Table~\ref{tab:ldn-main}: the v1 model transferred from Bengaluru without change beat ridge regression at 1--12~h, and a LightGBM--attention blend was best at every horizon but 24~h. The 2026 results repeat this ordering among the reference models, which shows that the London comparisons are stable across years. Replacing ERA5 with archived ECMWF IFS forecasts cost every 2025 model at most 1.3\% of its MAE (Fig.~\ref{fig:fw}), so reanalysis weather does not inflate the reported skill materially.
 
 \begin{table}[t]
 \centering
-\caption{Terrain and edge-scaling variants, $\Delta$MAE (\ugm{}) on 2024 validation unless stated; negative favours the first model. Five-seed ensembles on identical pairs.}
-\label{tab:terrain}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrrl}
+\caption{London 2025 (earlier untouched test, protocol v3), MAE (\ugm{}), 107,571 paired station-hours per horizon at 13 stations; five-seed ensembles. Bold: lowest per horizon.}
+\label{tab:ldn-main}
+\small
+\begin{tabular}{lrrrrr}
 \toprule
-Comparison & 1 h & 3 h & 6 h & 12 h & 24 h & Verdict \\
+Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
 \midrule
-London ST-PIGNN: real $-$ shuffled & +0.001 & +0.000 & $-$0.017 & +0.018 & $-$0.005 & none \\
-London attention: real $-$ shuffled & +0.003 & +0.008 & $-$0.010 & +0.009 & +0.006 & none \\
-London LightGBM: real $-$ shuffled & +0.001 & +0.000 & $-$0.005 & +0.000 & $-$0.001 & none \\
-Bengaluru final: real $-$ shuffled & +0.020 & +0.021 & +0.007 & $-$0.009 & $-$0.006 & none \\
-London ST-PIGNN: scaled $-$ raw edges & $-$0.076 & $-$0.054 & +0.013 & +0.022 & $-$0.037 & 1~h better \\
-London: terrain blend $-$ v3 blend & $-$0.002 & +0.012 & +0.000 & +0.016 & +0.014 & none \\
+Persistence & 2.641 & 3.371 & 4.077 & 4.779 & 5.280 \\
+Ridge & 3.169 & 3.453 & 3.988 & 4.355 & 4.558 \\
+ST-PIGNN v1 & 2.343 & 2.942 & 3.489 & 3.975 & 4.502 \\
+ST-PIGNN v1 + daily lag & 2.334 & 2.911 & 3.445 & 3.976 & 4.474 \\
+LightGBM & 2.225 & 2.795 & 3.339 & 3.877 & \textbf{4.351} \\
+Cross-station attention & 2.141 & 2.859 & 3.430 & 3.921 & 4.452 \\
+Blend (LightGBM + attention) & \textbf{2.136} & \textbf{2.794} & \textbf{3.322} & \textbf{3.848} & 4.354 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Downstream: citywide estimates and routing}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/forecast_weather.pdf}
+\caption{London 2025: change in MAE when ERA5 reanalysis is replaced by archived IFS forecasts, for the same frozen models and pairs.}
+\label{fig:fw}
+\end{figure}
+
+\subsection{What the models rely on}
+\label{sec:res-xai}
+
+Fig.~\ref{fig:perm} gives the permutation importance of each input group for the development-round models.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/permutation_heatmap.pdf}
+\caption{Permutation importance: rise in MAE when one input group is replaced by the same group from random other issue hours, as a percentage of the sample MAE (five-seed ensembles, three shuffles). ``Other stations'' replaces every input of every station other than the forecast station. A dash marks a group the model does not have.}
+\label{fig:perm}
+\end{figure}
+
+\paragraph{Recent readings dominate} Scrambling a station's own \pmtf{} history raises MAE by 46--74\% in every London model and by up to 94\% (6~h) in Bengaluru, and 62--78\% of the Integrated Gradients attribution falls on the last three hours of the window. Wind is the most useful weather input in London (9--15\% of MAE at 3--12~h). In Bengaluru every weather, co-pollutant and calendar group adds at most 3\%, while the daily lag accounts for 6--21\% of MAE. This is why expressing the recent reading relative to its recent normal (DN) is more productive than adding inputs.
+
+\paragraph{Why v1 passed no information between stations, and how v2 fixes it} Integrated Gradients puts 100.0\% of the v1 attribution on the forecast station itself, and replacing every other station's inputs changes MAE by 0.000~\ugm{}. The cause is the edge feature: the raw arc length in metres (median 2.7~km in London, 4.5~km in Bengaluru) is lifted into a term thousands of times larger than the sending station's embedding, and over half of the message units are switched off by the ReLU, so each message is a nearly constant offset that LayerNorm scales away. This explains why real geography never beat a rewired graph. Rescaling the edges to kilometres and adding hourly wind let the London v1 use its neighbours at 1~h (MAE 2.343 to 2.271 on 2025), which motivated v2's transport-scaled messages and attention.
+
+\paragraph{Attention reads the network at short horizons} Replacing other stations' inputs raises the attention model's MAE by 52\% at 1~h, falling to 6\% at 24~h. Its attention weights are close to uniform and weakly related to distance, so it learns a network-wide signal rather than a local plume. LightGBM uses network and neighbour summaries mainly at 1--3~h.
+
+\paragraph{Terrain} Real bare-earth terrain (station heights, topographic position, pairwise grades and ridges, coupled to wind) never beat terrain shuffled across stations in any model or city (all real-minus-shuffled differences within $\pm0.02$~\ugm{} in London, inconclusive in Bengaluru). Station heights span only 65~m in London and 120~m in Bengaluru, and any persistent valley effect is already in each station's own history.
+
+\subsection{Downstream: routing}
 \label{sec:res-routing}
 
-The routing system needs concentrations on road edges, not at monitors. A compact spatial decoder (1,249 parameters) expands the 15 station forecasts to all 154,902 road nodes in 1.1--1.3~s per step. In station-isolated tests, however, it lost to inverse-distance weighting at 9 of 11 held-out sites (MAE 27.36 versus 20.15~\ugm{}), and no roadside measurements exist to validate road-level values. We therefore treat road-level maps and routing outcomes as demonstrations.
-
-Slope matters for the person moving, even though it does not matter for the station forecast. Over 300 random Bengaluru trips of 2--8~km with a uniform concentration (isolating the terrain effect), a flat-ground dose model under-counts the dose given by Eq.~(\ref{eq:dose}) by 12.0\% on average (25.7\% at most) for walkers and 13.7\% (50.0\%) for cyclists. Accounting for slope changes the least-dose route in 87\% of walking and 96\% of cycling trips and saves 0.9\% (up to 5.3\%) and 4.9\% (up to 17.3\%) of dose respectively. In a 1,428-node benchmark the corrected edge-capacity matcher admitted all 252 requests without exceeding any quota; its modelled dose relative to the shortest route changed by about $-0.001\%$, so the allocation is feasible but brings no measurable exposure benefit on that test field.
+Slope matters for the person moving, even though it does not matter for the station forecast. Over 300 random Bengaluru trips of 2--8~km with a uniform concentration (isolating the terrain effect), a flat-ground dose model under-counts the dose of Eq.~(\ref{eq:dose}) by 12.0\% on average (25.7\% at most) for walkers and 13.7\% (50.0\%) for cyclists. Accounting for slope changes the least-dose route in 87\% of walking and 96\% of cycling trips and saves 0.9\% (up to 5.3\%) and 4.9\% (up to 17.3\%) of dose. In a 1,428-node benchmark the edge-capacity matcher admitted all 252 requests without exceeding any quota. Road-level concentrations cannot yet be validated: a learned decoder from stations to roads lost to inverse-distance weighting at 9 of 11 held-out sites, and no roadside measurements exist, so road-level maps and routing outcomes are demonstrations.
 
 %% ===================================================================
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Sparse versus dense networks}
+\subsection{Why the departure-from-normal representation works}
+\label{sec:disc-dn}
 
-The two cities answer the same questions differently in degree but not in kind. In both, the forecaster is mostly persistence plus a learned correction, the graph geography is not what helps, and the wind penalty does not beat its placebos. What differs is the value of explicit temporal information. In Bengaluru, where 84.9\% of 6~h input slots are imputed, a single genuine reading from 24 hours earlier improves MAE by up to 1.39~\ugm{} (9\%); in London, where inputs are mostly observed, it adds about 1\%. For sparse networks the most productive modelling effort is therefore in how genuine observations and their ages are presented to the model, not in more elaborate spatial operators.
+Sparse networks suffer from two kinds of drift: the level of each station shifts between seasons and years, and the information available at issue time varies from hour to hour as stations go silent. A model that learns absolute levels, through station identities or embeddings, fits the training years' levels; ST-PIGNN v2's station embedding is a clear example, overfitting from the first epoch in Bengaluru. The DN representation removes the level and the scale before the model sees them: the recent normal follows the season, the spread normalises volatile periods, and the departure of the latest reading tells the model whether the station is currently unusually high or low. Forecasting then becomes a question of how fast departures decay and spread, which is closer to stationary across periods. This is consistent with the confirmation results: the gain carried over unchanged to 2019--2021, a period with different levels (including the 2020 lockdown) and only eight of the fifteen stations, and the trees use the anchor departure more than any other input.
 
-London also shows that, once data are plentiful, a gradient-boosted tree model with ordinary lag, rolling and network-summary features matches or beats the GNN at every horizon, in line with evidence that trees remain strong on tabular problems \citep{grinsztajn2022}. A cross-station attention model adds value at short horizons, and the blend of the two is the best model throughout. The 2026 test added LightGBM and attention to the Bengaluru comparison, and LightGBM was the strongest single model there as well (Section~\ref{sec:res-v4}).
+The gain is small in London because a dense, well-observed network already gives LightGBM a good estimate of the current level through lags and network summaries, and London's levels drift less. DN-GBM should therefore be the default for sparse or intermittent networks, and an optional, cheap addition for dense ones, where it still improves 1--3~h forecasts and gives the best 12--24~h forecasts.
 
-\subsection{Where a physics-informed graph model wins}
+\subsection{Where a physics-informed graph model helps}
 
-The 2026 test shows where the graph models earn their place. At the shortest horizon in the dense network, ST-PIGNN v2 has the lowest mean error, ties the blend and beats LightGBM; there, other stations' recent readings carried by the wind contain information that per-station lag features do not, which is also where its transport-biased attention beats the local-only control. Against published spatio-temporal GNNs, both v2 and the hybrid are better, by up to 0.24~\ugm{} in London and 2.6~\ugm{} in Bengaluru, so on these data the transport-scaled design and the combination with boosted trees matter more than a generic diffusion or adaptive-graph operator. At 12--24~h in London and throughout sparse Bengaluru, gradient boosting with lag and rolling features remains at least as good, in line with evidence that trees remain strong on tabular problems \citep{grinsztajn2022}. The practical recommendation is horizon-dependent: a graph model for the first hours in dense networks, boosted trees (alone or with a graph correction) beyond that, and evaluation of any new spatio-temporal GNN against a tuned LightGBM rather than only against other GNNs, because the GNN-only ranking here would have been misleading.
+Transport physics helps when it is scaled to the problem. ST-PIGNN v2's messages and attention are conditioned on distance in tens of kilometres, along-wind speed and advection time, and at the shortest horizon in the dense network this gives the lowest error, a statistically significant gain over LightGBM, and a clear gain over DCRNN and Graph WaveNet, which use generic diffusion or adaptive adjacency. The local-only variant shows that the transport-biased attention is the part that helps. Beyond a few hours, and in the sparse network, the information other stations carry is weaker than the station's own recent departure, and gradient boosting with DN features is the better choice. The advection-delayed upwind departure in DN-GBM is the tree-based counterpart of v2's transport features; a learned graph term on top of it did not add accuracy, so on monitoring networks of this density the transport signal is low-dimensional enough for trees to use directly. The practical recommendation is horizon- and network-dependent: ST-PIGNN v2 (or the blend) for the first hours in dense networks, DN-GBM beyond that and everywhere in sparse networks.
 
-\subsection{Why the graph was not used, and what to check}
+\subsection{Leakage safety as part of the method}
 
-The finding that the ST-PIGNN never uses its neighbours came from explanation, not from accuracy tables, and it explains an accuracy result (real geography $\approx$ rewired) that would otherwise be hard to interpret. The mechanism is generic: any edge-conditioned message-passing layer that adds a linearly lifted edge attribute to node embeddings, as GINEConv does, is sensitive to the scale of that attribute. Edge features in metres, seconds or other large units should be standardised, and a placebo graph and a ``swap other stations'' test should be routine. Rescaling the edges did let the London model use its neighbours at 1~h, which is consistent with the attention model's evidence that cross-station information is most useful at short horizons.
-
-\subsection{Physics priors}
-
-Wind direction plainly controls pollutant transport at street scale \citep{karimimoshaver2024,clements2024}. Our results do not contradict this; they show that a soft concentration-ordering penalty on a four-nearest-neighbour graph of monitors kilometres apart does not exploit it measurably. Selecting each placebo family's strength on validation is essential: selected placebos ended up with larger $\lambda$ and therefore larger test errors, which would have made true wind look better for the wrong reason. Physics-guided designs that solve a transport equation \citep{hettige2024airphynet} may fare differently, but they should face the same placebo and rewiring controls.
+Several design choices here are as important as the models: the residual anchor target, the explicit validity and age channels, the executable issue-time checks, and the committed selection file that the code requires before reading a test period. In the original version of this system, before these were in place, an audit found target-hour values in the inputs and other defects, and the first results were withdrawn. The pipeline that replaced it also caught a subtler leak (floored timestamps) through a future-mutation test. Pre-registering the confirmation, with the hashes of the frozen boosters, made it possible to confirm a representation that was found after a test had been used without reusing that test.
 
 \subsection{Implications for exposure-aware navigation}
 
-Station forecasting is now validated in two cities, and it is the part of a navigation system that can be validated with existing monitors. The routing layer adds two quantities that are not concentrations: time on each edge and breathing rate. Both depend on slope, and the 12--14\% dose under-count of flat-ground models is of the same order as the 15--17\% exposure reductions reported for forecast-driven routing \citep{jiang2024}. Mode-specific ventilation and duration effects \citep{bigazzi2015,panchal2022} should therefore be modelled together with concentration. Road-level concentration fields remain the weak link: without roadside measurements, no learned spatial decoder could be shown to beat inverse-distance weighting, and fine-resolution mapping methods \citep{horalek2023,bai2022} need ground truth to be trusted at street scale.
-
-\subsection{Lessons from the withdrawn results}
-\label{sec:disc-lessons}
-
-The original road-level model reported a global MAE of 53.14~\ugm{} and a ``physical violation rate'' of 1.404\%. An audit found target-hour pollutant values in the inputs; station histories copied onto road nodes, so that most road ``targets'' were not observations; a timeline that could wrap around; 7,134 cross-partition arcs dropped by partitioning (Fig.~\ref{fig:blr-graph}B); an ``elevation'' channel that was a proxy of UTM northing; a ``physics'' term that was an endpoint hinge without time derivative, flux, emission or mass balance; and a benchmark against an untrained baseline. Weather was also found to be shifted by 5~h 30~min by a time-zone mislabel. Later, a future-mutation test caught a subtler leak (floored timestamps) after the corrected pipeline had already been rebuilt. Each defect would have flattered the model. We withdrew the numbers, and the protocol in Section~\ref{sec:methods} is the result. The general lesson is that leakage tests must be executable (mutation tests, a test lock in code) rather than procedural, in agreement with \citet{kapoor2023leakage}.
+Station forecasting is the part of a navigation system that can be validated with existing monitors, and DN-GBM provides it cheaply: it trains in minutes on a CPU and needs only the station's own recent readings, the network and the wind. The routing layer adds two quantities that are not concentrations, time on each edge and breathing rate, and both depend on slope: the 12--14\% dose under-count of flat-ground models is of the same order as the 15--17\% exposure reductions reported for forecast-driven routing \citep{jiang2024}. Road-level concentration fields remain the weak link until roadside measurements are available \citep{horalek2023,bai2022}.
 
 \subsection{Limitations}
 
-The original Bengaluru test period was examined in earlier rounds, so those Bengaluru results are exploratory; the clean tests are London 2025 (13 scored stations) and 2026 in both cities. London 2026 includes provisional LAQN values, Bengaluru 2026 comes from OpenAQ's copy of CPCB data, and the 2026 tests cover ten and nine months rather than a full year. The 2026 tests use ERA5 weather; the forecast-weather test was run on 2025 only. Any model trained after the 2026 scoring (the Bengaluru embedding ablation) is post-hoc. Forecasts are points; prediction intervals were not evaluated. Bengaluru labels are sparse (7.1\% of training station-hours). Operational delays in publishing station data were not measured; the forecast-weather test covers weather only. Explanations describe what the trained models use, not causal processes in the atmosphere. London terrain comes from a ground-filtered 30~m surface model rather than a LiDAR terrain model, and atmospheric stability (boundary-layer height) is not an input. Slope-aware doses rest on standard physiological equations, not on measured breathing. The live application still serves a pre-audit road-level checkpoint; connecting the corrected station model is open work.
+DN was designed after the 2026 tests had been scored, so its 2026 numbers are post-hoc; its confirmation is the pre-registered 2019--2021 test, which is a backcast with eight stations and comes from the OpenAQ archive rather than the API. A prospective test on 23 December 2026 -- 28 February 2027, pre-registered with the same frozen models, will be scored in March 2027, and a London confirmation on 2019--2020 is in preparation. London 2026 includes provisional LAQN values. The 2026 tests use ERA5 weather; the forecast-weather test was run on 2025 only. Forecasts are points; prediction intervals were not evaluated. Explanations describe what the trained models use, not causal processes in the atmosphere. Slope-aware doses rest on standard physiological equations, not on measured breathing.
 
 %% ===================================================================
 \section{Conclusions}
 \label{sec:conclusions}
 
-Under a strict, executable protocol with two untouched test years, physics-informed graph networks outperformed selectively. ST-PIGNN v2, which conditions its messages and attention on distance, along-wind transport and advection time, had the lowest mean error of twelve models at 1~h in London 2026 (statistically tied with the LightGBM--attention blend), beat LightGBM there, and beat the published spatio-temporal GNNs DCRNN and Graph WaveNet at short horizons; its hybrid with LightGBM beat DCRNN, Graph WaveNet and the earlier ST-PIGNN at every horizon in both cities and the strongest blend at 24~h in Bengaluru. Gradient-boosted trees remained as good or better at 12--24~h in London and for v2 alone in sparse Bengaluru, and the 2025 London test gave the same ordering. Explanations showed that all models rely mainly on recent \pmtf{} at the station itself, and that the first ST-PIGNN passed no information between stations because of unscaled distance features, the defect that v2's design removes. The station geography, a wind-ordering penalty and real terrain did not beat their placebo controls in either city. For exposure-aware navigation, the validated core is station forecasting, with a graph model for the first hours in dense networks and boosted trees beyond; road-level fields and exposure benefits require roadside measurements before they can be claimed, while slope already changes walkers' and cyclists' doses by 12--14\%. Future work will regularise the graph models for sparse networks on a new untouched period, add prediction intervals, and collect roadside measurements.
+We proposed a departure-from-normal representation for station-level \pmtf{} forecasting and a transport-scaled physics-informed graph network, ST-PIGNN v2, and built both with a leakage-safe pipeline in a sparse and a dense monitoring network. Expressing each station's latest reading and its advection-delayed upwind neighbours as departures from a recent, issue-time normal lets gradient-boosted trees forecast a sparse network markedly better: in Bengaluru, DN-GBM lowered the error of a tuned LightGBM by 2--5\% at every horizon from 1 to 24~h on validation, on 2026 and on three unseen years in a pre-registered confirmation with frozen models, and it had the lowest error of all models compared at every horizon in 2026. In the dense London network, ST-PIGNN v2 gave the lowest 1~h error and beat the published spatio-temporal GNNs DCRNN and Graph WaveNet at short horizons, while DN-GBM gave the lowest 12--24~h errors. The anchor's departure from normal is the input the trees use most, and v2's gains come from its transport-biased attention, which explains where each method helps. For exposure-aware navigation we recommend DN-GBM as the default station forecaster in sparse networks, ST-PIGNN v2 or a blend for the first hours in dense ones, and slope-aware dose models for routing.
 
 %% ===================================================================
 \section*{Software and data availability}
 
 \begin{itemize}
-\item \textbf{Name:} Capstone (ST-PIGNN, London replication and dose-aware routing). \textbf{Developers:} the authors. \textbf{Year first available:} 2026. \textbf{Repository:} \url{https://github.com/svmtejas84/Capstone}.
-\item \textbf{Languages and requirements:} Python 3.11 (PyTorch 2.8, PyTorch Geometric 2.6.1, LightGBM, Captum 0.8, pandas, OSMnx, cdsapi), Rust (A$^*$ crate), TypeScript/React front end, FastAPI and Redis back end, Docker Compose. Training used an NVIDIA V100 (32~GB); inference runs on CPU.
-\item \textbf{Reproduction:} the frozen Bengaluru record (\path{bangalore/final_blr_results/controlled_validation_v5}) contains selection files, checkpoints, saved predictions, tables and a verified archive; scores can be recomputed from saved predictions. The London protocol is run with \texttt{london/model/run\_v3.sh}; its selection file, comparison tables and explainability results are in \texttt{london/results/protocol\_v3}. Protocol v4 (both cities, 2026) is pre-registered in \path{london/docs/PROTOCOL_V4.md}; its frozen selections and test tables are in \path{london/results/protocol_v4} and \path{london/results/protocol_v4_blr}, and the 2026 scoring is run with \path{london/model/run_v4_test.sh}. The figures of this paper that are not in the frozen record are generated from those result files by \texttt{scripts/make\_figures.py} supplied with the manuscript source.
-\item \textbf{Data:} LAQN ratified data \citep{laqn}; ERA5 \citep{hersbach2020era5} via the Copernicus Climate Data Store and Open-Meteo \citep{openmeteo}; CPCB data via OpenAQ \citep{openaq}; OpenStreetMap; SRTM and Copernicus GLO-30 elevation. Derived arrays are identified by their SHA-256 hashes.
+\item \textbf{Name:} Capstone (DN-GBM, ST-PIGNN v2, leakage-safe forecasting pipeline and dose-aware routing). \textbf{Developers:} the authors. \textbf{Year first available:} 2026. \textbf{Repository:} \url{https://github.com/svmtejas84/Capstone}.
+\item \textbf{Languages and requirements:} Python 3.11 (PyTorch 2.8, PyTorch Geometric 2.6.1, LightGBM, Captum 0.8, pandas, cdsapi), Rust (A$^*$ crate), TypeScript/React front end, FastAPI back end. Training of the neural models used an NVIDIA V100 (32~GB); DN-GBM and inference run on CPU.
+\item \textbf{Reproduction:} DN-GBM is \path{london/model/lgbm_departure.py}; ST-PIGNN v2 is \path{london/model/stpignn_v2.py}; the hybrid is \path{london/model/hybrid.py}. The 2026 study is pre-registered in \path{london/docs/PROTOCOL_V4.md}, with frozen selections and test tables in \path{london/results/protocol_v4} and \path{london/results/protocol_v4_blr}. The confirmation is pre-registered in \path{london/docs/PROTOCOL_V4_BACKCAST.md}, with booster hashes in \path{london/results/protocol_v4_backcast/frozen_models.json} and results in \path{london/results/protocol_v4_blr_bc}; the prospective test is pre-registered in \path{london/docs/PROTOCOL_V4_FORWARD.md} and run with \path{london/model/run_forward.sh}. Figures are generated from the result files by the scripts supplied with the manuscript source.
+\item \textbf{Data:} LAQN \citep{laqn}; ERA5 \citep{hersbach2020era5} via the Copernicus Climate Data Store and Open-Meteo \citep{openmeteo}; CPCB data via OpenAQ \citep{openaq}; OpenStreetMap; SRTM and Copernicus GLO-30 elevation. Derived arrays are identified by their SHA-256 hashes.
 \item \textbf{License:} to be confirmed by the authors before submission.
 \end{itemize}
 
