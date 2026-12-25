@@ -1,0 +1,95 @@
+{"h": 1, "seed": 11, "post_test_mae": 7.999548971542786}
+{"h": 1, "seed": 23, "post_test_mae": 8.014685586519366}
+{"h": 1, "seed": 37, "post_test_mae": 8.028086782567902}
+{"h": 1, "seed": 51, "post_test_mae": 7.996339546523316}
+{"h": 1, "seed": 79, "post_test_mae": 8.035857668558297}
+{"h": 3, "seed": 11, "post_test_mae": 9.469029856573387}
+{"h": 3, "seed": 23, "post_test_mae": 9.492978490826854}
+{"h": 3, "seed": 37, "post_test_mae": 9.489540463580328}
+{"h": 3, "seed": 51, "post_test_mae": 9.503422867882431}
+{"h": 3, "seed": 79, "post_test_mae": 9.49984881347319}
+{"h": 6, "seed": 11, "post_test_mae": 10.280916690164858}
+{"h": 6, "seed": 23, "post_test_mae": 10.272766830118849}
+{"h": 6, "seed": 37, "post_test_mae": 10.342639499409596}
+{"h": 6, "seed": 51, "post_test_mae": 10.324099287759388}
+{"h": 6, "seed": 79, "post_test_mae": 10.324111849116962}
+{"h": 12, "seed": 11, "post_test_mae": 10.767704613942895}
+{"h": 12, "seed": 23, "post_test_mae": 10.808901681167233}
+{"h": 12, "seed": 37, "post_test_mae": 10.95859365926299}
+{"h": 12, "seed": 51, "post_test_mae": 10.83007087258928}
+{"h": 12, "seed": 79, "post_test_mae": 10.901288457954692}
+{"h": 24, "seed": 11, "post_test_mae": 11.752419860399865}
+{"h": 24, "seed": 23, "post_test_mae": 11.742543791284993}
+{"h": 24, "seed": 37, "post_test_mae": 11.716751820382948}
+{"h": 24, "seed": 51, "post_test_mae": 11.73694669192256}
+{"h": 24, "seed": 79, "post_test_mae": 11.745433391793952}
+Traceback (most recent call last):
+  File "/home/jupyter-1nt23cb058/Capstone/london/model/lgbm_departure.py", line 80, in <module>
+    run(ap.parse_args().split)
+  File "/home/jupyter-1nt23cb058/Capstone/london/model/lgbm_departure.py", line 58, in run
+    params, _ = settings(h); cat = [names.index('station')]
+  File "/home/jupyter-1nt23cb058/Capstone/london/model/lgbm_oof.py", line 32, in settings
+    grid = json.loads((RUNS/'lgbm_grid.json').read_text()); seeds = json.loads((RUNS/'lgbm_seeds.json').read_text())
+  File "/opt/tljh/user/lib/python3.9/pathlib.py", line 1266, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/opt/tljh/user/lib/python3.9/pathlib.py", line 1252, in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+  File "/opt/tljh/user/lib/python3.9/pathlib.py", line 1120, in _opener
+    return self._accessor.open(self, flags, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/home/jupyter-1nt23cb058/Capstone/london/results/protocol_v4_blr_bc/lgbm_grid.json'
+{"split": "test", "horizon_hours": 1, "seed": 11, "mae": 7.8572159805820165}
+{"split": "test", "horizon_hours": 1, "seed": 23, "mae": 7.843119007349689}
+{"split": "test", "horizon_hours": 1, "seed": 37, "mae": 7.88389901878649}
+{"split": "test", "horizon_hours": 1, "seed": 51, "mae": 7.844155077591584}
+{"split": "test", "horizon_hours": 1, "seed": 79, "mae": 7.873413445467415}
+{"split": "test", "horizon_hours": 3, "seed": 11, "mae": 9.126443694639534}
+{"split": "test", "horizon_hours": 3, "seed": 23, "mae": 9.149327906948962}
+{"split": "test", "horizon_hours": 3, "seed": 37, "mae": 9.11966940940408}
+{"split": "test", "horizon_hours": 3, "seed": 51, "mae": 9.120696455824847}
+{"split": "test", "horizon_hours": 3, "seed": 79, "mae": 9.132528887130894}
+{"split": "test", "horizon_hours": 6, "seed": 11, "mae": 9.903526298169295}
+{"split": "test", "horizon_hours": 6, "seed": 23, "mae": 9.842407163417825}
+{"split": "test", "horizon_hours": 6, "seed": 37, "mae": 9.923919708578952}
+{"split": "test", "horizon_hours": 6, "seed": 51, "mae": 9.913358486775508}
+{"split": "test", "horizon_hours": 6, "seed": 79, "mae": 9.881478269743221}
+{"split": "test", "horizon_hours": 12, "seed": 11, "mae": 10.302108226750063}
+{"split": "test", "horizon_hours": 12, "seed": 23, "mae": 10.235518533723463}
+{"split": "test", "horizon_hours": 12, "seed": 37, "mae": 10.268475069390655}
+{"split": "test", "horizon_hours": 12, "seed": 51, "mae": 10.279059360472226}
+{"split": "test", "horizon_hours": 12, "seed": 79, "mae": 10.263839844772631}
+{"split": "test", "horizon_hours": 24, "seed": 11, "mae": 11.308004604241036}
+{"split": "test", "horizon_hours": 24, "seed": 23, "mae": 11.42081056206687}
+{"split": "test", "horizon_hours": 24, "seed": 37, "mae": 11.374409253947515}
+{"split": "test", "horizon_hours": 24, "seed": 51, "mae": 11.379090969102204}
+{"split": "test", "horizon_hours": 24, "seed": 79, "mae": 11.30533291583603}
+# Bengaluru backcast: LightGBM + departure features vs LightGBM (scored once)
+
+Pre-registered in `london/docs/PROTOCOL_V4_BACKCAST.md`. Frozen protocol v4 boosters, 5-seed ensembles; the backcast years precede the training data and were never used before.
+
+| Horizon | Pairs | Persistence | LightGBM | LightGBM + departure | A − B | 95% CI | Holm p | Seeds | Result |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 h | 79326 | 9.299 | 8.002 | 7.846 | -0.156 | [-0.185, -0.129] | 0.000 | 5/5 | A better |
+| 3 h | 79326 | 12.001 | 9.471 | 9.109 | -0.362 | [-0.408, -0.318] | 0.000 | 5/5 | A better |
+| 6 h | 79326 | 13.469 | 10.285 | 9.870 | -0.415 | [-0.480, -0.346] | 0.000 | 5/5 | A better |
+| 12 h | 79326 | 13.349 | 10.830 | 10.251 | -0.580 | [-0.682, -0.482] | 0.000 | 5/5 | A better |
+| 24 h | 79326 | 13.001 | 11.727 | 11.346 | -0.382 | [-0.445, -0.323] | 0.000 | 5/5 | A better |
+
+## By year (descriptive, no test)
+
+| Horizon | Year | Pairs | LightGBM | LightGBM + departure | A − B |
+|---|---|---|---|---|---|
+| 1 h | 2019 | 28590 | 7.515 | 7.366 | -0.149 |
+| 1 h | 2020 | 34882 | 8.431 | 8.221 | -0.210 |
+| 1 h | 2021 | 15854 | 7.941 | 7.889 | -0.052 |
+| 3 h | 2019 | 28590 | 8.793 | 8.509 | -0.284 |
+| 3 h | 2020 | 34882 | 9.864 | 9.398 | -0.466 |
+| 3 h | 2021 | 15854 | 9.830 | 9.558 | -0.273 |
+| 6 h | 2019 | 28590 | 9.432 | 9.140 | -0.292 |
+| 6 h | 2020 | 34882 | 10.606 | 10.026 | -0.580 |
+| 6 h | 2021 | 15854 | 11.119 | 10.845 | -0.274 |
+| 12 h | 2019 | 28590 | 9.819 | 9.307 | -0.511 |
+| 12 h | 2020 | 34882 | 11.089 | 10.369 | -0.721 |
+| 12 h | 2021 | 15854 | 12.085 | 11.692 | -0.392 |
+| 24 h | 2019 | 28590 | 10.730 | 10.325 | -0.405 |
+| 24 h | 2020 | 34882 | 11.755 | 11.337 | -0.418 |
+| 24 h | 2021 | 15854 | 13.465 | 13.205 | -0.260 |
