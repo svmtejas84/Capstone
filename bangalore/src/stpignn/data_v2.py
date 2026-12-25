@@ -275,7 +275,8 @@ def build(config_path: Path, excluded_station_id: int | None = None,
     if weather_cutoff_safe and not weather_half_hour_rule:
         raise ValueError("Cutoff-safe weather requires the corrected half-hour timestamps")
     cfg = yaml.safe_load(Path(config_path).read_text())
-    times = pd.date_range(cfg["train_start_utc"], cfg["test_end_utc"], freq="h", tz="UTC")
+    # timeline_start_utc (optional, protocol v4 backcast) adds earlier rows; every fit still uses the train split only
+    times = pd.date_range(cfg.get("timeline_start_utc", cfg["train_start_utc"]), cfg["test_end_utc"], freq="h", tz="UTC")
     if not times.is_monotonic_increasing or not times.is_unique or np.any(np.diff(times.asi8) != 3_600_000_000_000):
         raise AssertionError("Global UTC timeline must be unique and gapless")
     splits = split_masks(times, cfg)

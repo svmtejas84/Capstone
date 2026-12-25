@@ -1,0 +1,69 @@
+{
+  "protocol": "london/docs/PROTOCOL_V4_BACKCAST.md",
+  "config": "configs/data_v4bc.yaml",
+  "arrays": "final_blr_results/journal_v4/data/data_v4bc_causal_arrays.npz",
+  "arrays_sha256": "eb1071923be091efa2aa3b1e12eea6f6e3965bc724d2beacade6fb888115b93f",
+  "v4_arrays_sha256": "c2b43942118de3380af31d4ca76dfb24414be22088f68b1e2fb786454e813026",
+  "backcast_rows": [
+    "2019-01-01 00:00:00+00:00",
+    "2021-12-31 23:00:00+00:00"
+  ],
+  "checks": {
+    "feature_train_medians": true,
+    "imputation_ratio": true,
+    "imputation_climatology": true,
+    "feature_mean_max_rel_diff": 0.00023714368269199304,
+    "feature_std_max_rel_diff": 0.0004566901499485354,
+    "rebuilt_2022plus_targets_identical": true,
+    "rebuilt_2022plus_max_feature_diff_after_48h": 0.0001087188720703125,
+    "rebuilt_2022plus_max_anchor_diff_after_48h": 31.220001220703125
+  },
+  "observed_station_hours_before_2022": 79359,
+  "observed_hours_by_station_before_2022": {
+    "5547": 10677,
+    "5548": 10216,
+    "5607": 11671,
+    "6973": 9918,
+    "6974": 8371,
+    "6975": 9470,
+    "6983": 9287,
+    "6984": 9749,
+    "2498781": 0,
+    "3409385": 0,
+    "3409388": 0,
+    "3409393": 0,
+    "6119271": 0,
+    "6146655": 0,
+    "6206921": 0
+  },
+  "provenance": {
+    "station_sources": [
+      "data/raw/stations_v4bc/2019_2021.parquet",
+      "data/raw/stations_v4bc/2022.parquet",
+      "data/raw/stations_v4bc/2023.parquet",
+      "data/raw/stations_v4bc/2024.parquet",
+      "data/raw/stations_v4bc/2025.parquet",
+      "data/raw/stations_v4bc/2026_to_20261222.parquet"
+    ],
+    "weather_sources": [
+      "data/raw/weather_v4bc/2022.parquet",
+      "data/raw/weather_v4bc/2023.parquet",
+      "data/raw/weather_v4bc/2024.parquet",
+      "data/raw/weather_v4bc/2025.parquet",
+      "data/raw/weather_v4bc/2026_to_20261222.parquet",
+      "data/raw/weather_v4bc/backcast_2019.parquet",
+      "data/raw/weather_v4bc/backcast_2020.parquet",
+      "data/raw/weather_v4bc/backcast_2021.parquet"
+    ],
+    "raw_rows": 2665896,
+    "observed_pm25_pairs": 183718,
+    "timeline_hours": 69912,
+    "missing_weather_direction_hours": 0,
+    "missing_requested_channels": {
+      "pblh": "No boundary-layer-height column or file in raw weather sources",
+      "population_density": "No population raster or node-level population source",
+      "road_proximity": "No precomputed distance-to-road source; OSM graph nodes lie on roads",
+      "traffic_index": "No time-indexed traffic or emissions source"
+    }
+  }
+}

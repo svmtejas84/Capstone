@@ -1,0 +1,75 @@
+{
+  "protocol": "docs/PROTOCOL_V4_BACKCAST.md (Bengaluru)",
+  "source": "/home/jupyter-1nt23cb058/Capstone/bangalore/final_blr_results/journal_v4/data/data_v4bc_causal_arrays.npz",
+  "source_sha256": "c2b43942118de3380af31d4ca76dfb24414be22088f68b1e2fb786454e813026",
+  "periods": {
+    "train": [
+      "2022-01-01T00:00:00Z",
+      "2025-06-29T23:00:00Z"
+    ],
+    "validation": [
+      "2025-07-01T00:00:00Z",
+      "2026-03-28T23:00:00Z"
+    ],
+    "test": [
+      "2019-01-15T00:00:00Z",
+      "2021-12-30T23:00:00Z"
+    ]
+  },
+  "embargo_hours": 24,
+  "history_hours": 12,
+  "horizons": [
+    1,
+    3,
+    6,
+    12,
+    24
+  ],
+  "feature_names": [
+    "pm25_value_z",
+    "pm25_valid",
+    "pm25_age_frac",
+    "pm10_value_z",
+    "pm10_valid",
+    "pm10_age_frac",
+    "no2_value_z",
+    "no2_valid",
+    "no2_age_frac",
+    "so2_z",
+    "co_z",
+    "wind_speed_z",
+    "wind_gusts_z",
+    "temperature_z",
+    "humidity_z",
+    "surface_pressure_z",
+    "wind_direction_sin",
+    "wind_direction_cos",
+    "elevation_z"
+  ],
+  "n_causally_lagged_channels": 9,
+  "target_log1p_mean": 3.380091905593872,
+  "target_log1p_sd": 0.6390002965927124,
+  "target_train_sd": 22.99373435974121,
+  "stations": [
+    "5547",
+    "5548",
+    "5607",
+    "6973",
+    "6974",
+    "6975",
+    "6983",
+    "6984",
+    "2498781",
+    "3409385",
+    "3409388",
+    "3409393",
+    "6119271",
+    "6146655",
+    "6206921"
+  ],
+  "crs": "EPSG:32643",
+  "scoring": "every observed station-hour (Bengaluru V5 rule)",
+  "arrays_sha256": "6f0e4fd8a4f0f4f92ab129a8fdee3848b345ead34ecfbd859af1921fe919c197",
+  "v4_arrays_sha256": "a445d68ac594ebf3af9f5c6c7a5b4b0dd5b863079c88730b129b45a4b318701d",
+  "note": "'test' is the 2019-2021 backcast; train and validation are protocol v4's"
+}
