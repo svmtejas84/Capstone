@@ -79,3 +79,11 @@ Holm correction over the 5 horizons, and all 5 seeds of A beat the 5-seed ensemb
   or rule changes after that, and all four cities are reported.
 
 ## Amendments
+
+**1 (26 December 2026, before any model was fitted or any validation or test reading was examined): readings of exactly 0 are
+rejected** for PM2.5, PM10 and NO2. The first build of Jaipur and Lucknow showed that zeros in the training period are outage codes:
+at Jaipur's Police Commissionerate 71% of 2021 readings are 0 for PM2.5, PM10 and NO2 alike, and 96% of its and
+79-85% of the other two long-running Jaipur stations' PM2.5 zeros coincide with a PM10 of 0, while values between 0 and 2 are
+almost absent. Only training-period values were looked at. The accepted range is now 0 < PM < 999 and 0 < NO2 < 500. The city and
+station choice stands as fixed above: it used timestamp counts, which include these hours, so true coverage is lower. Bengaluru's
+arrays keep their zeros (its rule was fixed earlier).

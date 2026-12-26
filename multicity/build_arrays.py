@@ -18,7 +18,7 @@ LONDON = ROOT.parent/'london'
 PERIODS = {'train': ('2020-01-01T00:00:00Z', '2025-06-29T23:00:00Z'),
            'validation': ('2025-07-01T00:00:00Z', '2026-03-28T23:00:00Z'),
            'test': ('2026-04-01T00:00:00Z', '2026-11-30T23:00:00Z')}
-BOUNDS = {'pm25': (0, 999), 'pm10': (0, 999), 'no2': (0, 500)}  # accepted if low <= value < high, µg/m³
+BOUNDS = {'pm25': (0, 999), 'pm10': (0, 999), 'no2': (0, 500)}  # accepted if low < value < high, µg/m³ (0 is an outage code, amendment 1)
 NO2_PPB = 1.88                                                 # µg/m³ per ppb at 25 °C
 STUCK = 24                                                     # hours of one repeated value that mark a stuck monitor
 AGE_CAP = 168.0
@@ -53,7 +53,7 @@ def pollutants(net, times):
         d.loc[d.units == 'ppb', 'value'] *= NO2_PPB
         assert not ((d.units == 'ppb') & (d.parameter != 'no2')).any()
         lo, hi = d.parameter.map(lambda k: BOUNDS[k][0]), d.parameter.map(lambda k: BOUNDS[k][1])
-        ok = (d.value >= lo) & (d.value < hi); n = len(d); d = d[ok]
+        ok = (d.value > lo) & (d.value < hi); n = len(d); d = d[ok]
         d['hour'] = (pd.to_datetime(d.datetime, utc=True, format='ISO8601') - pd.Timedelta('15min')).dt.floor('h')
         g = d.groupby(['parameter', 'hour']).value.mean()
         for k in BOUNDS:
