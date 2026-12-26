@@ -1,0 +1,81 @@
+# Four-city test: does the data-rich vs data-sparse pattern repeat?
+
+Fixed on 26 December 2026, before any pollution reading from these cities was looked at. Later changes go under "Amendments" with
+date and reason; nothing above that line changes.
+
+## Question
+
+On the 2026 tests, the GRU-graph transformer had the lower error of the two ST-PIGNN architectures in London (46 stations) and the
+GINE-GRU with daily lag had the lower error in Bengaluru (15 stations). One city of each kind cannot support a statement about
+data-rich and data-sparse cities. Tejas chose (26 Dec 2026) to test two more of each.
+
+## What was known when this was fixed
+
+* Only file listings, station names and coordinates, and the timestamps of readings (`coverage.py` does not load the value
+  column). The station scan opened one daily file per location to get its name and coordinates; those files also hold readings,
+  which were neither displayed, saved nor used. The raw files were downloaded unopened.
+* The London and Bengaluru results, which are where the expected pattern comes from.
+
+## Cities (`coverage.py`, `choose_cities.py`; counts only)
+
+* **Candidates**, named before their coverage was checked: Delhi and Mumbai; Chennai, Patna, Lucknow and Jaipur.
+* **Stations:** regulatory monitors (CPCB network) on OpenAQ within 35 km of the city centre. Ids with the same site name and
+  operator within 3 km are one station.
+* **Network stations:** at least 2,000 hours with PM2.5 in training, and at least 25% of hours in both validation and test.
+* **Data-rich:** at least 30 network stations. **Data-sparse:** 5 to 15 (the graph needs 5). Take the two rich cities with the most
+  stations and the two sparse cities with the fewest; ties go to fewer training station-hours.
+
+| City | Kind | Stations | Training station-hours | Test station-hours |
+|---|---|---|---|---|
+| Delhi | rich | 54 | 587,275 | 269,630 |
+| Mumbai | rich | 36 | 203,518 | 161,984 |
+| Jaipur | sparse | 6 | 46,584 | 29,211 |
+| Lucknow | sparse | 5 | 51,972 | 25,126 |
+
+Not chosen: Chennai (6 stations, 48,334 training station-hours) and Patna (7). Their readings stay unread.
+
+**Known limits.** The OpenAQ archive has no CPCB data from November 2022 to mid-February 2025, and thin data in parts of 2021 and
+2022, in every one of these cities (and in Bengaluru). "Data-rich" here therefore means many stations, not a gap-free record.
+Rich and sparse cities also differ in climate, size and pollution level, so four more cities can show whether the pattern
+repeats, not that station density causes it.
+
+## Data
+
+* **Periods**, as in Bengaluru: training 2020-01-01 to 2025-06-29 (Bengaluru started in 2022; the earlier years make up for the
+  gap), validation 2025-07-01 to 2026-03-28, **test 2026-04-01 to 2026-11-30**. 24 h embargo before validation and test. Nothing
+  from 23 December 2026 onward is requested, because of the forward test.
+* **Pollutants:** PM2.5, PM10 and NO2 (ppb × 1.88). UTC hour = floor(archive time − 15 min); hourly mean of accepted readings.
+  Accepted: 0 ≤ PM < 999 and 0 ≤ NO2 < 500 µg/m³ (999 and above are monitor ceiling codes). Bengaluru's limit of 500 is not used,
+  because Delhi can exceed it. Runs of 24 or more identical hourly values are removed as a stuck monitor.
+* **Weather:** ERA5 from Open-Meteo's public S3 copy, bilinear at each station: 10 m wind, temperature, humidity, surface pressure
+  (from sea-level pressure and elevation) and precipitation. Elevation: Copernicus DEM 90 m. ERA5 is reanalysis, not a forecast.
+* **Layout, causal lag, scaling:** as London (`build_arrays.py`). Every network station is an input and every observed
+  station-hour is scored (the Bengaluru rule).
+
+## Models (code and grids unchanged from protocol v4)
+
+| Model | Chosen on validation at seed 11, per horizon |
+|---|---|
+| GRU-graph transformer (`train_v4.py`) | lookback {24, 48} × LR {3e-4, 1e-3} × wind penalty {0, 0.1} |
+| GINE-GRU with daily lag (`train.py`, stages lr and lag) | LR {1e-4, 3e-4, 1e-3, 3e-3} |
+| DCRNN, Graph WaveNet (`train_st_baselines.py`) | LR {3e-4, 1e-3} |
+| LightGBM (`lgbm.py`) | objective {l2, l1} × leaves {31, 127} |
+| Ridge; persistence as a reference (`baselines.py`) | none |
+
+Both architectures run in all four cities. Horizons 1, 3, 6, 12 and 24 h; seeds 11, 23, 37, 51 and 79; forecasts are 5-seed means.
+
+## Decision rule
+
+A beats B at a horizon when the 7-day block-bootstrap 95% CI of the MAE difference is below 0, the sign-flip p is below 0.05 after
+Holm correction over the 5 horizons, and all 5 seeds of A beat the 5-seed ensemble of B (`london/model/analyze.py`).
+
+* **Primary, per city:** the GRU-graph transformer beats the GINE-GRU in a rich city, and the GINE-GRU beats the GRU-graph
+  transformer in a sparse city, at **both 1 h and 3 h**. That city then supports the pattern.
+* **The pattern repeats** if all four cities support it. It **partly repeats** if at least one city of each kind supports it and no
+  city shows the opposite result at 1 or 3 h under the same rule. Otherwise it **does not repeat**.
+* **Secondary, reported whatever the outcome:** each architecture against LightGBM, ridge, DCRNN and Graph WaveNet at all five
+  horizons, and the primary comparison at 6 to 24 h.
+* All four selections are frozen and committed before any test period is scored. Each city is scored once. No model, setting, city
+  or rule changes after that, and all four cities are reported.
+
+## Amendments
