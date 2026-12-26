@@ -19,7 +19,7 @@ PERIODS = {'train': ('2020-01-01', '2025-06-29 23:00'), 'validation': ('2025-07-
 
 
 def site_key(name):
-    return re.sub(r'[^a-z0-9]', '', re.sub(r'-\s*\d+$', '', name.strip()).lower())
+    return re.sub(r'[\W_]', '', re.sub(r'-\s*\d+$', '', name.strip()).lower())
 
 
 def group_sites(st):

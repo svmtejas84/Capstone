@@ -35,7 +35,7 @@ cpu_chain() {
 }
 stamp "start $(git rev-parse HEAD)"
 stamp "cities: ${CITIES[*]}"
-try $L/pull.log python -u multicity/pull_openaq.py "${CITIES[@]^}" || { stamp "PULL FAILED"; exit 1; }
+try $L/pull.log python -u multicity/pull_openaq.py --network "${CITIES[@]^}" || { stamp "PULL FAILED"; exit 1; }
 for c in "${CITIES[@]}"; do
   [ -e london/results/protocol_v4_$c/arrays_summary.json ] || try $L/build.log python -u multicity/build_arrays.py $c || { stamp "BUILD FAILED $c"; exit 1; }
 done

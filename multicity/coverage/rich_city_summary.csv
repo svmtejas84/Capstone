@@ -1,0 +1,5 @@
+city,stations,qualifying,median_train_share,median_validation_share,median_test_share,country,chosen
+Tokyo,161,149,0.8708,0.8616,0.8904,JP,True
+Nagoya,63,52,0.8708,0.8696,0.8953,JP,True
+Osaka,95,40,0.6559,0.8739,0.9003,JP,False
+Bangkok,77,0,0.6264,0.6376,0.8666,TH,False

@@ -94,3 +94,33 @@ had been opened and built into arrays (training-period quantiles, station median
 trained or scored on them. Delhi and Mumbai are withdrawn. The selection rule for the new pair and the pair itself are added here,
 from timestamps only, before their readings are opened. Jaipur and Lucknow stay, with the same archive gap, and may train
 meanwhile. No city is selected, frozen or scored until all four are fixed.
+
+**3 (26 December 2026, before any reading from the new cities was opened and before any model was trained): Tokyo and Nagoya are the
+data-rich pair.** Chosen from station metadata and timestamps only (`choose_rich.py`; the value column is not loaded).
+
+* **Search.** 35 cities outside India with OpenAQ stations, London excluded, were compared by days with files per year. Ids that
+  also report PM1 were left out as low-cost sensors. Tokyo, Osaka, Nagoya and Bangkok were the only four with at least 30 stations
+  that reported on most days of 2024, 2025 and 2026, and their hourly timestamps were then checked.
+* **Rule.** A station qualifies with PM2.5 in at least 75% of the hours of each of training, validation and test. A city needs 30
+  qualifying stations. Take the cities with the most, one per country if two countries qualify. The network is the 50 qualifying
+  stations nearest the centre, close to London's 46.
+
+| City | Stations | Qualifying | Median share of hours, training / validation / test |
+|---|---|---|---|
+| **Tokyo** | 161 | 149 (50 used) | 87% / 86% / 89% |
+| **Nagoya** | 63 | 52 (50 used) | 87% / 87% / 90% |
+| Osaka | 95 | 40 | 66% / 87% / 90% |
+| Bangkok | 77 | 0 | 63% / 64% / 87% |
+
+  Bangkok was preferred for a second country but no station reaches 75%. It was checked before the other three; the 75% threshold
+  and the one-per-country preference had been written into the script before that.
+* **Training starts on 2023-08-01** in the rich cities, when these stations entered the archive. Validation and test dates are the
+  same in all four cities. Training holds about 733,000 (Tokyo) and 729,000 (Nagoya) station-hours, against 43,000 (Jaipur) and
+  51,000 (Lucknow).
+* **Data rules.** Japanese stations report NO2 in ppm (× 1,880) and no PM10; the PM10 channel is then marked missing throughout.
+  A city that reports PM2.5 in whole µg/m³ (at least 95% of non-zero training readings) keeps zeros, which then mean below 0.5
+  µg/m³; elsewhere amendment 1 applies. All else is unchanged, and the Jaipur and Lucknow arrays are unaffected.
+* **In the decision rule, "rich city" now means Tokyo and Nagoya.** Everything else in it stands.
+* **Limits.** Both rich cities are Japanese and both sparse cities are Indian, so station density, record completeness, country,
+  pollution level and monitor type all differ together. If the pattern repeats, it repeats across these kinds of city; the test
+  cannot say which of those differences causes it.

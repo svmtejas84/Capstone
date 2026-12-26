@@ -1,3 +1,4 @@
-# the data-rich pair is being replaced (amendment 2); Delhi and Mumbai are withdrawn before any training
 lucknow
 jaipur
+tokyo
+nagoya

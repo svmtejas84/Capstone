@@ -18,7 +18,8 @@ LONDON = ROOT.parent/'london'
 PERIODS = {'train': ('2020-01-01T00:00:00Z', '2025-06-29T23:00:00Z'),
            'validation': ('2025-07-01T00:00:00Z', '2026-03-28T23:00:00Z'),
            'test': ('2026-04-01T00:00:00Z', '2026-11-30T23:00:00Z')}
-BOUNDS = {'pm25': (0, 999), 'pm10': (0, 999), 'no2': (0, 500)}  # accepted if low < value < high, µg/m³ (0 is an outage code, amendment 1)
+TRAIN_START = {'nagoya': '2023-08-01T00:00:00Z', 'tokyo': '2023-08-01T00:00:00Z', 'osaka': '2023-08-01T00:00:00Z', 'bangkok': '2023-08-01T00:00:00Z'}  # amendment 3
+BOUNDS = {'pm25': (0, 999), 'pm10': (0, 999), 'no2': (0, 500)}  # accepted if low < value < high, µg/m³ (0: see keep_zero)
 NO2_PPB = 1.88                                                 # µg/m³ per ppb at 25 °C
 STUCK = 24                                                     # hours of one repeated value that mark a stuck monitor
 AGE_CAP = 168.0
@@ -39,9 +40,16 @@ def drop_stuck(x):
     return s.to_numpy(np.float32), len(bad)
 
 
+def keep_zero(d):
+    """A city that reports PM2.5 in whole µg/m³ (at least 95% of its training readings) keeps 0, which then means below
+    0.5. Elsewhere 0 is an outage code and is rejected (amendments 1 and 3)."""
+    v = d.value[(d.parameter == 'pm25') & (d.value > 0) & (pd.to_datetime(d.datetime, utc=True, format='ISO8601') <= pd.Timestamp(PERIODS['train'][1]))]
+    return bool(np.isclose(v, v.round()).mean() >= 0.95)
+
+
 def pollutants(net, times):
-    out = {k: np.full((len(times), len(net)), np.nan, np.float32) for k in BOUNDS}; log = []
-    for j, r in enumerate(net.itertuples()):
+    out = {k: np.full((len(times), len(net)), np.nan, np.float32) for k in BOUNDS}; log = []; tables = []
+    for r in net.itertuples():
         fr = []
         for loc in str(r.ids).split():
             p = ROOT/f'data/raw/openaq/{loc}.csv.gz'
@@ -49,11 +57,14 @@ def pollutants(net, times):
                 fr.append(pd.read_csv(p, compression='gzip', usecols=['datetime', 'parameter', 'units', 'value'], dtype=str))
         d = pd.concat(fr); d = d[d.parameter.isin(list(BOUNDS))]
         d['value'] = pd.to_numeric(d.value, errors='coerce')
-        assert d.units.isin(['µg/m³', 'ppb']).all(), d.units.unique()
-        d.loc[d.units == 'ppb', 'value'] *= NO2_PPB
-        assert not ((d.units == 'ppb') & (d.parameter != 'no2')).any()
+        assert d.units.isin(['µg/m³', 'ppb', 'ppm']).all(), d.units.unique()
+        assert not ((d.units != 'µg/m³') & (d.parameter != 'no2')).any()
+        d.loc[d.units == 'ppb', 'value'] *= NO2_PPB; d.loc[d.units == 'ppm', 'value'] *= 1000*NO2_PPB
+        tables.append(d)
+    zero = keep_zero(pd.concat([d[d.parameter == 'pm25'] for d in tables])); log.append(dict(zero_kept_for_pm=zero))
+    for j, (r, d) in enumerate(zip(net.itertuples(), tables)):
         lo, hi = d.parameter.map(lambda k: BOUNDS[k][0]), d.parameter.map(lambda k: BOUNDS[k][1])
-        ok = (d.value > lo) & (d.value < hi); n = len(d); d = d[ok]
+        ok = ((d.value > lo) | (zero & (d.value == lo) & (d.parameter != 'no2'))) & (d.value < hi); n = len(d); d = d[ok]
         d['hour'] = (pd.to_datetime(d.datetime, utc=True, format='ISO8601') - pd.Timedelta('15min')).dt.floor('h')
         g = d.groupby(['parameter', 'hour']).value.mean()
         for k in BOUNDS:
@@ -75,9 +86,9 @@ def weather(net, times, city):
     cells = sorted({(a + i, b + j) for a, b in zip(y0, x0) for i in (0, 1) for j in (0, 1)})
     if not cache.exists():
         epoch = lambda t: int(pd.Timestamp(t, tz='UTC').timestamp()//3600)
-        files = [(f'year_{y}.om', epoch(f'{y}-01-01')) for y in (2020, 2021)]
-        files += [(f'chunk_{n}.om', n*504) for n in range(epoch('2022-01-01')//504, epoch(times[-1].tz_localize(None))//504 + 1)]
-        t0 = epoch('2020-01-01')
+        files = [(f'year_{y}.om', epoch(f'{y}-01-01')) for y in (2020, 2021) if y >= times[0].year]
+        files += [(f'chunk_{n}.om', n*504) for n in range(max(epoch('2022-01-01'), epoch(times[0].tz_localize(None)))//504, epoch(times[-1].tz_localize(None))//504 + 1)]
+        t0 = epoch(times[0].tz_localize(None))
 
         def job(q):
             v, (f, start) = q
@@ -123,6 +134,7 @@ def elevation(net, city):
 
 
 def main(city):
+    PERIODS['train'] = (TRAIN_START.get(city, PERIODS['train'][0]), PERIODS['train'][1])
     from pyproj import Transformer
     net = pd.read_csv(ROOT/'coverage/network.csv'); net = net[net.city.str.lower() == city].sort_values('site').reset_index(drop=True)
     times = pd.date_range(PERIODS['train'][0], PERIODS['test'][1], freq='h')
@@ -131,7 +143,7 @@ def main(city):
     target = P['pm25']; observed = np.isfinite(target)
     chans, names, stats = [], [], {}
     for k in ('pm25', 'pm10', 'no2'):
-        m = np.isfinite(P[k]); logv = np.log1p(P[k]); mu, sd = float(np.nanmean(logv[train])), float(np.nanstd(logv[train]))
+        m = np.isfinite(P[k]); logv = np.log1p(P[k]); mu, sd = (float(np.nanmean(logv[train])), float(np.nanstd(logv[train]))) if m[train].any() else (0.0, 1.0)  # not measured
         stats[k] = dict(log1p_mean=mu, log1p_sd=sd)
         idx = np.maximum.accumulate(np.where(m, np.arange(len(times))[:, None], -10**6), 0)
         age = np.clip(np.arange(len(times))[:, None] - idx, 0, AGE_CAP)/AGE_CAP
