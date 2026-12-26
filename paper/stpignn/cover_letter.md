@@ -14,7 +14,7 @@ The manuscript presents ST-PIGNN, a forecasting framework with two network archi
 - the retrained transport controls, with a pass mark fixed in advance;
 - the attribution, terrain and forecast-weather tests of LightGBM and the GRU-transformer.
 
-Results taken from the conference paper are marked in the text and in Tables 6, B.10, B.11, B.12 and C.13 and Figures 6 and 7. None is presented as new. No figure is reused; the figures that show earlier GINE-GRU results were redrawn. We can provide the conference manuscript on request.
+Results taken from the conference paper are marked in the text and in Tables 6, B.11, B.12, B.13 and C.14 and Figures 6 and 7. None is presented as new. No figure is reused; the figures that show earlier GINE-GRU results were redrawn. We can provide the conference manuscript on request.
 
 The manuscript has not been published elsewhere and is not under consideration by another journal.
 
