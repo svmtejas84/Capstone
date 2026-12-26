@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-KIND = {'tokyo': 'rich', 'nagoya': 'rich', 'lucknow': 'sparse', 'jaipur': 'sparse'}
+KIND = {'tokyo': 'rich', 'nagoya': 'rich', 'lucknow': 'sparse', 'matsue': 'sparse'}
 NAME = {'v2': 'GRU-graph transformer', 'v1': 'GINE-GRU with daily lag', 'lgbm': 'LightGBM', 'dcrnn': 'DCRNN',
         'gwnet': 'Graph WaveNet', 'ridge': 'Ridge', 'persistence': 'Persistence'}
 NEURAL = ['v2', 'v1', 'dcrnn', 'gwnet']

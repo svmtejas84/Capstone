@@ -1,0 +1,14 @@
+city,stations,qualifying,train_station_hours,validation_station_hours,test_station_hours,chosen
+Fukui,7,1,14569,5592,5162,False
+Kofu,7,4,59550,22746,21057,False
+Matsue,6,5,73859,28882,25946,True
+Mito,7,6,85877,34187,31488,False
+Miyazaki,7,6,86879,32226,31545,False
+Yamagata,7,7,97582,37648,35474,False
+Matsuyama,10,7,102715,39750,37164,False
+Kagoshima,7,7,103570,39143,36655,False
+Tokushima,8,8,115559,44495,40814,False
+Nagano,9,8,116209,45554,41907,False
+Yamaguchi,9,8,121326,46650,42409,False
+Nagasaki,10,9,134787,51376,47768,False
+Utsunomiya,10,10,145307,56010,50890,False

@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parent
 RAW = ROOT/'data/raw/openaq'
 BUCKET = 'https://openaq-data-archive.s3.amazonaws.com/'
 START, END = '20200101', '20261130'
-LATER_START = {'Tokyo': '20230801', 'Osaka': '20230801', 'Nagoya': '20230801', 'Bangkok': '20230801'}  # data-rich training starts here (amendment 3)
+LATER_START = {'Tokyo': '20230801', 'Osaka': '20230801', 'Nagoya': '20230801', 'Bangkok': '20230801',
+               'Yamagata': '20230801', 'Mito': '20230801', 'Utsunomiya': '20230801', 'Fukui': '20230801', 'Kofu': '20230801', 'Nagano': '20230801', 'Matsue': '20230801', 'Yamaguchi': '20230801', 'Tokushima': '20230801', 'Matsuyama': '20230801', 'Nagasaki': '20230801', 'Miyazaki': '20230801', 'Kagoshima': '20230801'}  # data-rich training starts here (amendment 3)
 local = threading.local()
 
 

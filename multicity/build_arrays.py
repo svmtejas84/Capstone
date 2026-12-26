@@ -18,7 +18,7 @@ LONDON = ROOT.parent/'london'
 PERIODS = {'train': ('2020-01-01T00:00:00Z', '2025-06-29T23:00:00Z'),
            'validation': ('2025-07-01T00:00:00Z', '2026-03-28T23:00:00Z'),
            'test': ('2026-04-01T00:00:00Z', '2026-11-30T23:00:00Z')}
-TRAIN_START = {'nagoya': '2023-08-01T00:00:00Z', 'tokyo': '2023-08-01T00:00:00Z', 'osaka': '2023-08-01T00:00:00Z', 'bangkok': '2023-08-01T00:00:00Z'}  # amendment 3
+TRAIN_START = {'matsue': '2023-08-01T00:00:00Z', 'nagoya': '2023-08-01T00:00:00Z', 'tokyo': '2023-08-01T00:00:00Z', 'osaka': '2023-08-01T00:00:00Z', 'bangkok': '2023-08-01T00:00:00Z'}  # amendment 3
 BOUNDS = {'pm25': (0, 999), 'pm10': (0, 999), 'no2': (0, 500)}  # accepted if low < value < high, µg/m³ (0: see keep_zero)
 NO2_PPB = 1.88                                                 # µg/m³ per ppb at 25 °C
 STUCK = 24                                                     # hours of one repeated value that mark a stuck monitor

@@ -124,3 +124,23 @@ data-rich pair.** Chosen from station metadata and timestamps only (`choose_rich
 * **Limits.** Both rich cities are Japanese and both sparse cities are Indian, so station density, record completeness, country,
   pollution level and monitor type all differ together. If the pattern repeats, it repeats across these kinds of city; the test
   cannot say which of those differences causes it.
+
+**4 (26 December 2026, before any reading from the new city was opened, and before any model was trained on Jaipur or Lucknow):
+Matsue, Japan, replaces Jaipur as the second data-sparse city.** After amendment 3 both rich cities were Japanese and both sparse
+ones Indian. Tejas asked for different cities, so that country and data richness are not the same split. No rich city qualified in a
+second country, so the sparse pair changes.
+
+* **Which Indian city leaves:** Jaipur, second in the original count-based ranking (6 stations against Lucknow's 5). Its readings had
+  been opened for amendment 1, but no model was trained on it. Nothing seen in the readings entered this choice.
+* **Which Japanese city enters** (`choose_sparse.py`, timestamps only): the prefectural capitals other than Tokyo, Nagoya and Osaka
+  with 5 to 10 PM2.5 stations listed within 35 km (13 of 44) had their hours checked, with the periods and the 75% station rule of
+  amendment 3. Of the cities with at least 5 qualifying stations, take the one with the fewest; ties go to fewer training
+  station-hours. This is **Matsue**: 5 qualifying stations, 73,859 training and 25,946 test station-hours.
+* **Decision rule:** "sparse city" now means Lucknow and Matsue. The rest is unchanged, and "at least one city of each kind" keeps
+  its meaning.
+* **Data-sparse means few stations.** Matsue's record is as complete as Tokyo's; Lucknow's also has the long archive gap. Matsue
+  against Tokyo and Nagoya is therefore the cleaner contrast: same country and monitoring network, 5 stations against 50.
+  Lucknow shows whether the result holds in another country with a patchier record.
+* **Limits.** There is no rich city outside Japan in this test (London is the only other one), and Matsue is also smaller and more
+  rural than Tokyo and Nagoya. Its five stations cover the surrounding region, not only the city.
+* This is the last city change.
