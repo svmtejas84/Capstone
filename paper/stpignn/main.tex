@@ -525,8 +525,31 @@ Fig.~\ref{fig:perm} covers GINE-GRU in both cities and two London references.
 \subsection{Four further cities}
 \label{sec:res-four}
 
-%% PLACEHOLDER. Fill only from the separately registered four-city test. Do not anticipate results.
-\pending{Results pending. London and Bengaluru are one city of each kind, so a further test trains the same models in two data-rich and two data-sparse cities. The cities, settings and pass rule are fixed before their readings are opened, each city is scored once, and the outcome will be reported here whether or not it repeats the pattern above. This section, the abstract and the conclusions will be completed then.}
+%% Design from multicity/PROTOCOL.md (branch claude/project-thread-1c0yly, 8234b64, amendments 1-3). Results pending: do not anticipate.
+London and Bengaluru are one city of each kind. A separately registered test therefore repeats the comparison in two data-rich and two data-sparse cities (Table~\ref{tab:four}).
+
+\begin{table}[t]
+\centering
+\caption{The four further cities. Training station-hours are rounded.}
+\label{tab:four}
+\footnotesize
+\begin{tabular}{llrrl}
+\toprule
+City & Kind & Stations & Training station-hours & Training starts \\
+\midrule
+Tokyo, Japan & data-rich & 50 & 733,000 & August 2023 \\
+Nagoya, Japan & data-rich & 50 & 729,000 & August 2023 \\
+Jaipur, India & data-sparse & 6 & 43,000 & January 2020 \\
+Lucknow, India & data-sparse & 5 & 51,000 & January 2020 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cities were chosen from station metadata and reading timestamps, not from any model's result. Delhi and Mumbai were the first data-rich choices. They were withdrawn before any model was trained, because the archive holds no Indian government station data from November 2022 to mid-February 2025. Jaipur and Lucknow share that gap. In Tokyo and Nagoya the median station reports in 87\% of training hours. Training ends in June 2025 in all four cities, validation runs from July 2025 to 28 March 2026, and the test from April to November 2026.
+
+Both ST-PIGNN architectures, LightGBM, ridge regression, DCRNN and Graph WaveNet are trained with unchanged code and search grids. A city supports the pattern if, at both 1 and 3~h, the graph transformer beats GINE-GRU + daily lag (data-rich) or the reverse holds (data-sparse), by the rule of Section~\ref{sec:rule}. The pattern repeats if all four cities support it, and partly repeats if at least one of each kind does and none shows the opposite. All four are reported whatever the outcome.
+
+\pending{Results pending. This section, the abstract and the conclusions will be completed when the four cities have been scored.}
 
 \subsection{Cost}
 
@@ -569,7 +592,7 @@ One reason for the small transport signal may be reach and resolution. The Londo
 \subsection{Limitations}
 
 \begin{itemize}
-\item \textbf{One city of each kind so far.} London and Bengaluru also differ in climate, sources, pollution level, instruments and data provider. The contrast is consistent with an effect of data density but cannot isolate it. The test in Section~\ref{sec:res-four} addresses this in part; thinning London's network would be a more direct one.
+\item \textbf{One city of each kind so far.} London and Bengaluru also differ in climate, sources, pollution level, instruments and data provider. The contrast is consistent with an effect of data density but cannot isolate it. The four further cities (Section~\ref{sec:res-four}) can show whether the pattern repeats, but not why: both data-rich cities there are Japanese and both data-sparse ones Indian, so density is again confounded with country, pollution level and monitor type. Thinning a dense network would be a more direct test.
 \item \textbf{Controls on development data.} The transport controls were run in London only, on validation data, and have not been repeated on a new year. The penalty, topology and terrain tests used earlier periods, and those in Bengaluru are exploratory.
 \item \textbf{Inputs differ between two of the models.} The GRU-transformer lacks the graph transformer's daily lag and summary inputs, so their small difference is not a clean test of the graph.
 \item \textbf{Post-hoc analyses.} The graph transformer without station embedding, the comparisons with persistence and the significance tests for GINE-GRU came after the 2026 scoring.
