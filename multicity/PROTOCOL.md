@@ -87,3 +87,10 @@ at Jaipur's Police Commissionerate 71% of 2021 readings are 0 for PM2.5, PM10 an
 almost absent. Only training-period values were looked at. The accepted range is now 0 < PM < 999 and 0 < NO2 < 500. The city and
 station choice stands as fixed above: it used timestamp counts, which include these hours, so true coverage is lower. Bengaluru's
 arrays keep their zeros (its rule was fixed earlier).
+
+**2 (26 December 2026, before any model was trained on any of the four cities): the data-rich pair is being replaced.** Tejas asked
+for cities whose records are actually rich, because Delhi and Mumbai share the November 2022 to February 2025 gap. Their readings
+had been opened and built into arrays (training-period quantiles, station medians and mean wind were looked at), but no model was
+trained or scored on them. Delhi and Mumbai are withdrawn. The selection rule for the new pair and the pair itself are added here,
+from timestamps only, before their readings are opened. Jaipur and Lucknow stay, with the same archive gap, and may train
+meanwhile. No city is selected, frozen or scored until all four are fixed.
