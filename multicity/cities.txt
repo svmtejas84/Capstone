@@ -1,4 +1,3 @@
-lucknow
-jaipur
+# the data-sparse pair is under review (amendment 4); nothing is selected or scored until four cities are listed
 tokyo
 nagoya
