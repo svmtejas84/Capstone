@@ -1,0 +1,86 @@
+{
+ "city": "matsue",
+ "shape": [
+  29232,
+  5,
+  16
+ ],
+ "observed_station_hours": {
+  "train": 73830,
+  "validation": 28828,
+  "test": 25912
+ },
+ "content_sha256": "212b692d57be60ff736d5921b619dce3d209c7ef21c57d4e559f3804127b6379",
+ "cleaning": [
+  {
+   "zero_kept_for_pm": true
+  },
+  {
+   "site": 1214662,
+   "parameter": "pm25",
+   "hours": 25740,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214662,
+   "parameter": "no2",
+   "hours": 23519,
+   "stuck_removed": 1586
+  },
+  {
+   "site": 1214662,
+   "readings": 51754,
+   "rejected": 891
+  },
+  {
+   "site": 1214883,
+   "parameter": "pm25",
+   "hours": 25910,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214883,
+   "readings": 25919,
+   "rejected": 0
+  },
+  {
+   "site": 1215016,
+   "parameter": "pm25",
+   "hours": 25754,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215016,
+   "readings": 25763,
+   "rejected": 0
+  },
+  {
+   "site": 1215408,
+   "parameter": "pm25",
+   "hours": 26144,
+   "stuck_removed": 117
+  },
+  {
+   "site": 1215408,
+   "parameter": "no2",
+   "hours": 21630,
+   "stuck_removed": 2256
+  },
+  {
+   "site": 1215408,
+   "readings": 52111,
+   "rejected": 1946
+  },
+  {
+   "site": 1215957,
+   "parameter": "pm25",
+   "hours": 25460,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215957,
+   "readings": 25469,
+   "rejected": 0
+  }
+ ]
+}

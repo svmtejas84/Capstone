@@ -1,0 +1,37 @@
+{
+ "verdict": "the pattern does not repeat",
+ "cities": {
+  "tokyo": {
+   "kind": "rich",
+   "primary": "v2 vs v1",
+   "h1": "A better",
+   "h3": "A better",
+   "supports": true,
+   "opposite": false
+  },
+  "nagoya": {
+   "kind": "rich",
+   "primary": "v2 vs v1",
+   "h1": "A better",
+   "h3": "A better",
+   "supports": true,
+   "opposite": false
+  },
+  "lucknow": {
+   "kind": "sparse",
+   "primary": "v1 vs v2",
+   "h1": "inconclusive",
+   "h3": "inconclusive",
+   "supports": false,
+   "opposite": false
+  },
+  "matsue": {
+   "kind": "sparse",
+   "primary": "v1 vs v2",
+   "h1": "B better",
+   "h3": "B better",
+   "supports": false,
+   "opposite": true
+  }
+ }
+}

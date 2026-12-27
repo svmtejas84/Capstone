@@ -1,0 +1,134 @@
+{
+ "city": "lucknow",
+ "shape": [
+  60624,
+  5,
+  16
+ ],
+ "observed_station_hours": {
+  "train": 51067,
+  "validation": 27858,
+  "test": 25004
+ },
+ "content_sha256": "d81031207c12ddabebcc2c60d5aa4cba24f81fcc3fe3b6745d8137ed6b7b1ce8",
+ "cleaning": [
+  {
+   "zero_kept_for_pm": false
+  },
+  {
+   "site": 5657,
+   "parameter": "pm25",
+   "hours": 23655,
+   "stuck_removed": 0
+  },
+  {
+   "site": 5657,
+   "parameter": "pm10",
+   "hours": 19736,
+   "stuck_removed": 0
+  },
+  {
+   "site": 5657,
+   "parameter": "no2",
+   "hours": 23894,
+   "stuck_removed": 0
+  },
+  {
+   "site": 5657,
+   "readings": 202548,
+   "rejected": 2012
+  },
+  {
+   "site": 5659,
+   "parameter": "pm25",
+   "hours": 23178,
+   "stuck_removed": 0
+  },
+  {
+   "site": 5659,
+   "parameter": "pm10",
+   "hours": 19242,
+   "stuck_removed": 0
+  },
+  {
+   "site": 5659,
+   "parameter": "no2",
+   "hours": 23634,
+   "stuck_removed": 0
+  },
+  {
+   "site": 5659,
+   "readings": 200680,
+   "rejected": 4067
+  },
+  {
+   "site": 7140,
+   "parameter": "pm25",
+   "hours": 23135,
+   "stuck_removed": 26
+  },
+  {
+   "site": 7140,
+   "parameter": "pm10",
+   "hours": 18158,
+   "stuck_removed": 0
+  },
+  {
+   "site": 7140,
+   "parameter": "no2",
+   "hours": 23414,
+   "stuck_removed": 35
+  },
+  {
+   "site": 7140,
+   "readings": 193527,
+   "rejected": 174
+  },
+  {
+   "site": 227386,
+   "parameter": "pm25",
+   "hours": 17213,
+   "stuck_removed": 0
+  },
+  {
+   "site": 227386,
+   "parameter": "pm10",
+   "hours": 17547,
+   "stuck_removed": 0
+  },
+  {
+   "site": 227386,
+   "parameter": "no2",
+   "hours": 17862,
+   "stuck_removed": 0
+  },
+  {
+   "site": 227386,
+   "readings": 167929,
+   "rejected": 2494
+  },
+  {
+   "site": 229404,
+   "parameter": "pm25",
+   "hours": 17177,
+   "stuck_removed": 0
+  },
+  {
+   "site": 229404,
+   "parameter": "pm10",
+   "hours": 17024,
+   "stuck_removed": 0
+  },
+  {
+   "site": 229404,
+   "parameter": "no2",
+   "hours": 17938,
+   "stuck_removed": 0
+  },
+  {
+   "site": 229404,
+   "readings": 167983,
+   "rejected": 5587
+  }
+ ]
+}

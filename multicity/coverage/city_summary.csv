@@ -1,0 +1,7 @@
+city,stations,train_station_hours,validation_station_hours,test_station_hours,candidate,chosen
+Lucknow,5,51972,28833,25126,sparse,True
+Jaipur,6,46584,33701,29211,sparse,True
+Chennai,6,48334,33114,29625,sparse,False
+Patna,7,74996,36997,32056,sparse,False
+Mumbai,36,203518,197277,161984,rich,True
+Delhi,54,587275,291500,269630,rich,True
