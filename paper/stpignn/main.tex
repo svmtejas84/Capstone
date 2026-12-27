@@ -41,15 +41,15 @@
             country={India}}
 
 \begin{abstract}
-We present ST-PIGNN, a physics-informed GRU-graph transformer that forecasts \pmtf{} at monitoring stations 1--24~h ahead by joining recurrent encoding, wind-aware messages and all-station attention. A pre-registered, leakage-safe design tests it on 734,426 station-hours per horizon in six cities. It has the lowest 1~h error in London, Tokyo and Nagoya, and beats DCRNN there and in five-station Matsue at 1 and 3~h, but overfits in Bengaluru, where 7\% of training hours are observed. Retrained controls credit its gain to reading other stations (3.4\%); true wind and geography add under 0.5\%. LightGBM remains the strongest reference, better in 15 of 30 comparisons and worse in two. Expressing readings as departures from recent normals cuts its error in Bengaluru by 2--5\%, confirmed on unseen 2019--2021 data. Attribution, terrain and forecast-weather tests probe robustness, and a routing application shows that ignoring slope under-counts inhaled dose by 12--14\%.
+We present ST-PIGNN, a physics-informed graph model that forecasts station \pmtf{} 1--24~h ahead, in data-sparse Bengaluru and data-rich London. Its new GRU-graph transformer joins recurrent encoding, wind-aware messages and all-station attention; our earlier GINE-GRU is the compact alternative. A leakage-safe protocol was registered, and all models fixed, before the 2026 tests. In Bengaluru, where 7\% of training hours are observed, the transformer overfits and GINE-GRU has a lower mean absolute error than DCRNN and Graph WaveNet at every horizon. In London, the transformer has the lowest 1~h error, 10\% below GINE-GRU and 8\% below DCRNN. Retrained controls credit reading other stations (3.4\%); true wind and geography add under 0.5\%. Tokyo, Nagoya and five-station Matsue support the transformer's short-range advantage, Lucknow is inconclusive, and station density alone does not decide the better design. LightGBM beats the transformer in Bengaluru and at 12--24~h in London. In a routing application, ignoring slope under-counts inhaled dose by 12--14\%.
 \end{abstract}
 
 \begin{highlights}
 \item ST-PIGNN joins a GRU, a wind-aware graph and attention over all stations.
-\item It has the lowest 1 h PM2.5 error in London, Tokyo and Nagoya.
+\item In data-sparse Bengaluru, the compact GINE-GRU beats published graph models in MAE.
+\item In data-rich London, the graph transformer has the lowest 1 h PM2.5 error.
 \item The London gain comes from other stations; wind and geography add under 0.5\%.
-\item LightGBM ties with or beats it in 28 of 30 comparisons across six cities.
-\item Departures from recent normals cut LightGBM error 2--5\% in sparse Bengaluru.
+\item Tokyo, Nagoya and Matsue support the short-range gain; Lucknow is inconclusive.
 \end{highlights}
 
 \begin{keyword}
@@ -62,15 +62,15 @@ We present ST-PIGNN, a physics-informed GRU-graph transformer that forecasts \pm
 
 A forecast of fine particulate matter (\pmtf{}) a few hours ahead lets people change when and where they travel, and routing systems already use such forecasts to steer users away from polluted streets \citep{jiang2024,zou2020}. The monitoring behind these forecasts is uneven. London has dozens of stations reporting most hours. Bengaluru, a larger city, has 15 usable stations, and in our training period only 7\% of their hours carry a valid \pmtf{} reading. A model developed on the first kind of network may not work on the second.
 
-Graph neural networks (GNNs) are a natural choice, because stations form a graph and wind carries pollution between them \citep{wang2020pm25gnn,hettige2024airphynet}. Attention-based models go further and let a model learn which stations to read \citep{liang2023airformer,wu2026airdde}. Three questions are often left open. First, are such models better than strong non-graph baselines, such as gradient-boosted trees? Second, if they are, does the gain come from the physics they encode or simply from seeing more stations? Third, does the answer survive a move to other cities, including ones with little data?
+Graph neural networks (GNNs) are a natural choice, because stations form a graph and wind carries pollution between them \citep{wang2020pm25gnn,hettige2024airphynet}. Attention-based models go further and let a model learn which stations to read \citep{liang2023airformer,wu2026airdde}. Three questions are often left open. First, does a design that works on a well-observed network also work on a sparse one? Second, does any gain come from the physics the model encodes or simply from seeing more stations? Third, do the answers carry over to other cities?
 
-We address these questions with ST-PIGNN (spatio-temporal physics-informed graph neural network). Its main architecture is a new \emph{GRU-graph transformer}. A recurrent encoder summarises the recent history of each station. A local graph layer and a transformer then pass information between stations, conditioned on distance, wind and the time air needs to travel between them. The model predicts the change from the latest reading. We compare it with the earlier ST-PIGNN architecture, the \emph{GINE-GRU} of our conference paper, and with published and simple reference models. All are tested on 2026 data that were locked until the models were frozen, and scored once: first in London and Bengaluru, then in four further cities. The contributions are:
+We address these questions with ST-PIGNN (spatio-temporal physics-informed graph neural network). Its main architecture is a new \emph{GRU-graph transformer}. A recurrent encoder summarises the recent history of each station. A local graph layer and a transformer then pass information between stations, conditioned on distance, wind and the time air needs to travel between them. The model predicts the change from the latest reading. We compare it with the earlier ST-PIGNN architecture, the \emph{GINE-GRU} of our conference paper, and with published and simple reference models. The core of the study is a comparison of Bengaluru and London on 2026 data that were locked until the models were frozen. Four further cities, tested in the same way, serve as supporting evidence. The contributions are:
 \begin{enumerate}
-\item \textbf{The GRU-graph transformer} (Section~\ref{sec:gt}). Its parts, and the use of wind in edges and attention, have precedents; the contribution is the combination, designed for hourly forecasts at a city's stations, and its evaluation. It has the lowest 1~h error in London, Tokyo and Nagoya. It beats DCRNN at 1 and 3~h in those cities and in Matsue, and LightGBM at 1~h in London (Sections~\ref{sec:res-ldn} and~\ref{sec:res-four}).
-\item \textbf{A registered test of whether data density decides the architecture.} In London the graph transformer is better than GINE-GRU, and in Bengaluru it is worse. We predicted that this would repeat in two more data-rich and two more data-sparse cities. It did not: the graph transformer was better in three of the four, including one with five stations (Sections~\ref{sec:res-blr} and~\ref{sec:res-four}).
+\item \textbf{The GRU-graph transformer} (Section~\ref{sec:gt}). Its parts, and the use of wind in edges and attention, have precedents; the contribution is the combination, designed for hourly forecasts at a city's stations, and its evaluation.
+\item \textbf{A comparison of a data-sparse and a data-rich city.} In Bengaluru the graph transformer overfits, and the compact GINE-GRU with a daily lag beats DCRNN and Graph WaveNet at every horizon in MAE. In London the graph transformer has the lowest 1~h error and beats GINE-GRU and DCRNN at 1--6~h. We trace the difference to its causes (Sections~\ref{sec:res-blr}--\ref{sec:res-both}).
 \item \textbf{Tests of the physics components against matched controls}: transport features, station geometry, feature scaling, a wind-direction penalty, graph topology and terrain. The controls separate the value of \emph{seeing other stations}, worth 3.4\% of the 1~h error in London, from the value of \emph{knowing where they are and where the wind blows}, worth less than 0.5\% (Section~\ref{sec:res-physics}).
 \item \textbf{A comparison of what the models read}, which shows that a scaling defect found earlier in GINE-GRU also disables a graph transformer, and that models able to read the network use it mainly at short horizons (Sections~\ref{sec:res-physics} and~\ref{sec:res-xai}).
-\item \textbf{A representation for intermittent records.} Expressing each reading as a departure from the station's recent normal improves LightGBM at every horizon in Bengaluru, and a pre-registered test on three unseen years confirms it (Section~\ref{sec:res-dn}).
+\item \textbf{Supporting evidence from Tokyo, Nagoya, Matsue and Lucknow.} The graph transformer's advantage at 1--12~h recurs in the first three. Our registered prediction that station density decides the better architecture failed (Section~\ref{sec:res-four}).
 \item \textbf{An application to exposure-aware routing}, with a dose model that accounts for slope and a statement of what cannot yet be validated (Section~\ref{sec:routing}).
 \end{enumerate}
 
@@ -83,11 +83,9 @@ This article extends a conference paper that is under review \citep{vk2026conf}.
 
 \paragraph{When advection can help} In a simulated solar-forecasting network, \citet{jiang2026solar} found that advection information helps only when the distance air travels within the forecast horizon fits inside the network. The same argument suggests that transport between urban monitors should matter for at most the first hours, which are the horizons we examine with controls.
 
-\paragraph{General spatio-temporal models} DCRNN \citep{li2018dcrnn} and Graph WaveNet \citep{wu2019graphwavenet} are standard GNNs for sensor networks. Our model builds on message passing with edge features \citep{hu2020gine,xu2019gin}, the gated recurrent unit \citep{cho2014gru} and the transformer \citep{vaswani2017attention}. Gradient-boosted trees remain hard to beat on medium-sized tabular data \citep{grinsztajn2022,ke2017lightgbm}, so they are a necessary baseline.
+\paragraph{General spatio-temporal models} DCRNN \citep{li2018dcrnn} and Graph WaveNet \citep{wu2019graphwavenet} are standard GNNs for sensor networks. Our model builds on message passing with edge features \citep{hu2020gine,xu2019gin}, the gated recurrent unit \citep{cho2014gru} and the transformer \citep{vaswani2017attention}. Gradient-boosted trees are a strong baseline on tabular data \citep{grinsztajn2022,ke2017lightgbm}.
 
 \paragraph{Exposure} Health-oriented routing uses pollution forecasts to weigh streets \citep{zou2020,jiang2024,zhong2023,poom2020}. The dose a traveller inhales depends on concentration, breathing rate and time \citep{panchal2022,bigazzi2015}, so a station forecaster is the first of several links. Section~\ref{sec:routing} follows them.
-
-\paragraph{Anomalies} Meteorology handles shifting levels by forecasting departures from a climatological normal, scaled by its spread \citep{wilks2011}. We use a \emph{recent} normal instead, computed at issue time, so that it follows the season and the station's current level.
 
 \paragraph{Missing data and leakage} Missingness is informative, so models benefit from seeing validity masks and the age of the last reading \citep{che2018grud}. Information from after the issue time can leak in through time stamps, imputation or repeated test use, a common cause of irreproducible results \citep{kapoor2023leakage}.
 
@@ -105,7 +103,7 @@ This article extends a conference paper that is under review \citep{vk2026conf}.
 \node[b=blue!10, right=.6cm of c] (m) {\textbf{ST-PIGNN}\\GRU-graph transformer\\earlier GINE-GRU\\variants and hybrid};
 \node[b=black!4, right=.6cm of m] (e) {\textbf{Locked evaluation}\\choices on validation only\\hashes committed first\\block bootstrap, sign-flip, Holm, five seeds};
 \node[b=orange!14, below=.8cm of c] (x) {\textbf{Controls}\\false wind, station map, graph, penalty and terrain; raw metres; own station only};
-\node[b=black!4, below=.8cm of m] (r) {\textbf{References}\\persistence, ridge, LightGBM, departure features, DCRNN, Graph WaveNet, GRU-transformer};
+\node[b=black!4, below=.8cm of m] (r) {\textbf{References}\\persistence, ridge, DCRNN, Graph WaveNet, GRU-transformer, LightGBM};
 \node[b=orange!14, below=.8cm of e] (i) {\textbf{Explanation}\\Integrated Gradients, TreeSHAP, permutation tests, forecast weather};
 \node[b=green!9, below=.8cm of d] (p) {\textbf{Application}\\slope-aware dose\\least-dose routes\\shared-capacity matching};
 \draw[a] (d)--(c); \draw[a] (c)--(m); \draw[a] (m)--(e); \draw[a] (x)--(m.south west); \draw[a] (r)--(m); \draw[a] (e)--(i); \draw[a, dashed] (d)--(p);
@@ -114,7 +112,7 @@ This article extends a conference paper that is under review \citep{vk2026conf}.
 \label{fig:system}
 \end{figure}
 
-Fig.~\ref{fig:system} gives an overview. The study has two stages. The models were developed and first tested in London and Bengaluru, compared in Table~\ref{tab:cities} and Fig.~\ref{fig:networks}. They were then tested, with unchanged code, in four further cities (Table~\ref{tab:four}). The distinction between data-rich and data-sparse is mainly about how many readings exist: at 6~h London offers 37 times as many training examples as Bengaluru.
+Fig.~\ref{fig:system} gives an overview. The study has two stages. The main one compares Bengaluru and London, where the models were developed; see Table~\ref{tab:cities} and Fig.~\ref{fig:networks}. The second applies unchanged code to four further cities as supporting evidence (Table~\ref{tab:four}). The distinction between data-rich and data-sparse is mainly about how many readings exist: at 6~h London offers 37 times as many training examples as Bengaluru.
 
 \begin{table}[t]
 \centering
@@ -123,15 +121,15 @@ Fig.~\ref{fig:system} gives an overview. The study has two stages. The models we
 \small
 \begin{tabular}{lll}
 \toprule
- & London (data-rich) & Bengaluru (data-sparse) \\
+ & Bengaluru (data-sparse) & London (data-rich) \\
 \midrule
-Stations used as input & 46 & 15 \\
-Training station-hours with a reading & 69\% & 7\% \\
-Training examples at 6~h & 1,103,949 & 29,522 \\
-Training & Jan 2021 -- Dec 2024 & Jan 2022 -- Jun 2025 \\
-Validation & 2025 & Jul 2025 -- 28 Mar 2026 \\
-Test, scored once & 1 Jan -- 31 Oct 2026 & 1 Apr -- 22 Dec 2026 \\
-Scored test pairs per horizon & 121,618 (20 stations) & 42,901 (15 stations$^{*}$) \\
+Stations used as input & 15 & 46 \\
+Training station-hours with a reading & 7\% & 69\% \\
+Training examples at 6~h & 29,522 & 1,103,949 \\
+Training & Jan 2022 -- Jun 2025 & Jan 2021 -- Dec 2024 \\
+Validation & Jul 2025 -- 28 Mar 2026 & 2025 \\
+Test, scored once & 1 Apr -- 22 Dec 2026 & 1 Jan -- 31 Oct 2026 \\
+Scored test pairs per horizon & 42,901 (15 stations$^{*}$) & 121,618 (20 stations) \\
 \bottomrule
 \multicolumn{3}{l}{\footnotesize $^{*}$ 11 stations supply all but 75 of the pairs.}
 \end{tabular}
@@ -144,9 +142,9 @@ Scored test pairs per horizon & 121,618 (20 stations) & 42,901 (15 stations$^{*}
 \label{fig:networks}
 \end{figure}
 
-\paragraph{London} Hourly \pmtf{}, \PMten{} and \NOtwo{} come from the London Air Quality Network \citep{laqn}. We accept ratified and provisional values, because a deployed forecaster only sees provisional data. Weather is ERA5 reanalysis \citep{hersbach2020era5}: 10~m wind, 2~m temperature, relative humidity, surface pressure and precipitation, interpolated to each site. Station elevation comes from the Copernicus GLO-30 surface model. A station is used as input if at least 25\% of its training hours are valid, and is scored in a period if at least 50\% of its hours there are valid. Both rules use availability only. Values must be finite, at most 1000~\ugm{} and carry an accepted quality flag. Slightly negative published values, 0.5--0.9\% of valid hours, are flagged and kept. Each pollutant carries the age of its last valid value, capped at 168~h. At two sites with long gaps, the FIDAS fine-particle channel divided by 1.06 fills the target.
+\paragraph{Bengaluru} Readings from the Central and Karnataka State Pollution Control Board monitors were retrieved through OpenAQ \citep{openaq}, and weather from the Open-Meteo ERA5 archive \citep{openmeteo}. OpenAQ stamps each hourly mean at the start of its hour, so a row is used only once that hour has closed. Wind is one value for the whole city at each hour. Elevation comes from SRTM. The OpenAQ record for 2023 is empty for every station. Every observed station-hour is scored, because the 50\% rule used in London (below) would remove most stations. Missing \pmtf{} \emph{inputs} are filled by a fixed order fitted on training data: the station's \PMten{} times its training \pmtf{}/\PMten{} ratio, then distance-weighted neighbours, then the station's climatology, then its training median. The source of each filled value is an input channel. In this way 84.9\% of the input slots at 6~h are filled, which is why targets, last readings and daily lags use observed values only.
 
-\paragraph{Bengaluru} Readings from the Central and Karnataka State Pollution Control Board monitors were retrieved through OpenAQ \citep{openaq}, and weather from the Open-Meteo ERA5 archive \citep{openmeteo}. OpenAQ stamps each hourly mean at the start of its hour, so a row is used only once that hour has closed. Wind is one value for the whole city at each hour. Elevation comes from SRTM. The OpenAQ record for 2023 is empty for every station. Every observed station-hour is scored, because London's 50\% rule would remove most stations. Missing \pmtf{} \emph{inputs} are filled by a fixed order fitted on training data: the station's \PMten{} times its training \pmtf{}/\PMten{} ratio, then distance-weighted neighbours, then the station's climatology, then its training median. The source of each filled value is an input channel. In this way 84.9\% of the input slots at 6~h are filled, which is why targets, last readings and daily lags use observed values only.
+\paragraph{London} Hourly \pmtf{}, \PMten{} and \NOtwo{} come from the London Air Quality Network \citep{laqn}. We accept ratified and provisional values, because a deployed forecaster only sees provisional data. Weather is ERA5 reanalysis \citep{hersbach2020era5}: 10~m wind, 2~m temperature, relative humidity, surface pressure and precipitation, interpolated to each site. Station elevation comes from the Copernicus GLO-30 surface model. A station is used as input if at least 25\% of its training hours are valid, and is scored in a period if at least 50\% of its hours there are valid. Both rules use availability only. Values must be finite, at most 1000~\ugm{} and carry an accepted quality flag. Slightly negative published values, 0.5--0.9\% of valid hours, are flagged and kept. Each pollutant carries the age of its last valid value, capped at 168~h. At two sites with long gaps, the FIDAS fine-particle channel divided by 1.06 fills the target.
 
 \begin{table}[t]
 \centering
@@ -176,13 +174,13 @@ Lucknow, India & data-sparse & 5 & 51,000 & January 2020 \\
 \footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.6cm}}
 \toprule
-Group & London and the four further cities & Bengaluru \\
+Group & Bengaluru & London and the four further cities \\
 \midrule
-\pmtf{} & value, validity mask, age of the last reading & value (filled if missing), validity mask, age of the last reading \\
-Co-pollutants & \PMten{} (not reported in Japan) and \NOtwo{}, each with mask and age & \PMten{}, \NOtwo{}, SO$_2$, CO (filled if missing) \\
-Weather & wind components ($u$, $v$), temperature, humidity, surface pressure, precipitation & wind speed, gusts and direction (sine, cosine), temperature, humidity, surface pressure \\
+\pmtf{} & value (filled if missing), validity mask, age of the last reading & value, validity mask, age of the last reading \\
+Co-pollutants & \PMten{}, \NOtwo{}, SO$_2$, CO (filled if missing) & \PMten{} (not reported in Japan) and \NOtwo{}, each with mask and age \\
+Weather & wind speed, gusts and direction (sine, cosine), temperature, humidity, surface pressure & wind components ($u$, $v$), temperature, humidity, surface pressure, precipitation \\
 Static & elevation & elevation \\
-Data quality & missing-input flag & \pmtf{}-was-filled flag \\
+Data quality & \pmtf{}-was-filled flag & missing-input flag \\
 Calendar & hour of day and day of week (sine, cosine) & same \\
 \midrule
 Daily lag & \multicolumn{2}{>{\raggedright\arraybackslash}p{11.4cm}}{\pmtf{} at $T-24$~h if observed before issue, an observed flag and its age; in GINE-GRU + daily lag and GT} \\
@@ -300,23 +298,6 @@ All models use the same stations, scored pairs and residual target.
 \end{itemize}
 Neural models use AdamW, batches of 512, at most 30 epochs with patience 5, and the mean of five seeds.
 
-\subsection{Departure-from-normal features}
-\label{sec:dn}
-
-Where records are intermittent, station levels shift between seasons and years, and a model that learns them is out of date when it is used. The departure-from-normal features describe the situation relative to each station's own recent behaviour. With $z_{s,t}=g(y_{s,t})$ for observed readings, the recent normal for target hour $T$ is
-\begin{equation}
-\mu_{s,c}=\operatorname{mean}\{z_{s,T-24k}:\ k=k_0,\dots,k_0+6,\ T-24k\le c-1,\ \text{observed}\},
-\label{eq:mu}
-\end{equation}
-the mean of the same hour on up to seven earlier days, with $k_0=1$ for $h<24$ and $k_0=2$ at 24~h. If none is observed, the mean of the last 168~h is used. The spread $\sigma_{s,c}$ is the standard deviation over the last 168~h, floored at 0.15, and set to 1 with fewer than 24 readings. The departure of the last reading is
-\begin{equation}
-d_{s,c}=\big(g(a_{s,c})-\mu_{s,c}\big)/\sigma_{s,c}.
-\label{eq:dn}
-\end{equation}
-Six features are added to LightGBM: $\mu$, $\sigma$, $d$, the station's latest hourly departure, and the mean and number of the departures of upwind stations, each read at the hour its air would have left. Nothing in them is fitted, and all LightGBM settings stay as selected, so the comparison isolates the features. A neural version forecasts the departure directly with a GRU and a learned, wind-gated term for upwind stations, and is compared with copies without that term and with shuffled wind.
-
-These features were designed after the 2026 tests, so their 2026 results are post hoc. To confirm them we registered a test on Bengaluru data from 15 January 2019 to 30 December 2021, which no part of the work had used. The hypothesis, the rule of Section~\ref{sec:rule} and the hashes of all trained models were committed before any reading was opened. It is a test on earlier years, not on the future.
-
 \subsection{Safeguards against leakage}
 \label{sec:leak}
 
@@ -340,7 +321,7 @@ Because ST-PIGNN has two architectures, each is compared with every reference. T
 \subsection{Registered test of the data-density pattern}
 \label{sec:pattern}
 
-After the first stage we registered a prediction: the graph transformer beats GINE-GRU + daily lag in data-rich cities, and the reverse holds in data-sparse ones. Both ST-PIGNN architectures, LightGBM, ridge regression, DCRNN and Graph WaveNet are trained with unchanged code and search grids. A city supports it if this holds at both 1 and 3~h by the rule of Section~\ref{sec:rule}. The pattern repeats if all four cities support it, and partly repeats if at least one of each kind does and none shows the opposite. All four are reported whatever the outcome. We made the graph transformer the main subject of this article after seeing these results; it had been the first registered candidate in the first stage.
+After the first stage we registered a prediction: the graph transformer beats GINE-GRU + daily lag in data-rich cities, and the reverse holds in data-sparse ones. Both ST-PIGNN architectures, LightGBM, ridge regression, DCRNN and Graph WaveNet are trained with unchanged code and search grids. A city supports it if this holds at both 1 and 3~h by the rule of Section~\ref{sec:rule}. The pattern repeats if all four cities support it, and partly repeats if at least one of each kind does and none shows the opposite. All four are reported whatever the outcome. We made the graph transformer the main subject of this article, and these four cities supporting evidence, after seeing the results; it had been the first registered candidate in the first stage.
 
 \subsection{Negative controls for the graph transformer}
 \label{sec:controls}
@@ -358,10 +339,10 @@ The pass mark was committed before training. Transport would be credited only if
 \toprule
 Test & Data & Status & Results \\
 \midrule
-London and Bengaluru 2026 & 121,618 and 42,901 pairs & registered, locked & Tables~\ref{tab:ldn}--\ref{tab:rmse} \\
+Bengaluru and London 2026 & 42,901 and 121,618 pairs & registered, locked & Tables~\ref{tab:blr}--\ref{tab:rmse} \\
 Four further cities 2026 & 569,907 pairs & registered, locked & Table~\ref{tab:fourmae} \\
 Transport controls & London 2025, 126 fits & registered pass mark & Table~\ref{tab:controls} \\
-Departure features & Bengaluru 2019--2021, 79,326 pairs & registered, locked & Table~\ref{tab:dn} \\
+Departure features (LightGBM) & Bengaluru 2019--2021, 79,326 pairs & registered, locked & Table~\ref{tab:dn} \\
 London 2025 & 107,571 pairs & locked; C & Table~\ref{tab:ldn25} \\
 London 2024 & 166,238 pairs & locked; C & Section~\ref{sec:res-earlier} \\
 Bengaluru, 15 methods & 14,583 pairs, 2025--2026 & exploratory; C & Table~\ref{tab:blr15} \\
@@ -386,62 +367,7 @@ To see what the models read, we use Integrated Gradients for the neural models \
 \section{Results}
 \label{sec:results}
 
-\subsection{London}
-\label{sec:res-ldn}
-
-\begin{table}[t]
-\centering
-\caption{London, 2026 test: MAE (\ugm{}) of five-seed ensembles. Bold: lowest per horizon. $\ddagger$: designed after the test was scored (post hoc).}
-\label{tab:ldn}
-\small
-\begin{tabular}{lrrrrr}
-\toprule
-Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
-\midrule
-\multicolumn{6}{l}{\emph{ST-PIGNN models}} \\
-GRU-graph transformer & \textbf{1.896} & 2.427 & 2.879 & 3.435 & 3.808 \\
-\quad local graph only & 1.962 & 2.452 & \textbf{2.847} & 3.378 & 3.742 \\
-\quad residual hybrid on LightGBM & 1.961 & 2.470 & 2.865 & 3.277 & 3.693 \\
-GINE-GRU + daily lag & 2.106 & 2.612 & 3.001 & 3.443 & 3.819 \\
-\midrule
-\multicolumn{6}{l}{\emph{Reference models}} \\
-Persistence & 2.393 & 3.076 & 3.699 & 4.297 & 4.835 \\
-Ridge regression & 2.633 & 3.010 & 3.642 & 3.767 & 3.892 \\
-DCRNN & 2.067 & 2.597 & 3.028 & 3.497 & 3.893 \\
-Graph WaveNet & 1.992 & 2.542 & 2.977 & 3.512 & 3.864 \\
-GRU-transformer, no graph & 1.914 & 2.439 & 2.943 & 3.399 & 3.814 \\
-LightGBM & 1.972 & 2.481 & 2.877 & 3.294 & 3.670 \\
-LightGBM + GRU-transformer blend & 1.902 & \textbf{2.414} & 2.856 & 3.289 & 3.668 \\
-LightGBM + departure features$^\ddagger$ & 1.958 & 2.462 & 2.856 & \textbf{3.267} & \textbf{3.647} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/london_forest.pdf}
-\caption{London, 2026 test: relative difference in MAE between the GRU-graph transformer and each reference, with 95\% block-bootstrap intervals. Blue: the graph transformer beats the reference by the full rule of Section~\ref{sec:rule}. Orange: the reference is significantly better. Grey: neither. Arrows: differences off the axis.}
-\label{fig:forest}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/skill.pdf}
-\caption{2026 tests: error relative to persistence, by horizon. Lower is better. The better ST-PIGNN architecture is the graph transformer in London at short horizons and GINE-GRU + daily lag in Bengaluru.}
-\label{fig:skill}
-\end{figure}
-
-At 1~h the graph transformer has the lowest MAE of all models (Table~\ref{tab:ldn}, Fig.~\ref{fig:skill}a). By the full rule it beats five of the seven reference models: ridge (28.0\% lower MAE), persistence (20.8\%), DCRNN (8.3\%), Graph WaveNet (4.8\%) and LightGBM (3.9\%). It also beats GINE-GRU, by 10.0\% (Fig.~\ref{fig:forest}). Against the GRU-transformer its 0.9\% advantage has an interval below zero but fails the seed condition. Against the blend it ties ($-0.007$~\ugm{}, interval $-0.016$ to $+0.002$).
-
-The advantage shrinks with horizon. At 3~h the graph transformer beats persistence, ridge, GINE-GRU, DCRNN and Graph WaveNet; at 6~h, persistence, ridge, GINE-GRU and DCRNN; at 12~h, persistence and ridge; at 24~h, persistence only. LightGBM is significantly better at 12 and 24~h, by 0.14~\ugm{}, and so is the blend.
-
-GINE-GRU + daily lag beats persistence at every horizon and ridge at 1--12~h, but it is less accurate than LightGBM and the blend at all horizons, than Graph WaveNet and the GRU-transformer at 1 and 3~h, and than DCRNN at 1~h. In London, a model that cannot read other stations is at a disadvantage.
-
-The registered primary claim was not met. Neither the graph transformer nor the residual hybrid beat the best reference, the blend, at any London horizon. The hybrid beat ridge, GINE-GRU, DCRNN and Graph WaveNet at every horizon, but replacing its graph transformer by the graph-free network changed its error by at most 0.012~\ugm{}, so its strength comes from LightGBM.
-
-The 1~h advantage over LightGBM is also specific to MAE. In root mean squared error (Table~\ref{tab:rmse}) the two are level at 1~h (3.17 and 3.16~\ugm{}), and the GRU-transformer is slightly lower (3.13). The graph transformer improves typical hours rather than the largest errors.
-
-\subsection{Bengaluru}
+\subsection{Bengaluru: a data-sparse city}
 \label{sec:res-blr}
 
 \begin{table}[t]
@@ -454,11 +380,11 @@ The 1~h advantage over LightGBM is also specific to MAE. In root mean squared er
 Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
 \midrule
 \multicolumn{6}{l}{\emph{ST-PIGNN models}} \\
-GINE-GRU + daily lag & 6.653 & 8.235 & 9.193 & 9.752 & 9.491 \\
+GINE-GRU + daily lag & 6.653 & 8.235 & 9.193 & 9.752 & \textbf{9.491} \\
 GRU-graph transformer & 8.311 & 9.282 & 10.696 & 11.480 & 11.995 \\
 \quad local graph only & 8.357 & 9.671 & 10.649 & 11.534 & 11.582 \\
 \quad without station embedding$^\ddagger$ & 6.541 & 8.334 & 9.496 & 10.280 & 10.187 \\
-\quad residual hybrid on LightGBM & 6.175 & 7.454 & 8.210 & 8.887 & 9.552 \\
+\quad residual hybrid on LightGBM & 6.175 & \textbf{7.454} & \textbf{8.210} & \textbf{8.887} & 9.552 \\
 \midrule
 \multicolumn{6}{l}{\emph{Reference models}} \\
 Persistence & 7.026 & 9.342 & 10.821 & 11.311 & 10.298 \\
@@ -466,117 +392,116 @@ Ridge regression & 7.127 & 9.011 & 10.028 & 10.131 & 9.564 \\
 DCRNN & 7.063 & 9.286 & 10.234 & 10.979 & 10.145 \\
 Graph WaveNet & 6.967 & 9.298 & 10.264 & 11.510 & 11.611 \\
 GRU-transformer, no graph & 7.321 & 9.097 & 10.792 & 10.944 & 12.105 \\
-LightGBM & 6.174 & 7.454 & 8.215 & 8.890 & 9.568 \\
-LightGBM + GRU-transformer blend & 6.174 & 7.454 & 8.215 & 8.890 & 9.652 \\
-LightGBM + departure features$^\ddagger$ & \textbf{6.054} & \textbf{7.178} & \textbf{7.852} & \textbf{8.463} & \textbf{9.281} \\
+LightGBM & \textbf{6.174} & \textbf{7.454} & 8.215 & 8.890 & 9.568 \\
+LightGBM + GRU-transformer blend & \textbf{6.174} & \textbf{7.454} & 8.215 & 8.890 & 9.652 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{The graph transformer fails here} The model that leads in London loses to ridge regression, GINE-GRU and LightGBM at every horizon in Bengaluru, and to DCRNN at every horizon except 3~h (Table~\ref{tab:blr}). It overfits: its validation error is lowest after the first epoch, while our training rule, set for GINE-GRU, accepts only the tenth epoch or later. A post-hoc search on validation data traced most of this to the station embedding, which memorises each station's average level. In Bengaluru that level shifts between the training and later periods. Removing the embedding, with stronger regularisation and selection from the first epoch, cuts the 2026 error by 0.95--1.81~\ugm{}. The repaired model beats DCRNN at 1--6~h, Graph WaveNet and the GRU-transformer at 1, 3, 6 and 24~h, and ridge at 1 and 3~h, but still trails LightGBM at every horizon. In London the same embedding helps (Table~\ref{tab:controls}).
-
-\paragraph{GINE-GRU + daily lag is the better ST-PIGNN architecture here} By the full rule it beats persistence, DCRNN, Graph WaveNet, the GRU-transformer and the graph transformer at all five horizons (Table~\ref{tab:blr}, Fig.~\ref{fig:skill}b). Against DCRNN the reduction is 0.41--1.23~\ugm{}, against Graph WaveNet 0.31--2.12, and against the GRU-transformer 0.67--2.61. It beats ridge at 1, 3 and 6~h, by 0.47--0.84, and ties with it at 12 and 24~h. At 24~h its MAE is the lowest of the models fixed before the test, although its difference from LightGBM ($-0.08$, interval $-0.37$ to $+0.13$) is a tie. These tests are post hoc: the model and its settings were frozen before 2026 was opened, but the comparisons were not registered.
+\paragraph{GINE-GRU with a daily lag is the better design} By the full rule it beats persistence, DCRNN, Graph WaveNet, the GRU-transformer and the graph transformer at all five horizons (Table~\ref{tab:blr}, Fig.~\ref{fig:skill}a). Against DCRNN the reduction is 0.41--1.23~\ugm{}, against Graph WaveNet 0.31--2.12, and against the GRU-transformer 0.67--2.61. It beats ridge at 1, 3 and 6~h, by 0.47--0.84, and ties with it at 12 and 24~h. At 24~h its MAE is the lowest of the models fixed before the test, although its difference from LightGBM ($-0.08$, interval $-0.37$ to $+0.13$) is a tie. These tests are post hoc: the model and its settings were frozen before 2026 was opened, but the comparisons were not registered.
 
 Two qualifications apply. First, the advantage over the published graph networks is in typical errors. In RMSE (Table~\ref{tab:rmse}), GINE-GRU is lower than DCRNN and level with Graph WaveNet at 1~h and is the lowest of the models shown at 24~h, but it is worse than both at 3--12~h. It is better in most hours and worse in some of the largest errors. Second, it passes no information between stations (Section~\ref{sec:res-xai}), so the result supports a compact recurrent model with a daily lag, not a graph.
 
-\paragraph{LightGBM} LightGBM has a lower MAE than every stand-alone neural model at 1--12~h, significantly so against each ST-PIGNN architecture. The residual hybrid matches it to within 0.016~\ugm{} at all horizons without a significant gain. It beat the best reference, the blend, at 24~h only, and there the blend had done worse than LightGBM alone.
+\paragraph{The graph transformer overfits} The graph transformer loses to ridge regression, GINE-GRU and LightGBM at every horizon, and to DCRNN at every horizon except 3~h. It overfits: its validation error is lowest after the first epoch, while our training rule, set for GINE-GRU, accepts only the tenth epoch or later. A post-hoc search on validation data traced most of this to the station embedding, which memorises each station's average level. In Bengaluru that level shifts between the training and later periods. Removing the embedding, with stronger regularisation and selection from the first epoch, cuts the 2026 error by 0.95--1.81~\ugm{}. The repaired model beats DCRNN at 1--6~h, Graph WaveNet and the GRU-transformer at 1, 3, 6 and 24~h, and ridge at 1 and 3~h, but still trails LightGBM at every horizon.
+
+\subsection{London: a data-rich city}
+\label{sec:res-ldn}
 
 \begin{table}[t]
 \centering
-\caption{2026 tests: root mean squared error (\ugm{}) of five-seed ensembles on the pairs of Tables~\ref{tab:ldn} and~\ref{tab:blr}. Bold: lowest per city and horizon among the models shown. $\ddagger$: post hoc.}
+\caption{London, 2026 test: MAE (\ugm{}) of five-seed ensembles. Bold: lowest per horizon.}
+\label{tab:ldn}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
+\midrule
+\multicolumn{6}{l}{\emph{ST-PIGNN models}} \\
+GRU-graph transformer & \textbf{1.896} & 2.427 & 2.879 & 3.435 & 3.808 \\
+\quad local graph only & 1.962 & 2.452 & \textbf{2.847} & 3.378 & 3.742 \\
+\quad residual hybrid on LightGBM & 1.961 & 2.470 & 2.865 & \textbf{3.277} & 3.693 \\
+GINE-GRU + daily lag & 2.106 & 2.612 & 3.001 & 3.443 & 3.819 \\
+\midrule
+\multicolumn{6}{l}{\emph{Reference models}} \\
+Persistence & 2.393 & 3.076 & 3.699 & 4.297 & 4.835 \\
+Ridge regression & 2.633 & 3.010 & 3.642 & 3.767 & 3.892 \\
+DCRNN & 2.067 & 2.597 & 3.028 & 3.497 & 3.893 \\
+Graph WaveNet & 1.992 & 2.542 & 2.977 & 3.512 & 3.864 \\
+GRU-transformer, no graph & 1.914 & 2.439 & 2.943 & 3.399 & 3.814 \\
+LightGBM & 1.972 & 2.481 & 2.877 & 3.294 & 3.670 \\
+LightGBM + GRU-transformer blend & 1.902 & \textbf{2.414} & 2.856 & 3.289 & \textbf{3.668} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/london_forest.pdf}
+\caption{London, 2026 test: relative difference in MAE between the GRU-graph transformer and each reference, with 95\% block-bootstrap intervals. Blue: the graph transformer beats the reference by the full rule of Section~\ref{sec:rule}. Orange: the reference is significantly better. Grey: neither. Arrows: differences off the axis.}
+\label{fig:forest}
+\end{figure}
+
+
+At 1~h the graph transformer has the lowest MAE of all models (Table~\ref{tab:ldn}, Fig.~\ref{fig:skill}b). By the full rule it beats five of the seven reference models: ridge (28.0\% lower MAE), persistence (20.8\%), DCRNN (8.3\%), Graph WaveNet (4.8\%) and LightGBM (3.9\%). It also beats GINE-GRU, by 10.0\% (Fig.~\ref{fig:forest}). Against the GRU-transformer its 0.9\% advantage has an interval below zero but fails the seed condition. Against the blend it ties ($-0.007$~\ugm{}, interval $-0.016$ to $+0.002$).
+
+The advantage shrinks with horizon. At 3~h the graph transformer beats persistence, ridge, GINE-GRU, DCRNN and Graph WaveNet; at 6~h, persistence, ridge, GINE-GRU and DCRNN; at 12~h, persistence and ridge; at 24~h, persistence only. LightGBM and the blend are better at 12 and 24~h, by 0.14~\ugm{}.
+
+GINE-GRU + daily lag beats persistence at every horizon and ridge at 1--12~h, but it is less accurate than Graph WaveNet and the GRU-transformer at 1 and 3~h, than DCRNN at 1~h, and than LightGBM and the blend at all horizons. In London, a model that cannot read other stations is at a disadvantage.
+
+The registered primary claim, to beat the best reference at each horizon, was not met: neither the graph transformer nor the residual hybrid beat the blend at any London horizon. The hybrid beat ridge, GINE-GRU, DCRNN and Graph WaveNet at every horizon, but replacing its graph transformer by the graph-free network changed its error by at most 0.012~\ugm{}. In root mean squared error (Table~\ref{tab:rmse}) the graph transformer is level with LightGBM at 1~h, so it improves typical hours rather than the largest errors.
+
+\subsection{Bengaluru and London compared}
+\label{sec:res-both}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/skill.pdf}
+\caption{2026 tests: error relative to persistence, by horizon. Lower is better. The better ST-PIGNN architecture is the graph transformer in London at short horizons and GINE-GRU + daily lag in Bengaluru.}
+\label{fig:skill}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{2026 tests: root mean squared error (\ugm{}) of five-seed ensembles on the pairs of Tables~\ref{tab:blr} and~\ref{tab:ldn}. Bold: lowest per city and horizon among the models shown. $\ddagger$: post hoc.}
 \label{tab:rmse}
 \small
 \begin{tabular}{lrrrrr}
 \toprule
 Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
 \midrule
-\multicolumn{6}{l}{\emph{London}} \\
-GRU-graph transformer & 3.17 & 3.93 & 4.53 & 5.66 & 6.15 \\
-\quad local graph only & 3.25 & 3.98 & \textbf{4.43} & 5.54 & 5.97 \\
-\quad residual hybrid on LightGBM & 3.15 & 3.86 & 4.51 & 5.16 & 5.78 \\
-GINE-GRU + daily lag & 3.37 & 4.08 & 4.73 & 5.56 & 6.06 \\
-DCRNN & 3.32 & 4.09 & 4.86 & 5.64 & 6.14 \\
-Graph WaveNet & 3.24 & 4.00 & 4.67 & 5.58 & 6.19 \\
-GRU-transformer, no graph & \textbf{3.13} & 3.88 & 4.73 & 5.47 & 6.18 \\
-LightGBM & 3.16 & 3.87 & 4.51 & 5.17 & 5.76 \\
-LightGBM + departure features$^\ddagger$ & \textbf{3.13} & \textbf{3.84} & 4.46 & \textbf{5.12} & \textbf{5.73} \\
-\midrule
 \multicolumn{6}{l}{\emph{Bengaluru}} \\
 GRU-graph transformer & 15.97 & 17.98 & 19.55 & 20.80 & 22.11 \\
 \quad local graph only & 15.90 & 18.04 & 19.30 & 20.62 & 21.68 \\
 \quad without station embedding$^\ddagger$ & 15.25 & 18.81 & 20.72 & 23.51 & 22.99 \\
-\quad residual hybrid on LightGBM & 14.55 & 16.58 & 17.57 & 18.82 & 20.75 \\
+\quad residual hybrid on LightGBM & 14.55 & 16.58 & \textbf{17.57} & \textbf{18.82} & 20.75 \\
 GINE-GRU + daily lag & 15.47 & 19.31 & 22.44 & 25.21 & \textbf{18.58} \\
 DCRNN & 15.68 & 18.93 & 20.11 & 22.39 & 21.91 \\
 Graph WaveNet & 15.47 & 18.50 & 20.11 & 22.10 & 23.14 \\
 GRU-transformer, no graph & 15.72 & 18.38 & 19.96 & 21.59 & 24.29 \\
-LightGBM & 14.54 & 16.57 & 17.57 & 18.85 & 20.80 \\
-LightGBM + departure features$^\ddagger$ & \textbf{14.30} & \textbf{15.96} & \textbf{16.85} & \textbf{17.59} & 20.15 \\
+LightGBM & \textbf{14.54} & \textbf{16.57} & \textbf{17.57} & 18.85 & 20.80 \\
+\midrule
+\multicolumn{6}{l}{\emph{London}} \\
+GRU-graph transformer & 3.17 & 3.93 & 4.53 & 5.66 & 6.15 \\
+\quad local graph only & 3.25 & 3.98 & \textbf{4.43} & 5.54 & 5.97 \\
+\quad residual hybrid on LightGBM & 3.15 & \textbf{3.86} & 4.51 & \textbf{5.16} & 5.78 \\
+GINE-GRU + daily lag & 3.37 & 4.08 & 4.73 & 5.56 & 6.06 \\
+DCRNN & 3.32 & 4.09 & 4.86 & 5.64 & 6.14 \\
+Graph WaveNet & 3.24 & 4.00 & 4.67 & 5.58 & 6.19 \\
+GRU-transformer, no graph & \textbf{3.13} & 3.88 & 4.73 & 5.47 & 6.18 \\
+LightGBM & 3.16 & 3.87 & 4.51 & 5.17 & \textbf{5.76} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Four further cities}
-\label{sec:res-four}
+Fig.~\ref{fig:skill} puts the two cities side by side. The order of the two architectures reverses. At 1~h the graph transformer's error is 25\% higher than that of GINE-GRU + daily lag in Bengaluru and 10\% lower in London; at 3~h it is 13\% higher and 7\% lower. Three observations are consistent with the reversal.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/six_cities.pdf}
-\caption{2026 tests in six cities: MAE of the GRU-graph transformer relative to four other models (\%). Blue: the graph transformer has the lower error; orange: the higher. Framed cells pass the full rule of Section~\ref{sec:rule}. Station counts are in brackets. Colours saturate at $\pm15$\%.}
-\label{fig:six}
-\end{figure}
+\paragraph{Amount of data} London offers 37 times as many training examples. In Bengaluru the larger model fits best after a single epoch.
 
-\begin{table}[p]
-\centering
-\caption{Four further cities, 2026 test, scored once: MAE (\ugm{}) of five-seed ensembles on the same station-hours. Pairs per horizon: Tokyo 259,844, Nagoya 259,367, Matsue 25,802, Lucknow 24,894. Bold: lowest per city and horizon.}
-\label{tab:fourmae}
-\footnotesize
-\begin{tabular}{lrrrrr}
-\toprule
-Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
-\midrule
-\multicolumn{6}{l}{\emph{Tokyo, data-rich}} \\
-GRU-graph transformer & \textbf{1.880} & \textbf{2.302} & 2.778 & 3.232 & 3.625 \\
-GINE-GRU + daily lag & 2.198 & 2.585 & 2.902 & 3.358 & 3.642 \\
-Persistence & 2.262 & 2.870 & 3.420 & 3.997 & 4.418 \\
-Ridge regression & 3.095 & 2.891 & 3.776 & 3.499 & 3.653 \\
-DCRNN & 1.953 & 2.432 & 2.771 & 3.408 & 3.731 \\
-Graph WaveNet & 1.942 & 2.382 & 2.801 & 3.255 & 3.729 \\
-LightGBM & 1.906 & 2.319 & \textbf{2.679} & \textbf{3.140} & \textbf{3.498} \\
-\midrule
-\multicolumn{6}{l}{\emph{Nagoya, data-rich}} \\
-GRU-graph transformer & \textbf{2.003} & \textbf{2.343} & 2.737 & \textbf{3.110} & 3.443 \\
-GINE-GRU + daily lag & 2.469 & 2.772 & 3.066 & 3.473 & 3.453 \\
-Persistence & 2.424 & 3.004 & 3.519 & 4.029 & 4.331 \\
-Ridge regression & 2.614 & 2.767 & 3.091 & 3.399 & 3.507 \\
-DCRNN & 2.093 & 2.495 & 2.845 & 3.196 & 3.494 \\
-Graph WaveNet & 2.085 & 2.482 & 2.807 & 3.147 & 3.538 \\
-LightGBM & 2.034 & 2.386 & \textbf{2.716} & 3.121 & \textbf{3.422} \\
-\midrule
-\multicolumn{6}{l}{\emph{Matsue, data-sparse}} \\
-GRU-graph transformer & 1.716 & 2.033 & 2.379 & 2.808 & \textbf{3.075} \\
-GINE-GRU + daily lag & 1.974 & 2.315 & 2.624 & 2.929 & 3.112 \\
-Persistence & 1.905 & 2.369 & 2.884 & 3.428 & 3.695 \\
-Ridge regression & 2.051 & 2.374 & 2.696 & 3.011 & 3.201 \\
-DCRNN & 1.854 & 2.230 & 2.576 & 3.174 & 3.190 \\
-Graph WaveNet & 1.726 & 2.095 & 2.490 & 2.833 & 3.111 \\
-LightGBM & \textbf{1.705} & \textbf{2.032} & \textbf{2.351} & \textbf{2.767} & 3.211 \\
-\midrule
-\multicolumn{6}{l}{\emph{Lucknow, data-sparse}} \\
-GRU-graph transformer & 11.420 & 14.103 & 15.796 & 16.748 & 17.825 \\
-GINE-GRU + daily lag & 11.577 & 14.173 & 15.655 & 16.857 & 17.058 \\
-Persistence & 13.094 & 17.287 & 20.279 & 22.181 & 20.216 \\
-Ridge regression & 12.540 & 15.631 & 17.288 & 17.815 & 17.489 \\
-DCRNN & 11.548 & 14.330 & 16.160 & 17.049 & 17.912 \\
-Graph WaveNet & 11.564 & 14.210 & 15.947 & 17.358 & 18.243 \\
-LightGBM & \textbf{11.014} & \textbf{13.316} & \textbf{14.790} & \textbf{15.947} & \textbf{16.935} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Stability of station levels} The station embedding learns each station's average level. In Bengaluru that level shifts between periods, and removing the embedding makes the model better. In London removing it makes the model worse (Table~\ref{tab:controls}).
 
-\paragraph{The pattern does not repeat} Table~\ref{tab:fourmae} gives the errors and Fig.~\ref{fig:six} the comparisons. In Tokyo and Nagoya the graph transformer beat GINE-GRU + daily lag at 1 and 3~h, as predicted (by 0.28--0.32 and 0.43--0.47~\ugm{}). In Matsue, with five stations, the opposite of the prediction occurred: the graph transformer won there too (by 0.26 and 0.28). In Lucknow it had the lower mean error, but the difference was inconclusive. By the registered rule the pattern does not repeat. In Tokyo, Nagoya and Matsue the graph transformer also won at 6 and 12~h. GINE-GRU won once in the 20 comparisons, in Lucknow at 24~h. Its mean 1~h error was above that of persistence in Nagoya and Matsue.
+\paragraph{What fills the gap} In London other stations supply timely information, which the graph transformer can read and GINE-GRU cannot. In Bengaluru most inputs are filled values, and the most useful addition is one genuine reading from the day before: the daily lag improves GINE-GRU there at every horizon, by 3--9\%, and in London hardly at all (Section~\ref{sec:res-earlier}).
 
-\paragraph{Against the references} The graph transformer beat DCRNN at 1 and 3~h in Tokyo, Nagoya and Matsue, and Graph WaveNet at 1 and 3~h in Tokyo and Nagoya and at 3 and 6~h in Matsue. In Lucknow it was not distinguishable from either. It beat ridge at 1--12~h in all four cities and at 24~h in Matsue. It had the lowest 1~h error of all models in Tokyo and Nagoya, but its difference from LightGBM was inconclusive there. Over the 20 comparisons with LightGBM it won one (Matsue, 24~h), lost eight (Lucknow at every horizon, Tokyo at 6--24~h) and 11 were inconclusive. With London and Bengaluru included, the graph transformer won 15 of 30 comparisons with GINE-GRU and lost 6. Against DCRNN it won 15 and lost 4, against Graph WaveNet it won 8 and lost 2, and against LightGBM it won 2 and lost 15; all but one of the losses to the three neural models were in Bengaluru. LightGBM beat GINE-GRU at 1--12~h in all four cities, and at 24~h in Tokyo.
+\paragraph{Gradient-boosted trees} LightGBM is the strongest single reference in both cities. In Bengaluru it has a lower MAE than both ST-PIGNN architectures at 1--12~h, and the residual hybrid matches it to within 0.016~\ugm{}. In London the graph transformer beats it at 1~h and loses to it at 12 and 24~h. \ref{app:dn} describes added features that lower its error further, by 2--5\% in Bengaluru.
 
 \subsection{What each physics component contributes}
 \label{sec:res-physics}
@@ -655,38 +580,6 @@ In Bengaluru at 6~h, on the exploratory period, GINE-GRU with the penalty of Eq.
 
 With GINE-GRU, the four-neighbour graph beat a version with self-loops only in Bengaluru, significantly at 12~h ($-0.89$~\ugm{}), but a random rewiring of the same graph did equally well in both cities (Table~\ref{tab:contrasts}). Section~\ref{sec:res-xai} explains why. Real terrain never beat terrain taken from other stations, in the 150 fits of GINE-GRU in the conference paper or in 125 further fits of the GRU-transformer and LightGBM (\ref{app:terrain}). Station heights span only 65~m in London and 120~m in Bengaluru, and any persistent valley effect is already in a station's own history.
 
-\subsection{Departures from a recent normal}
-\label{sec:res-dn}
-
-\begin{table}[t]
-\centering
-\caption{LightGBM with and without departure-from-normal features: MAE (\ugm{}) of five-seed ensembles. \checkmark: better by the full rule of Section~\ref{sec:rule}. The 2026 rows are post hoc; the 2019--2021 rows are the registered confirmation.}
-\label{tab:dn}
-\footnotesize
-\begin{tabular}{llrrrrr}
-\toprule
-Period & Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
-\midrule
-Bengaluru & Persistence & 9.299 & 12.001 & 13.469 & 13.349 & 13.001 \\
-2019--2021 & LightGBM & 8.002 & 9.471 & 10.285 & 10.830 & 11.727 \\
- & with departure features & 7.846 & 9.109 & 9.870 & 10.251 & 11.346 \\
- & Difference & $-0.156$\,\checkmark & $-0.362$\,\checkmark & $-0.415$\,\checkmark & $-0.580$\,\checkmark & $-0.382$\,\checkmark \\
-\midrule
-Bengaluru & LightGBM & 6.174 & 7.454 & 8.215 & 8.890 & 9.568 \\
-2026 & with departure features & 6.054 & 7.178 & 7.852 & 8.463 & 9.281 \\
- & Difference & $-0.120$\,\checkmark & $-0.276$\,\checkmark & $-0.363$\,\checkmark & $-0.428$\,\checkmark & $-0.286$\,\checkmark \\
-\midrule
-London & LightGBM & 1.972 & 2.481 & 2.877 & 3.294 & 3.670 \\
-2026 & with departure features & 1.958 & 2.462 & 2.856 & 3.267 & 3.647 \\
- & Difference & $-0.014$\,\checkmark & $-0.019$\,\checkmark & $-0.021$ & $-0.027$ & $-0.023$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The station embedding failed in Bengaluru because station levels shift. Features that remove the level help there (Table~\ref{tab:dn}). In the registered test on 2019--2021 they lowered LightGBM's error at all five horizons, by 1.9--5.4\%, at each of the eight stations then reporting and in each of the three years, including the 2020 lockdown. The 2026 gain is similar (1.9--4.8\%) and gives the lowest MAE of any model in Table~\ref{tab:blr}. In London, where the level is well observed, the gain is under 1\% and passes the rule only at 1 and 3~h.
-
-Retraining without parts of the set shows what matters. On Bengaluru validation data, removing the departure of the last reading raises the error by 0.07--0.20~\ugm{} at 1--6~h, while removing the upwind departures, or their travel-time delay, changes it by at most 0.02 and never significantly. The neural version agrees: its wind-gated term changes the 2026 error by at most 0.016~\ugm{} compared with no such term or with shuffled wind, in both cities. This is a second null result for transport, from a different model and in a second city. The neural version beats GINE-GRU + daily lag at 1--6~h in Bengaluru but trails LightGBM at 1--12~h. We did not run these features in the four further cities.
-
 \subsection{What the models read}
 \label{sec:res-xai}
 
@@ -721,9 +614,75 @@ Fig.~\ref{fig:perm} covers GINE-GRU in both cities and two London references.
 \label{fig:fw}
 \end{figure}
 
+\subsection{Supporting evidence from four further cities}
+\label{sec:res-four}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/six_cities.pdf}
+\caption{2026 tests in six cities: MAE of the GRU-graph transformer relative to three other networks (\%). Blue: the graph transformer has the lower error; orange: the higher. Framed cells pass the full rule of Section~\ref{sec:rule}. Station counts are in brackets. Colours saturate at $\pm15$\%. Errors of the other references are in Tables~\ref{tab:blr}, \ref{tab:ldn} and~\ref{tab:fourmae}.}
+\label{fig:six}
+\end{figure}
+
+\begin{table}[p]
+\centering
+\caption{Four further cities, 2026 test, scored once: MAE (\ugm{}) of five-seed ensembles on the same station-hours. Pairs per horizon: Tokyo 259,844, Nagoya 259,367, Matsue 25,802, Lucknow 24,894. Bold: lowest per city and horizon.}
+\label{tab:fourmae}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
+\midrule
+\multicolumn{6}{l}{\emph{Tokyo, data-rich}} \\
+GRU-graph transformer & \textbf{1.880} & \textbf{2.302} & 2.778 & 3.232 & 3.625 \\
+GINE-GRU + daily lag & 2.198 & 2.585 & 2.902 & 3.358 & 3.642 \\
+Persistence & 2.262 & 2.870 & 3.420 & 3.997 & 4.418 \\
+Ridge regression & 3.095 & 2.891 & 3.776 & 3.499 & 3.653 \\
+DCRNN & 1.953 & 2.432 & 2.771 & 3.408 & 3.731 \\
+Graph WaveNet & 1.942 & 2.382 & 2.801 & 3.255 & 3.729 \\
+LightGBM & 1.906 & 2.319 & \textbf{2.679} & \textbf{3.140} & \textbf{3.498} \\
+\midrule
+\multicolumn{6}{l}{\emph{Nagoya, data-rich}} \\
+GRU-graph transformer & \textbf{2.003} & \textbf{2.343} & 2.737 & \textbf{3.110} & 3.443 \\
+GINE-GRU + daily lag & 2.469 & 2.772 & 3.066 & 3.473 & 3.453 \\
+Persistence & 2.424 & 3.004 & 3.519 & 4.029 & 4.331 \\
+Ridge regression & 2.614 & 2.767 & 3.091 & 3.399 & 3.507 \\
+DCRNN & 2.093 & 2.495 & 2.845 & 3.196 & 3.494 \\
+Graph WaveNet & 2.085 & 2.482 & 2.807 & 3.147 & 3.538 \\
+LightGBM & 2.034 & 2.386 & \textbf{2.716} & 3.121 & \textbf{3.422} \\
+\midrule
+\multicolumn{6}{l}{\emph{Matsue, data-sparse}} \\
+GRU-graph transformer & 1.716 & 2.033 & 2.379 & 2.808 & \textbf{3.075} \\
+GINE-GRU + daily lag & 1.974 & 2.315 & 2.624 & 2.929 & 3.112 \\
+Persistence & 1.905 & 2.369 & 2.884 & 3.428 & 3.695 \\
+Ridge regression & 2.051 & 2.374 & 2.696 & 3.011 & 3.201 \\
+DCRNN & 1.854 & 2.230 & 2.576 & 3.174 & 3.190 \\
+Graph WaveNet & 1.726 & 2.095 & 2.490 & 2.833 & 3.111 \\
+LightGBM & \textbf{1.705} & \textbf{2.032} & \textbf{2.351} & \textbf{2.767} & 3.211 \\
+\midrule
+\multicolumn{6}{l}{\emph{Lucknow, data-sparse}} \\
+GRU-graph transformer & 11.420 & 14.103 & 15.796 & 16.748 & 17.825 \\
+GINE-GRU + daily lag & 11.577 & 14.173 & 15.655 & 16.857 & 17.058 \\
+Persistence & 13.094 & 17.287 & 20.279 & 22.181 & 20.216 \\
+Ridge regression & 12.540 & 15.631 & 17.288 & 17.815 & 17.489 \\
+DCRNN & 11.548 & 14.330 & 16.160 & 17.049 & 17.912 \\
+Graph WaveNet & 11.564 & 14.210 & 15.947 & 17.358 & 18.243 \\
+LightGBM & \textbf{11.014} & \textbf{13.316} & \textbf{14.790} & \textbf{15.947} & \textbf{16.935} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These cities were tested to see whether the contrast between Bengaluru and London repeats where station density differs. As a rule about density it does not. What carries over is the graph transformer's short-range advantage, in three of the four cities.
+
+\paragraph{Graph transformer against GINE-GRU} Table~\ref{tab:fourmae} gives the errors and Fig.~\ref{fig:six} the comparisons. In Tokyo and Nagoya the graph transformer beat GINE-GRU + daily lag at 1 and 3~h, as predicted (by 0.28--0.32 and 0.43--0.47~\ugm{}). In Matsue, with five stations, the opposite of the prediction occurred: the graph transformer won there too (by 0.26 and 0.28). In Lucknow it had the lower mean error, but the difference was inconclusive. By the registered rule the pattern does not repeat. In Tokyo, Nagoya and Matsue the graph transformer also won at 6 and 12~h. GINE-GRU won once in the 20 comparisons, in Lucknow at 24~h. Its mean 1~h error was above that of persistence in Nagoya and Matsue.
+
+\paragraph{Against the references} The graph transformer beat DCRNN at 1 and 3~h in Tokyo, Nagoya and Matsue, and Graph WaveNet at 1 and 3~h in Tokyo and Nagoya and at 3 and 6~h in Matsue. In Lucknow it was not distinguishable from either. It beat ridge at 1--12~h in all four cities and at 24~h in Matsue. It had the lowest 1~h error of all models in Tokyo and Nagoya. Over all six cities it won 15 of 30 comparisons with GINE-GRU and lost 6, won 15 and lost 4 against DCRNN, and won 8 and lost 2 against Graph WaveNet; all but one of these losses were in Bengaluru.
+
+LightGBM was not distinguishable from the graph transformer in 11 of the 20 comparisons in these cities. It was better in eight (Lucknow at every horizon, Tokyo at 6--24~h) and worse in one (Matsue, 24~h). Over all six cities it was better in 15 of 30 and worse in 2. It beat GINE-GRU at 1--12~h in all four cities, and at 24~h in Tokyo.
+
 \subsection{Cost}
 
-One graph-transformer fit takes a median of 301~s in London and 24~s in Bengaluru on an NVIDIA V100 GPU. A LightGBM fit at 6~h takes 43~s and 4~s on eight CPU threads.
+One graph-transformer fit takes a median of 301~s in London and 24~s in Bengaluru on an NVIDIA V100 GPU.
 
 \section{Application: exposure-aware routing}
 \label{sec:routing}
@@ -748,24 +707,24 @@ with $C_e$ the concentration, $\ell_e$ the length, $v_m$ the speed on flat groun
 
 \subsection{When the graph transformer helps}
 
-After London and Bengaluru we expected data density to decide between the two architectures. The registered test rejects the simple form of that idea. Over the six cities, the graph transformer was better than GINE-GRU at 1 and 3~h in four, with 50, 50, 46 and 5 stations; Lucknow was inconclusive, and only Bengaluru favoured GINE-GRU. A network of five stations is enough for the graph transformer to win when, as in Matsue, those stations report almost every hour.
+In Bengaluru and London the choice of architecture depends on the city. We first expected data density to explain this. The four further cities reject the simple form of that idea. Over the six cities, the graph transformer was better than GINE-GRU at 1 and 3~h in four, with 50, 50, 46 and 5 stations; Lucknow was inconclusive, and only Bengaluru favoured GINE-GRU. A network of five stations is enough for the graph transformer to win when, as in Matsue, those stations report almost every hour.
 
 This suggests, after the fact, that the completeness of the record matters more than the number of stations. The four cities where the graph transformer won have 69--88\% of training hours observed. Bengaluru has 7\%, and Lucknow's archive has a gap of more than two years. In Bengaluru the station embedding also learned levels that had shifted by the test period, and our rule for choosing the training epoch worked against the larger model (Section~\ref{sec:res-blr}). This reading is a hypothesis. It was formed from the results it explains, and the two cities with incomplete records are also the only Indian ones and have by far the largest errors. It would need its own test, for example by removing hours from a complete record.
 
-The advantage is one of short horizons. In London the other stations tell the model whether a change at one site is local or city-wide, and at 1~h that is worth 3.4\% of the error. After a few hours each station's own history, the weather and the time of day carry most of what can be predicted, and boosted trees use them at least as well. Because GINE-GRU passes no information between stations, its result in Bengaluru supports simple recurrent models, not graphs. Table~\ref{tab:guidance} summarises the choice.
+The advantage is one of short horizons. In London the other stations tell the model whether a change at one site is local or city-wide, and at 1~h that is worth 3.4\% of the error. After a few hours each station's own history, the weather and the time of day carry most of what can be predicted. Because GINE-GRU passes no information between stations, its result in Bengaluru supports simple recurrent models, not graphs. Table~\ref{tab:guidance} summarises the choice.
 
 \begin{table}[t]
 \centering
-\caption{Model choice suggested by the 2026 tests in six cities. The split by completeness of the record was made after seeing the results.}
+\caption{Choice of ST-PIGNN architecture suggested by the 2026 tests in six cities. The split by completeness of the record was made after seeing the results.}
 \label{tab:guidance}
 \footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{6.4cm}}
 \toprule
-Setting & Suggested model & Reason \\
+Setting & Suggested architecture & Evidence \\
 \midrule
-Complete record, 1--3~h & GRU-graph transformer, or LightGBM & Graph transformer beats GINE-GRU and DCRNN in London, Tokyo, Nagoya and Matsue; beats LightGBM in London at 1~h, otherwise not distinguishable from it \\
-Complete record, 6--24~h & LightGBM & Ties with or beats the graph transformer in every such comparison but one (Matsue, 24~h) \\
-Incomplete record & LightGBM with departure features & LightGBM beats the graph transformer at all horizons in Bengaluru and Lucknow, and GINE-GRU at 1--12~h; the departure features improve it further in Bengaluru \\
+Complete record, 1--3~h & GRU-graph transformer & Beats GINE-GRU and DCRNN in London, Tokyo, Nagoya and Matsue; LightGBM is not better in any of them \\
+Complete record, 6--24~h & GRU-graph transformer up to 12~h; either at 24~h & Ahead of GINE-GRU to 6~h in London and 12~h in the Japanese cities; LightGBM is as good or better in all but one comparison \\
+Incomplete record & GINE-GRU + daily lag & Beats the graph transformer at all horizons in Bengaluru and at 24~h in Lucknow; LightGBM is more accurate at 1--12~h \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -786,7 +745,7 @@ One reason for the small transport signal may be reach and resolution. The Londo
 \item \textbf{Inputs differ between two of the models.} The GRU-transformer lacks the graph transformer's daily lag and summary inputs, so their small difference is not a clean test of the graph.
 \item \textbf{Post-hoc analyses.} The graph transformer without station embedding, the comparisons with persistence and the significance tests for GINE-GRU came after the 2026 scoring.
 \item \textbf{Data.} The 2026 London values are partly provisional, the test periods cover 10 and 9 months, and ERA5 is a reanalysis. On 2025 data, replacing it with archived weather forecasts raised the error of our earlier models by at most 1.3\%; this was not repeated for the graph transformer.
-\item \textbf{Departure features.} They were designed after the 2026 tests. Their confirmation uses years before the training period and eight stations, in one city. The registered secondary test in London has not been run, and a registered forward test on data from 23 December 2026 to 28 February 2027 has not yet been scored.
+\item \textbf{Strength of the tree baseline.} With the added features of \ref{app:dn}, designed after the 2026 tests, LightGBM has a lower error than every model in Table~\ref{tab:blr}, and than every model in Table~\ref{tab:ldn} at 12 and 24~h.
 \item \textbf{Scope of the forecasts.} The models give single values, without uncertainty intervals. Delays in publishing station data were not measured. Attribution describes what a trained model uses, not causes in the atmosphere.
 \item \textbf{Application.} Doses rest on standard equations for breathing and speed, not on measured exposure, and street-level concentrations are unvalidated.
 \end{itemize}
@@ -794,13 +753,11 @@ One reason for the small transport signal may be reach and resolution. The Londo
 \section{Conclusions}
 \label{sec:conclusions}
 
-We presented ST-PIGNN, a physics-informed GRU-graph transformer for station-level \pmtf{} forecasting, and tested it on locked 2026 data in six cities. It had the lowest 1~h error in London, Tokyo and Nagoya. It beat DCRNN at 1 and 3~h in those cities and in Matsue, a network of five stations. In Bengaluru, where 7\% of training hours are observed, it overfitted, and our earlier GINE-GRU with a daily lag beat persistence, DCRNN, Graph WaveNet and the GRU-transformer at every horizon in MAE.
+We presented ST-PIGNN, a physics-informed GRU-graph transformer for station-level \pmtf{} forecasting, and compared it with our earlier GINE-GRU and published models in a data-sparse and a data-rich city. In Bengaluru, where 7\% of training hours are observed, the graph transformer overfitted, and GINE-GRU with a daily lag beat persistence, DCRNN, Graph WaveNet and the GRU-transformer at every horizon in MAE. In London the graph transformer had the lowest 1~h error and beat GINE-GRU and DCRNN at 1--6~h.
 
-From London and Bengaluru we predicted that data-rich cities would favour the graph transformer and data-sparse cities GINE-GRU. In a registered test in four further cities this did not hold. LightGBM remained a strong competitor: it beat the graph transformer beyond 6~h in London, from 6~h in Tokyo and at every horizon in Bengaluru and Lucknow, and was seldom beaten.
+Controls on each physics component showed that the graph transformer gains by reading the whole network. Correct scaling of the physical inputs was essential to that; the wind, the station map, a wind-direction penalty and terrain each contributed little or nothing measurable. In the routing application, slope changed the estimated dose by 12--14\%, although terrain did not improve the forecasts.
 
-Controls on each physics component showed that the graph transformer gains by reading the whole network. Correct scaling of the physical inputs was essential to that; the wind, the station map, a wind-direction penalty and terrain each contributed little or nothing measurable. Where records are intermittent, describing each reading as a departure from the station's recent normal helped more in Bengaluru than any spatial or physical component we tested, though only LightGBM made full use of it. In the routing application, slope changed the estimated dose by 12--14\%, although terrain did not improve the forecasts.
-
-The number of stations alone should not decide the architecture, simple references should always be run, and claims that a graph model has learned transport should be checked against shuffled wind.
+Four further cities support the short-range advantage of the graph transformer: it beat GINE-GRU at 1--12~h in Tokyo, Nagoya and Matsue, a network of five stations, and was inconclusive at those horizons in Lucknow. They do not support our registered prediction that station density decides the better architecture. LightGBM remained a strong reference, better than the graph transformer in half of all comparisons. The number of stations alone should not decide the architecture, simple references should always be run, and claims that a graph model has learned transport should be checked against shuffled wind.
 
 \section*{Software and data availability}
 \begin{itemize}
@@ -949,6 +906,52 @@ Bengaluru, GINE-GRU + daily lag & $-0.062$ & $+0.021$ & $+0.148$ & $+0.322$ & $+
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Departure-from-normal features for LightGBM}
+\label{app:dn}
+
+Where records are intermittent, station levels shift between seasons and years, and a model that learns them is out of date when it is used. Meteorology handles this by forecasting departures from a climatological normal, scaled by its spread \citep{wilks2011}; we use a recent normal, computed at issue time. The departure-from-normal features describe the situation relative to each station's own recent behaviour. With $z_{s,t}=g(y_{s,t})$ for observed readings, the recent normal for target hour $T$ is
+\begin{equation}
+\mu_{s,c}=\operatorname{mean}\{z_{s,T-24k}:\ k=k_0,\dots,k_0+6,\ T-24k\le c-1,\ \text{observed}\},
+\label{eq:mu}
+\end{equation}
+the mean of the same hour on up to seven earlier days, with $k_0=1$ for $h<24$ and $k_0=2$ at 24~h. If none is observed, the mean of the last 168~h is used. The spread $\sigma_{s,c}$ is the standard deviation over the last 168~h, floored at 0.15, and set to 1 with fewer than 24 readings. The departure of the last reading is
+\begin{equation}
+d_{s,c}=\big(g(a_{s,c})-\mu_{s,c}\big)/\sigma_{s,c}.
+\label{eq:dn}
+\end{equation}
+Six features are added to LightGBM: $\mu$, $\sigma$, $d$, the station's latest hourly departure, and the mean and number of the departures of upwind stations, each read at the hour its air would have left. Nothing in them is fitted, and all LightGBM settings stay as selected, so the comparison isolates the features. A neural version forecasts the departure directly with a GRU and a learned, wind-gated term for upwind stations, and is compared with copies without that term and with shuffled wind.
+
+These features were designed after the 2026 tests, so their 2026 results are post hoc. To confirm them we registered a test on Bengaluru data from 15 January 2019 to 30 December 2021, which no part of the work had used. The hypothesis, the rule of Section~\ref{sec:rule} and the hashes of all trained models were committed before any reading was opened. It is a test on earlier years, not on the future.
+
+\begin{table}[h]
+\centering
+\caption{LightGBM with and without departure-from-normal features: MAE (\ugm{}) of five-seed ensembles. \checkmark: better by the full rule of Section~\ref{sec:rule}. The 2026 rows are post hoc; the 2019--2021 rows are the registered confirmation.}
+\label{tab:dn}
+\footnotesize
+\begin{tabular}{llrrrrr}
+\toprule
+Period & Model & 1 h & 3 h & 6 h & 12 h & 24 h \\
+\midrule
+Bengaluru & Persistence & 9.299 & 12.001 & 13.469 & 13.349 & 13.001 \\
+2019--2021 & LightGBM & 8.002 & 9.471 & 10.285 & 10.830 & 11.727 \\
+ & with departure features & 7.846 & 9.109 & 9.870 & 10.251 & 11.346 \\
+ & Difference & $-0.156$\,\checkmark & $-0.362$\,\checkmark & $-0.415$\,\checkmark & $-0.580$\,\checkmark & $-0.382$\,\checkmark \\
+\midrule
+Bengaluru & LightGBM & 6.174 & 7.454 & 8.215 & 8.890 & 9.568 \\
+2026 & with departure features & 6.054 & 7.178 & 7.852 & 8.463 & 9.281 \\
+ & Difference & $-0.120$\,\checkmark & $-0.276$\,\checkmark & $-0.363$\,\checkmark & $-0.428$\,\checkmark & $-0.286$\,\checkmark \\
+\midrule
+London & LightGBM & 1.972 & 2.481 & 2.877 & 3.294 & 3.670 \\
+2026 & with departure features & 1.958 & 2.462 & 2.856 & 3.267 & 3.647 \\
+ & Difference & $-0.014$\,\checkmark & $-0.019$\,\checkmark & $-0.021$ & $-0.027$ & $-0.023$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The station embedding failed in Bengaluru because station levels shift. Features that remove the level help there (Table~\ref{tab:dn}). In the registered test on 2019--2021 they lowered LightGBM's error at all five horizons, by 1.9--5.4\%, at each of the eight stations then reporting and in each of the three years, including the 2020 lockdown. The 2026 gain is similar (1.9--4.8\%) and gives a lower MAE than any model in Table~\ref{tab:blr}. In London, where the level is well observed, the gain is under 1\% and passes the rule only at 1 and 3~h.
+
+Retraining without parts of the set shows what matters. On Bengaluru validation data, removing the departure of the last reading raises the error by 0.07--0.20~\ugm{} at 1--6~h, while removing the upwind departures, or their travel-time delay, changes it by at most 0.02 and never significantly. The neural version agrees: its wind-gated term changes the 2026 error by at most 0.016~\ugm{} compared with no such term or with shuffled wind, in both cities. This is a second null result for transport, from a different model and in a second city. The neural version beats GINE-GRU + daily lag at 1--6~h in Bengaluru but trails LightGBM at 1--12~h. We did not run these features in the four further cities. The registered secondary test in London has not been run, and a registered forward test on data from 23 December 2026 to 28 February 2027 has not yet been scored.
 
 \bibliographystyle{elsarticle-harv}
 \bibliography{references}

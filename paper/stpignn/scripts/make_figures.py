@@ -23,9 +23,9 @@ def networks():
     l = list(csv.DictReader(open(R/'protocol_v4/network.csv'))); b = list(csv.DictReader(open(ROOT/'bangalore/results/stations_v2.csv')))
     L, B = km(l, 'latitude', 'longitude'), km(b, 'latitude', 'longitude'); s = np.array([r['scored_test'] == 'True' for r in l])
     fig, ax = plt.subplots(1, 2, figsize=(6.6, 3.1), sharex=True, sharey=True)
-    ax[0].scatter(*L[~s].T, s=26, facecolor='white', edgecolor=BLUE, lw=1.1, label='input only'); ax[0].scatter(*L[s].T, s=26, color=BLUE, edgecolor='white', lw=.5, label='input and scored in 2026')
-    ax[0].set_title(f'(a) London, data-rich: {len(L)} stations', loc='left'); ax[0].legend(frameon=False, loc='lower left', fontsize=7)
-    ax[1].scatter(*B.T, s=26, color=BLUE, edgecolor='white', lw=.5); ax[1].set_title(f'(b) Bengaluru, data-sparse: {len(B)} stations', loc='left')
+    ax[1].scatter(*L[~s].T, s=26, facecolor='white', edgecolor=BLUE, lw=1.1, label='input only'); ax[1].scatter(*L[s].T, s=26, color=BLUE, edgecolor='white', lw=.5, label='input and scored in 2026')
+    ax[1].set_title(f'(b) London, data-rich: {len(L)} stations', loc='left'); ax[1].legend(frameon=False, loc='lower left', fontsize=7)
+    ax[0].scatter(*B.T, s=26, color=BLUE, edgecolor='white', lw=.5); ax[0].set_title(f'(a) Bengaluru, data-sparse: {len(B)} stations', loc='left')
     for a in ax:
         a.set_aspect('equal'); a.set_xlabel('km east of the network centre'); a.grid(color='#eeeeee', lw=.6); a.set_axisbelow(True)
         a.set_xlim(-29, 23); a.set_ylim(-20, 20)
@@ -78,7 +78,7 @@ def skill():
              ('Graph WaveNet', 'gwnet', '#1baf7a', 'D'), ('DCRNN', 'dcrnn', '#e87ba4', 'v'), ('Ridge', 'ridge', GREY, 'P')]
     pers = json.loads((Path(__file__).parent/'persistence_2026.json').read_text())
     H = [1, 3, 6, 12, 24]; fig, axes = plt.subplots(1, 2, figsize=(6.9, 2.9), sharey=True)
-    for ax, (d, c) in zip(axes, (('protocol_v4', 'London'), ('protocol_v4_blr', 'Bengaluru'))):
+    for ax, (d, c) in zip(axes, (('protocol_v4_blr', 'Bengaluru'), ('protocol_v4', 'London'))):
         t = json.loads((R/d/'v4_test.json').read_text())['table']
         for n, k, col, m in names:
             y = [100*(t[str(h)]['mae'][k]/pers[c][str(h)] - 1) for h in H]; own = k in ('v2', 'v1')
@@ -86,7 +86,7 @@ def skill():
         ax.axhline(0, color='#444444', lw=.8); ax.text(4.1, .5, 'persistence', fontsize=6.5, ha='right', va='bottom')
         ax.set_xticks(range(5)); ax.set_xticklabels(H); ax.set_xlabel('Forecast horizon (h)'); ax.grid(axis='y', color='#eeeeee', lw=.6); ax.set_axisbelow(True)
         [ax.spines[x].set_visible(False) for x in ('top', 'right')]
-    axes[0].set_title('(a) London, data-rich', loc='left'); axes[1].set_title('(b) Bengaluru, data-sparse', loc='left')
+    axes[0].set_title('(a) Bengaluru, data-sparse', loc='left'); axes[1].set_title('(b) London, data-rich', loc='left')
     axes[0].set_ylabel('MAE relative to persistence (%)'); fig.legend(*axes[0].get_legend_handles_labels(), loc='upper center', ncol=6, frameon=False, fontsize=7, columnspacing=1.2, handlelength=1.8)
     fig.tight_layout(rect=(0, 0, 1, .93)); fig.savefig(OUT/'skill.pdf'); plt.close(fig)
 
@@ -137,11 +137,11 @@ def six_cities():
     """Graph transformer against four models in every city; framed cells pass the full decision rule."""
     from matplotlib.colors import LinearSegmentedColormap
     from matplotlib.patches import Rectangle
-    H = [1, 3, 6, 12, 24]; refs = [('GINE-GRU + daily lag', 'v1'), ('DCRNN', 'dcrnn'), ('Graph WaveNet', 'gwnet'), ('LightGBM', 'lgbm')]
+    H = [1, 3, 6, 12, 24]; refs = [('GINE-GRU + daily lag', 'v1'), ('DCRNN', 'dcrnn'), ('Graph WaveNet', 'gwnet')]
     fam = {'v1': 'ST-PIGNN v1 + daily lag', 'dcrnn': 'DCRNN', 'gwnet': 'Graph WaveNet', 'lgbm': 'LightGBM'}
-    cities = [('London (46)', 'protocol_v4'), ('Tokyo (50)', 'tokyo'), ('Nagoya (50)', 'nagoya'), ('Matsue (5)', 'matsue'), ('Lucknow (5)', 'lucknow'), ('Bengaluru (15)', 'protocol_v4_blr')]
+    cities = [('Bengaluru (15)', 'protocol_v4_blr'), ('London (46)', 'protocol_v4'), ('Tokyo (50)', 'tokyo'), ('Nagoya (50)', 'nagoya'), ('Matsue (5)', 'matsue'), ('Lucknow (5)', 'lucknow')]
     cmap = LinearSegmentedColormap.from_list('d', [BLUE, '#f4f4f4', ORANGE])
-    fig, axes = plt.subplots(1, 4, figsize=(7, 2.6), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(6.4, 2.6), sharey=True)
     for ax, (name, k) in zip(axes, refs):
         for i, (_, c) in enumerate(cities):
             if c.startswith('protocol'):
