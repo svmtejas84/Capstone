@@ -133,5 +133,32 @@ def forecast_weather():
     fig.tight_layout(rect=(0, 0, 1, .92)); fig.savefig(OUT/'forecast_weather.pdf'); plt.close(fig)
 
 
+def six_cities():
+    """Graph transformer against four models in every city; framed cells pass the full decision rule."""
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import Rectangle
+    H = [1, 3, 6, 12, 24]; refs = [('GINE-GRU + daily lag', 'v1'), ('DCRNN', 'dcrnn'), ('Graph WaveNet', 'gwnet'), ('LightGBM', 'lgbm')]
+    fam = {'v1': 'ST-PIGNN v1 + daily lag', 'dcrnn': 'DCRNN', 'gwnet': 'Graph WaveNet', 'lgbm': 'LightGBM'}
+    cities = [('London (46)', 'protocol_v4'), ('Tokyo (50)', 'tokyo'), ('Nagoya (50)', 'nagoya'), ('Matsue (5)', 'matsue'), ('Lucknow (5)', 'lucknow'), ('Bengaluru (15)', 'protocol_v4_blr')]
+    cmap = LinearSegmentedColormap.from_list('d', [BLUE, '#f4f4f4', ORANGE])
+    fig, axes = plt.subplots(1, 4, figsize=(7, 2.6), sharey=True)
+    for ax, (name, k) in zip(axes, refs):
+        for i, (_, c) in enumerate(cities):
+            if c.startswith('protocol'):
+                rows = json.loads((R/c/'v4_test.json').read_text())['families'][f'ST-PIGNN v2 alone vs {fam[k]}']; flip = False
+            else:
+                comp = json.loads((ROOT/f'multicity/results/{c}_test.json').read_text())['comparisons']; flip = f'v2 vs {k}' not in comp
+                rows = comp[f'{k} vs v2' if flip else f'v2 vs {k}']
+            for r in rows:
+                j = H.index(r['horizon']); v = 100*((r['mae_b']/r['mae_a'] if flip else r['mae_a']/r['mae_b']) - 1)
+                ax.add_patch(Rectangle((j - .5, i - .5), 1, 1, color=cmap((np.clip(v, -15, 15) + 15)/30), lw=0))
+                if r['result'] in ('A better', 'B better'): ax.add_patch(Rectangle((j - .44, i - .44), .88, .88, fill=False, ec=INK, lw=1))
+                ax.text(j, i, f'{v:+.0f}'.replace('-', '\u2212').replace('+0', '0').replace('\u22120', '0'), ha='center', va='center', fontsize=6.8, color=INK)
+        ax.set_xlim(-.5, 4.5); ax.set_ylim(5.5, -.5); ax.set_xticks(range(5)); ax.set_xticklabels(H); ax.set_title('vs ' + name, loc='left'); ax.tick_params(length=0)
+        [x.set_visible(False) for x in ax.spines.values()]
+    axes[0].set_yticks(range(6)); axes[0].set_yticklabels([c for c, _ in cities]); fig.supxlabel('Forecast horizon (h)', fontsize=8, y=.03)
+    fig.tight_layout(w_pad=.5); fig.savefig(OUT/'six_cities.pdf'); plt.close(fig)
+
+
 if __name__ == '__main__':
-    networks(); london(); controls(); skill(); permutation(); forecast_weather()
+    networks(); london(); controls(); skill(); permutation(); forecast_weather(); six_cities()
