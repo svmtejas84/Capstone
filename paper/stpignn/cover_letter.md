@@ -8,7 +8,7 @@ The manuscript presents ST-PIGNN, a physics-informed GRU-graph transformer, and 
 
 Four further cities (Tokyo, Nagoya, Matsue and Lucknow) serve as supporting evidence. The transformer's short-range advantage recurred in the first three. Our registered prediction that station density decides the better architecture failed, and we report that. The registered primary claim, beating the best reference model, was not met in London; LightGBM remained a strong reference. The article ends with an application to exposure-aware routing. The code, registered protocols and result files are public.
 
-**Related submission.** The manuscript extends a six-page conference paper by the same authors, "Causal Graph-Recurrent PM2.5 Forecasting Across Data-Sparse and Data-Rich Cities", which is under review and cited in the manuscript. The two share the comparison of data-rich London with data-sparse Bengaluru. The conference paper introduced the GINE-GRU (called ST-PIGNN there) and the leakage-safe protocol, with results for Bengaluru and for London in 2024 and 2025. It also reported that model's graph, wind-penalty and terrain controls, its attribution, the scaling defect in its graph layer, and its test with forecast weather. The following are new here:
+**Related submission.** The manuscript extends a six-page conference paper, "Causal Graph-Recurrent PM2.5 Forecasting Across Data-Sparse and Data-Rich Cities", which is under review and cited in the manuscript. That paper has three further authors (Mounanjali L, Punati Hitesh and Tharun P) who are not authors of this manuscript. The two share the comparison of data-rich London with data-sparse Bengaluru. The conference paper introduced the GINE-GRU (called ST-PIGNN there) and the leakage-safe protocol, with results for Bengaluru and for London in 2024 and 2025. It also reported that model's graph, wind-penalty and terrain controls, its attribution, the scaling defect in its graph layer, and its test with forecast weather. The following are new here:
 
 - the GRU-graph transformer and its variants;
 - the 2026 tests in London and Bengaluru, and the registered test in Tokyo, Nagoya, Matsue and Lucknow;
@@ -23,5 +23,5 @@ Results taken from the conference paper are marked in the text and in Tables 8, 
 The manuscript has not been published elsewhere and is not under consideration by another journal.
 
 Sincerely,
-Tejas V K (corresponding author), on behalf of all authors
+Tejas V K (corresponding author), on behalf of both authors
 Department of Computer Science and Business Systems, Nitte Meenakshi Institute of Technology, Bengaluru, India
