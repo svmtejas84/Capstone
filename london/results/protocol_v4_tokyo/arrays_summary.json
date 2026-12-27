@@ -1,0 +1,863 @@
+{
+ "city": "tokyo",
+ "shape": [
+  29232,
+  50,
+  16
+ ],
+ "observed_station_hours": {
+  "train": 733345,
+  "validation": 282962,
+  "test": 260923
+ },
+ "content_sha256": "c1e444fcb00c75373bce40178c5fc6a3dccd1c04013c635b39cb945bb0888b38",
+ "cleaning": [
+  {
+   "zero_kept_for_pm": true
+  },
+  {
+   "site": 1214487,
+   "parameter": "pm25",
+   "hours": 25551,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214487,
+   "parameter": "no2",
+   "hours": 25532,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214487,
+   "readings": 51102,
+   "rejected": 1
+  },
+  {
+   "site": 1214509,
+   "parameter": "pm25",
+   "hours": 26006,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214509,
+   "parameter": "no2",
+   "hours": 25785,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214509,
+   "readings": 51809,
+   "rejected": 0
+  },
+  {
+   "site": 1214510,
+   "parameter": "pm25",
+   "hours": 25867,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214510,
+   "parameter": "no2",
+   "hours": 25501,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214510,
+   "readings": 51386,
+   "rejected": 0
+  },
+  {
+   "site": 1214511,
+   "parameter": "pm25",
+   "hours": 26036,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214511,
+   "parameter": "no2",
+   "hours": 25887,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214511,
+   "readings": 51941,
+   "rejected": 0
+  },
+  {
+   "site": 1214514,
+   "parameter": "pm25",
+   "hours": 25937,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214514,
+   "parameter": "no2",
+   "hours": 25864,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214514,
+   "readings": 51819,
+   "rejected": 0
+  },
+  {
+   "site": 1214515,
+   "parameter": "pm25",
+   "hours": 25791,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214515,
+   "parameter": "no2",
+   "hours": 25218,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214515,
+   "readings": 51060,
+   "rejected": 34
+  },
+  {
+   "site": 1214712,
+   "parameter": "pm25",
+   "hours": 26067,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214712,
+   "parameter": "no2",
+   "hours": 25412,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214712,
+   "readings": 51501,
+   "rejected": 4
+  },
+  {
+   "site": 1214767,
+   "parameter": "pm25",
+   "hours": 26108,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214767,
+   "parameter": "no2",
+   "hours": 25978,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214767,
+   "readings": 52104,
+   "rejected": 0
+  },
+  {
+   "site": 1214815,
+   "parameter": "pm25",
+   "hours": 25652,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214815,
+   "parameter": "no2",
+   "hours": 21359,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214815,
+   "readings": 47030,
+   "rejected": 1
+  },
+  {
+   "site": 1214816,
+   "parameter": "pm25",
+   "hours": 25185,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214816,
+   "parameter": "no2",
+   "hours": 26256,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214816,
+   "readings": 51460,
+   "rejected": 1
+  },
+  {
+   "site": 1214830,
+   "parameter": "pm25",
+   "hours": 25904,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214830,
+   "readings": 25913,
+   "rejected": 0
+  },
+  {
+   "site": 1214832,
+   "parameter": "pm25",
+   "hours": 25990,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214832,
+   "parameter": "no2",
+   "hours": 25809,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214832,
+   "readings": 51819,
+   "rejected": 2
+  },
+  {
+   "site": 1214833,
+   "parameter": "pm25",
+   "hours": 26056,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214833,
+   "parameter": "no2",
+   "hours": 25889,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214833,
+   "readings": 51964,
+   "rejected": 1
+  },
+  {
+   "site": 1214884,
+   "parameter": "pm25",
+   "hours": 25904,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214884,
+   "parameter": "no2",
+   "hours": 25933,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214884,
+   "readings": 51855,
+   "rejected": 0
+  },
+  {
+   "site": 1214929,
+   "parameter": "pm25",
+   "hours": 25494,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214929,
+   "parameter": "no2",
+   "hours": 25831,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214929,
+   "readings": 51343,
+   "rejected": 0
+  },
+  {
+   "site": 1214930,
+   "parameter": "pm25",
+   "hours": 24923,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214930,
+   "parameter": "no2",
+   "hours": 25748,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214930,
+   "readings": 50689,
+   "rejected": 0
+  },
+  {
+   "site": 1214931,
+   "parameter": "pm25",
+   "hours": 25238,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214931,
+   "parameter": "no2",
+   "hours": 25715,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1214931,
+   "readings": 50977,
+   "rejected": 6
+  },
+  {
+   "site": 1215142,
+   "parameter": "pm25",
+   "hours": 25467,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215142,
+   "parameter": "no2",
+   "hours": 25948,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215142,
+   "readings": 51415,
+   "rejected": 0
+  },
+  {
+   "site": 1215146,
+   "parameter": "pm25",
+   "hours": 24772,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215146,
+   "parameter": "no2",
+   "hours": 25392,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215146,
+   "readings": 50182,
+   "rejected": 9
+  },
+  {
+   "site": 1215147,
+   "parameter": "pm25",
+   "hours": 24465,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215147,
+   "parameter": "no2",
+   "hours": 25622,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215147,
+   "readings": 50126,
+   "rejected": 21
+  },
+  {
+   "site": 1215148,
+   "parameter": "pm25",
+   "hours": 24212,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215148,
+   "parameter": "no2",
+   "hours": 25049,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215148,
+   "readings": 49297,
+   "rejected": 19
+  },
+  {
+   "site": 1215149,
+   "parameter": "pm25",
+   "hours": 24139,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215149,
+   "parameter": "no2",
+   "hours": 24238,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215149,
+   "readings": 48406,
+   "rejected": 20
+  },
+  {
+   "site": 1215151,
+   "parameter": "pm25",
+   "hours": 24492,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215151,
+   "parameter": "no2",
+   "hours": 25341,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215151,
+   "readings": 49856,
+   "rejected": 5
+  },
+  {
+   "site": 1215160,
+   "parameter": "pm25",
+   "hours": 24690,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215160,
+   "parameter": "no2",
+   "hours": 25288,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215160,
+   "readings": 50002,
+   "rejected": 6
+  },
+  {
+   "site": 1215161,
+   "parameter": "pm25",
+   "hours": 24252,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215161,
+   "parameter": "no2",
+   "hours": 24976,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215161,
+   "readings": 49248,
+   "rejected": 2
+  },
+  {
+   "site": 1215290,
+   "parameter": "pm25",
+   "hours": 25778,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215290,
+   "parameter": "no2",
+   "hours": 24852,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215290,
+   "readings": 50648,
+   "rejected": 0
+  },
+  {
+   "site": 1215294,
+   "parameter": "pm25",
+   "hours": 25999,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215294,
+   "parameter": "no2",
+   "hours": 25750,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215294,
+   "readings": 51749,
+   "rejected": 0
+  },
+  {
+   "site": 1215373,
+   "parameter": "pm25",
+   "hours": 25794,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215373,
+   "parameter": "no2",
+   "hours": 25389,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215373,
+   "readings": 51201,
+   "rejected": 0
+  },
+  {
+   "site": 1215412,
+   "parameter": "pm25",
+   "hours": 26069,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215412,
+   "parameter": "no2",
+   "hours": 25932,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215412,
+   "readings": 52020,
+   "rejected": 1
+  },
+  {
+   "site": 1215413,
+   "parameter": "pm25",
+   "hours": 25386,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215413,
+   "parameter": "no2",
+   "hours": 25280,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215413,
+   "readings": 50684,
+   "rejected": 0
+  },
+  {
+   "site": 1215489,
+   "parameter": "pm25",
+   "hours": 26086,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215489,
+   "parameter": "no2",
+   "hours": 25880,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215489,
+   "readings": 51984,
+   "rejected": 0
+  },
+  {
+   "site": 1215490,
+   "parameter": "pm25",
+   "hours": 25874,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215490,
+   "parameter": "no2",
+   "hours": 25780,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215490,
+   "readings": 51673,
+   "rejected": 1
+  },
+  {
+   "site": 1215491,
+   "parameter": "pm25",
+   "hours": 25693,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215491,
+   "parameter": "no2",
+   "hours": 25906,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215491,
+   "readings": 51617,
+   "rejected": 0
+  },
+  {
+   "site": 1215541,
+   "parameter": "pm25",
+   "hours": 26089,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215541,
+   "parameter": "no2",
+   "hours": 25981,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215541,
+   "readings": 52087,
+   "rejected": 1
+  },
+  {
+   "site": 1215542,
+   "parameter": "pm25",
+   "hours": 26051,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215542,
+   "parameter": "no2",
+   "hours": 25738,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215542,
+   "readings": 51807,
+   "rejected": 0
+  },
+  {
+   "site": 1215543,
+   "parameter": "pm25",
+   "hours": 25991,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215543,
+   "parameter": "no2",
+   "hours": 25349,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215543,
+   "readings": 51358,
+   "rejected": 0
+  },
+  {
+   "site": 1215544,
+   "parameter": "pm25",
+   "hours": 25762,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215544,
+   "parameter": "no2",
+   "hours": 25882,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215544,
+   "readings": 51662,
+   "rejected": 0
+  },
+  {
+   "site": 1215565,
+   "parameter": "pm25",
+   "hours": 25990,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215565,
+   "parameter": "no2",
+   "hours": 25921,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215565,
+   "readings": 51931,
+   "rejected": 2
+  },
+  {
+   "site": 1215604,
+   "parameter": "pm25",
+   "hours": 26093,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215604,
+   "parameter": "no2",
+   "hours": 25891,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215604,
+   "readings": 52038,
+   "rejected": 36
+  },
+  {
+   "site": 1215605,
+   "parameter": "pm25",
+   "hours": 25877,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215605,
+   "parameter": "no2",
+   "hours": 24222,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215605,
+   "readings": 50117,
+   "rejected": 0
+  },
+  {
+   "site": 1215606,
+   "parameter": "pm25",
+   "hours": 26088,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215606,
+   "parameter": "no2",
+   "hours": 25711,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215606,
+   "readings": 51821,
+   "rejected": 4
+  },
+  {
+   "site": 1215737,
+   "parameter": "pm25",
+   "hours": 25994,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215737,
+   "parameter": "no2",
+   "hours": 25890,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215737,
+   "readings": 51902,
+   "rejected": 0
+  },
+  {
+   "site": 1215738,
+   "parameter": "pm25",
+   "hours": 25975,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215738,
+   "parameter": "no2",
+   "hours": 25860,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215738,
+   "readings": 51853,
+   "rejected": 0
+  },
+  {
+   "site": 1215784,
+   "parameter": "pm25",
+   "hours": 25972,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215784,
+   "parameter": "no2",
+   "hours": 25906,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215784,
+   "readings": 51914,
+   "rejected": 18
+  },
+  {
+   "site": 1215834,
+   "parameter": "pm25",
+   "hours": 25909,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215834,
+   "parameter": "no2",
+   "hours": 25501,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215834,
+   "readings": 51475,
+   "rejected": 48
+  },
+  {
+   "site": 1215839,
+   "parameter": "pm25",
+   "hours": 25312,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215839,
+   "parameter": "no2",
+   "hours": 25909,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215839,
+   "readings": 51242,
+   "rejected": 3
+  },
+  {
+   "site": 1215848,
+   "parameter": "pm25",
+   "hours": 25837,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215848,
+   "parameter": "no2",
+   "hours": 25827,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215848,
+   "readings": 51684,
+   "rejected": 2
+  },
+  {
+   "site": 1215878,
+   "parameter": "pm25",
+   "hours": 26038,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215878,
+   "parameter": "no2",
+   "hours": 25870,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215878,
+   "readings": 51926,
+   "rejected": 0
+  },
+  {
+   "site": 1215880,
+   "parameter": "pm25",
+   "hours": 25978,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215880,
+   "parameter": "no2",
+   "hours": 25913,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1215880,
+   "readings": 51909,
+   "rejected": 0
+  },
+  {
+   "site": 1298213,
+   "parameter": "pm25",
+   "hours": 25764,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1298213,
+   "parameter": "no2",
+   "hours": 25493,
+   "stuck_removed": 0
+  },
+  {
+   "site": 1298213,
+   "readings": 83757,
+   "rejected": 3
+  }
+ ]
+}

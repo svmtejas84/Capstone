@@ -1,0 +1,227 @@
+[
+  {
+    "split": "validation",
+    "horizon_hours": 1,
+    "method": "persistence",
+    "n": 247159,
+    "mae": 2.7781509069060806,
+    "rmse": 4.784104865173647,
+    "bias": -0.04630622392872604
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 1,
+    "method": "same_hour_yesterday",
+    "n": 247159,
+    "mae": 5.244878802714043,
+    "rmse": 7.592439085812439,
+    "bias": -0.10475442933496251
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 1,
+    "method": "climatology",
+    "n": 247159,
+    "mae": 4.935320987704271,
+    "rmse": 7.310699976143213,
+    "bias": -1.8437524022997342
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 1,
+    "method": "station_train_mean",
+    "n": 247159,
+    "mae": 4.9510843699515314,
+    "rmse": 7.074324904399803,
+    "bias": -0.6645514348239892
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 1,
+    "method": "ridge",
+    "n": 247159,
+    "mae": 2.8718254762692688,
+    "rmse": 4.605775022035208,
+    "bias": -0.9669390278390562
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 3,
+    "method": "persistence",
+    "n": 246209,
+    "mae": 3.5394603771592426,
+    "rmse": 5.4466215647523555,
+    "bias": -0.08918845371209014
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 3,
+    "method": "same_hour_yesterday",
+    "n": 246209,
+    "mae": 5.273937995767823,
+    "rmse": 7.221877471793302,
+    "bias": -0.09968360214289486
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 3,
+    "method": "climatology",
+    "n": 246209,
+    "mae": 4.947595335670101,
+    "rmse": 7.118902293630096,
+    "bias": -1.8586424541751114
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 3,
+    "method": "station_train_mean",
+    "n": 246209,
+    "mae": 4.961445017480595,
+    "rmse": 6.873920807344353,
+    "bias": -0.6829562405462831
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 3,
+    "method": "ridge",
+    "n": 246209,
+    "mae": 3.421447634526045,
+    "rmse": 5.049414689155502,
+    "bias": -1.1824956787908882
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 6,
+    "method": "persistence",
+    "n": 245279,
+    "mae": 4.2272921856335035,
+    "rmse": 6.319409734741488,
+    "bias": -0.126981926703876
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 6,
+    "method": "same_hour_yesterday",
+    "n": 245279,
+    "mae": 5.293396499496492,
+    "rmse": 7.677129355635706,
+    "bias": -0.0919646606517476
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 6,
+    "method": "climatology",
+    "n": 245279,
+    "mae": 4.953428544636924,
+    "rmse": 7.348969370785806,
+    "bias": -1.8661401913739049
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 6,
+    "method": "station_train_mean",
+    "n": 245279,
+    "mae": 4.968600990251443,
+    "rmse": 7.109323008389372,
+    "bias": -0.6658632143435174
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 6,
+    "method": "ridge",
+    "n": 245279,
+    "mae": 3.8953223934460732,
+    "rmse": 5.977221696558112,
+    "bias": -1.424686663617843
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 12,
+    "method": "persistence",
+    "n": 244914,
+    "mae": 4.845774435107834,
+    "rmse": 7.309880189409004,
+    "bias": -0.02602546199890574
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 12,
+    "method": "same_hour_yesterday",
+    "n": 244914,
+    "mae": 5.220485558195938,
+    "rmse": 7.363600257513986,
+    "bias": -0.08908433164294405
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 12,
+    "method": "climatology",
+    "n": 244914,
+    "mae": 4.866932882562859,
+    "rmse": 7.1941523876382805,
+    "bias": -1.8198551328221335
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 12,
+    "method": "station_train_mean",
+    "n": 244914,
+    "mae": 4.890305319507758,
+    "rmse": 6.951587807485871,
+    "bias": -0.5663686624018728
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 12,
+    "method": "ridge",
+    "n": 244914,
+    "mae": 4.2512234381727385,
+    "rmse": 6.381363262085094,
+    "bias": -1.5891026173316007
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 24,
+    "method": "persistence",
+    "n": 254083,
+    "mae": 5.347858770559227,
+    "rmse": 7.723347628446546,
+    "bias": -0.07691187525336209
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 24,
+    "method": "same_hour_yesterday",
+    "n": 254083,
+    "mae": 5.347858770559227,
+    "rmse": 7.723347628446546,
+    "bias": -0.07691187525336209
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 24,
+    "method": "climatology",
+    "n": 254083,
+    "mae": 4.943126852249068,
+    "rmse": 7.30826389116777,
+    "bias": -1.8700286914118616
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 24,
+    "method": "station_train_mean",
+    "n": 254083,
+    "mae": 4.953571359653219,
+    "rmse": 7.062963044721112,
+    "bias": -0.669020251392127
+  },
+  {
+    "split": "validation",
+    "horizon_hours": 24,
+    "method": "ridge",
+    "n": 254083,
+    "mae": 4.603615146208895,
+    "rmse": 6.785539723548141,
+    "bias": -1.866805776160968
+  }
+]
