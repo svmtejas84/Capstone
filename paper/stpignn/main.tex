@@ -97,7 +97,7 @@ This article extends a conference paper that is under review \citep{vk2026conf}.
 \begin{figure}[t]
 \centering
 \resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[font=\footnotesize\hyphenpenalty=10000\exhyphenpenalty=10000,
+\begin{tikzpicture}[font=\footnotesize, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax},
  b/.style={draw=black!55, rounded corners=2pt, align=center, inner sep=4pt, text width=4.1cm, minimum height=2.5cm, fill=#1},
  b/.default=white, a/.style={-{Stealth[length=2mm]}, thick}]
 \node[b=black!4] (d) {\textbf{Data}\\six cities, 5--50 stations\\pollutants, ERA5 weather, elevation\\cleaning, masks, ages};
