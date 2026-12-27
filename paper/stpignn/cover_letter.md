@@ -23,5 +23,5 @@ Results taken from the conference paper are marked in the text and in Tables 8, 
 The manuscript has not been published elsewhere and is not under consideration by another journal.
 
 Sincerely,
-Tejas V K (corresponding author), on behalf of both authors
+Tejas V K (corresponding author, tejasvk3000@gmail.com), on behalf of both authors
 Department of Computer Science and Business Systems, Nitte Meenakshi Institute of Technology, Bengaluru, India
